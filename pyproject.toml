@@ -30,6 +30,7 @@ max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR2004", "S603", "S607"]
+"src/onboard/cli.py" = ["S603", "S607"]
 "acceptance/**" = ["S101", "PLR2004"]
 
 [tool.mypy]
