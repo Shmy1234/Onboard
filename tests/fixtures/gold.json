@@ -1,0 +1,13 @@
+{
+  "setup": [
+    "python -m venv .venv",
+    "pip install -e .",
+    "pytest -q"
+  ],
+  "rules": [
+    "Open an issue before starting work",
+    "Keep each pull request focused on one change",
+    "Add a test for every behaviour change",
+    "Run the formatter before committing"
+  ]
+}
