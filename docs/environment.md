@@ -1,0 +1,23 @@
+# Onboard: environment
+
+## Toolchains
+Installed by `.devcontainer/devcontainer.json` and `.devcontainer/post-create.sh`: python, node. Python 3.11 is always present because `./verify` and the guard need it.
+
+## Start
+1. Open the repository in a GitHub Codespace (Code, Codespaces, Create) or any devcontainer host. The free monthly Codespaces quota covers a 2-core machine.
+2. The post-create step installs the toolchains, creates `.venv`, installs pinned dependencies once manifests exist, and copies `.env.example` to `.env`.
+3. Run `./verify --fast`.
+
+Local development on the laptop is optional; CI and the devcontainer are the reference environments.
+
+## Variables
+Every deploy-varying setting comes from these variables. Real values go in the git-ignored `.env` or in Codespaces/GitHub secrets, never in the repository. The application validates them at startup into one typed configuration object.
+
+| Name | Status | Example | Purpose |
+|---|---|---|---|
+| `APP_ENV` | required | `development` | Select the execution environment. |
+| `LOG_LEVEL` | required | `info` | Control diagnostic verbosity. |
+| `RANDOM_SEED` | required | `1234` | Reproduce benchmark sampling and test scenarios. |
+| `GITHUB_TOKEN` | optional | (unset) | Authenticate approved repository integrations. |
+| `MODEL_ENDPOINT` | optional | (unset) | Connect real-model agents through permitted access. |
+| `MODEL_API_KEY` | optional | (unset) | Authenticate model access when required by the selected provider. |
