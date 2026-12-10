@@ -5,7 +5,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from onboard.brief import build_brief
-from onboard.evaluation import Score, evaluate_brief, score
+from onboard.evaluation import QaCase, Score, evaluate_brief, evaluate_qa, load_qa_cases, score
 from onboard.extract import extract_evidence
 
 
@@ -34,3 +34,25 @@ def test_fixture_brief_matches_gold_exactly(sample_repo: Path, gold_path: Path) 
     result = evaluate_brief(brief, gold)
     assert result["setup"] == Score(precision=1.0, recall=1.0)
     assert result["rules"] == Score(precision=1.0, recall=1.0)
+
+
+def test_qa_evaluation_scores_citations_and_abstentions(sample_repo: Path) -> None:
+    evidence = extract_evidence(sample_repo, "sample", "c1")
+    cases = [
+        QaCase("How do I install this project?", ("README.md:8", "README.md:9")),
+        QaCase("What are the contribution rules?", ("CONTRIBUTING.md:5",)),
+        QaCase("Who maintains this project?", ()),
+    ]
+    result = evaluate_qa(cases, evidence)
+    assert result.answerable == 2
+    assert result.unanswerable == 1
+    assert result.recall == 0.75
+    assert result.precision == 0.625
+    assert result.abstention_accuracy == 1.0
+
+
+def test_qa_cases_load_from_gold_file() -> None:
+    gold = Path(__file__).parent / "fixtures" / "qa_gold.json"
+    cases = load_qa_cases(json.loads(gold.read_text(encoding="utf-8"))["sample_repo"])
+    assert cases[0].question == "How do I install this project?"
+    assert cases[0].expected == ("README.md:8", "README.md:9")

@@ -29,11 +29,11 @@ def assemble_brief(
 
 
 def build_brief(repository: str, commit: str, evidence: Sequence[Evidence]) -> Brief:
-    statements = [Statement(SECTION_OF[e.kind], _statement_text(e), (e.id,)) for e in evidence]
+    statements = [Statement(SECTION_OF[e.kind], statement_text(e), (e.id,)) for e in evidence]
     return assemble_brief(repository, commit, statements, evidence)
 
 
-def _statement_text(evidence: Evidence) -> str:
+def statement_text(evidence: Evidence) -> str:
     match evidence.kind:
         case EvidenceKind.DIRECTORY:
             return f"{evidence.text}/ (for example {evidence.path})"
