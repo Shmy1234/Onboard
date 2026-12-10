@@ -1,0 +1,24 @@
+{
+  "sample_repo": [
+    {"question": "How do I install this project?", "expected": ["README.md:8", "README.md:9"]},
+    {"question": "How do I run the tests?", "expected": ["README.md:21"]},
+    {"question": "What are the contribution rules?", "expected": ["CONTRIBUTING.md:5", "CONTRIBUTING.md:6", "CONTRIBUTING.md:10", "CONTRIBUTING.md:11"]},
+    {"question": "Do I need to open an issue before starting work?", "expected": ["CONTRIBUTING.md:5"]},
+    {"question": "Do changes need tests?", "expected": ["CONTRIBUTING.md:10"]},
+    {"question": "Where is the source code?", "expected": ["src/calc.py:1"]},
+    {"question": "Where can I find a good first task?", "expected": ["docs/guide.md:5"]},
+    {"question": "How is the project deployed to production?", "expected": []},
+    {"question": "Who maintains this project?", "expected": []}
+  ],
+  "notes_repo": [
+    {"question": "How do I get started locally?", "expected": ["README.md:8", "README.md:9", "README.md:10"]},
+    {"question": "How do I run the linter?", "expected": ["README.md:21", "CONTRIBUTING.md:17"]},
+    {"question": "Do I need to sign off my commits?", "expected": ["CONTRIBUTING.md:6"]},
+    {"question": "What indentation style is used?", "expected": ["CONTRIBUTING.md:16"]},
+    {"question": "Where are the HTTP routes defined?", "expected": ["src/routes/notes.js:1"]},
+    {"question": "What are good first issues?", "expected": ["src/routes/notes.js:8", "docs/api.md:5"]},
+    {"question": "Where are the tests?", "expected": ["test/notes.test.js:1"]},
+    {"question": "Which database does it use in production?", "expected": []},
+    {"question": "What is the release schedule?", "expected": []}
+  ]
+}
