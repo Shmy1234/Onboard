@@ -26,11 +26,28 @@ export function isTab(value: string | undefined): value is Tab {
   return TABS.some((t) => t === value);
 }
 
+export function adjacentTab(current: Tab, key: string): Tab | null {
+  const index = TABS.indexOf(current);
+  if (key === "ArrowRight") return TABS[(index + 1) % TABS.length] ?? null;
+  if (key === "ArrowLeft") return TABS[(index - 1 + TABS.length) % TABS.length] ?? null;
+  if (key === "Home") return TABS[0];
+  if (key === "End") return TABS[TABS.length - 1] ?? null;
+  return null;
+}
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#\/?/, "").split("?");
   const [repo, tab] = path.split("/");
   return {
-    repo: repo ? decodeURIComponent(repo) : null,
+    repo: repo ? safeDecode(repo) : null,
     tab: isTab(tab) ? tab : "ask",
     question: new URLSearchParams(query).get("q") ?? "",
   };
