@@ -28,8 +28,9 @@ export function isTab(value: string | undefined): value is Tab {
 
 export function adjacentTab(current: Tab, key: string): Tab | null {
   const index = TABS.indexOf(current);
-  if (key === "ArrowRight") return TABS[(index + 1) % TABS.length] ?? null;
-  if (key === "ArrowLeft") return TABS[(index - 1 + TABS.length) % TABS.length] ?? null;
+  if (key === "ArrowRight" || key === "ArrowDown") return TABS[(index + 1) % TABS.length] ?? null;
+  if (key === "ArrowLeft" || key === "ArrowUp")
+    return TABS[(index - 1 + TABS.length) % TABS.length] ?? null;
   if (key === "Home") return TABS[0];
   if (key === "End") return TABS[TABS.length - 1] ?? null;
   return null;
@@ -110,14 +111,22 @@ export function useRepository(name: string) {
 }
 
 export function useTheme(): readonly [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(() => readTheme(safeStorage()));
+  const [theme, setTheme] = useState<Theme>(() =>
+    readTheme(
+      safeStorage(),
+      typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: light)").matches
+        ? "light"
+        : "dark",
+    ),
+  );
   useEffect(() => {
     document.documentElement.dataset["theme"] = theme;
-    writeTheme(safeStorage(), theme);
   }, [theme]);
   const toggle = useCallback(() => {
-    setTheme((current) => nextTheme(current));
-  }, []);
+    const next = nextTheme(theme);
+    setTheme(next);
+    writeTheme(safeStorage(), next);
+  }, [theme]);
   return [theme, toggle];
 }
 

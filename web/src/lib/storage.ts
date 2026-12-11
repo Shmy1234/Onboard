@@ -16,12 +16,12 @@ export function safeStorage(): StorageLike | null {
   }
 }
 
-export function readTheme(storage: StorageLike | null): Theme {
+export function readTheme(storage: StorageLike | null, fallback: Theme = "dark"): Theme {
   try {
     const value = storage?.getItem(THEME_KEY);
-    return value === "light" ? "light" : "dark";
+    return value === "light" || value === "dark" ? value : fallback;
   } catch {
-    return "dark";
+    return fallback;
   }
 }
 

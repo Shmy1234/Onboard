@@ -52,6 +52,12 @@ describe("theme storage", () => {
       writeTheme(throwingStorage(), "light");
     }).not.toThrow();
   });
+
+  it("uses the system theme until there is a valid saved preference", () => {
+    expect(readTheme(null, "light")).toBe("light");
+    expect(readTheme(memoryStorage({ [THEME_KEY]: "sepia" }), "light")).toBe("light");
+    expect(readTheme(memoryStorage({ [THEME_KEY]: "dark" }), "light")).toBe("dark");
+  });
 });
 
 describe("checklist storage per commit", () => {
