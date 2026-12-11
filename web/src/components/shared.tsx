@@ -3,7 +3,11 @@ import type { Evidence } from "../lib/types";
 
 export const shortCommit = (commit: string): string => commit.slice(0, 8);
 
-export const location = (e: Evidence): string => `${e.path}:${String(e.line_start)}`;
+export function location(evidence: Evidence): string {
+  const { path, line_start, line_end } = evidence;
+  const range = line_end === line_start ? String(line_start) : `${line_start}-${line_end}`;
+  return `${path}:${range}`;
+}
 
 export function Citation(props: {
   readonly evidence: Evidence;
@@ -19,8 +23,8 @@ export function Citation(props: {
       className="cite"
       aria-pressed={active}
       aria-controls={active ? "citation-panel" : undefined}
-      aria-label={`Inspect citation ${label}`}
-      title={`Show evidence ${evidence.id}`}
+      aria-label={`Inspect citation ${label} at commit ${shortCommit(evidence.commit)}`}
+      title={`Commit ${evidence.commit}`}
       onClick={() => {
         onOpen(evidence.id);
       }}
@@ -30,7 +34,10 @@ export function Citation(props: {
           {index}
         </span>
       )}
-      {label}
+      <span>{label}</span>
+      <span className="cite-commit" aria-hidden="true">
+        {shortCommit(evidence.commit)}
+      </span>
     </button>
   );
 }
@@ -44,11 +51,10 @@ export function Badge(props: {
 
 export function Loading(props: { readonly label: string }) {
   return (
-    <div className="stack" role="status" aria-busy="true" aria-live="polite">
-      <span className="visually-hidden">{props.label}</span>
-      <div className="skeleton" />
-      <div className="skeleton short" />
-      <div className="skeleton" />
+    <div className="state loading" role="status" aria-busy="true" aria-live="polite">
+      <h2>{props.label}</h2>
+      <div className="skeleton" aria-hidden="true" />
+      <div className="skeleton short" aria-hidden="true" />
     </div>
   );
 }
@@ -79,15 +85,20 @@ export function EmptyState(props: { readonly title: string; readonly children: R
 
 export function Logo() {
   return (
-    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="10" fill="none" stroke="var(--accent)" strokeWidth="3" />
-      <path
-        d="M16 9v7l4.5 3"
-        fill="none"
-        stroke="var(--accent)"
-        strokeWidth="3"
-        strokeLinecap="round"
+    <svg className="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <rect
+        x="1"
+        y="1"
+        width="32"
+        height="32"
+        rx="7"
+        fill="var(--brand-subtle)"
+        stroke="var(--border)"
       />
+      <path d="M9 17h4l7-7h5m-12 7 7 7h5" fill="none" stroke="var(--brand)" strokeWidth="1.5" />
+      <circle cx="9" cy="17" r="2" fill="var(--brand)" />
+      <circle cx="25" cy="10" r="2" fill="var(--brand)" />
+      <circle cx="25" cy="24" r="2" fill="var(--brand)" />
     </svg>
   );
 }
