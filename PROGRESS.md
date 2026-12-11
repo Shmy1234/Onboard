@@ -1,31 +1,30 @@
-# PROGRESS (rewrite each session; newest state only; under 60 lines)
+# PROGRESS
 
 ## Current goal
-v1 finish on branch `agent/v01-base` (PR #4): cited question answering, measured eval, polished web app. Spec is still a draft pending owner approval.
+Finish the local-fixture v0.1 polish on `agent/v2-polish` for review and CI.
 
 ## Done
-- Python package `onboard` (standard library only): evidence extraction, SQLite store, citation-checked brief, `qa` (ranked, cited answers; abstains below a minimum score), gold evaluation, CLI (`brief`, `ask`, `evaluate`, `evaluate-qa`, `export-web`).
-- Fixtures: `sample_repo` (Python) and `notes_repo` (Node) with hand-written gold in `tests/fixtures`.
-- Web app `web/` (React, Vite, TypeScript): repository picker, Ask with cited answers and excerpt panel, onboarding checklist (saved per commit), brief, evidence browser, evaluation view, dark and light themes, loading, empty and error states, hash routes.
-- `demo.ps1` / `demo.sh`: regenerate data and evaluation, start the web app.
-- README rewritten with results table; `docs/results/qa-eval.json` is the script output behind it.
+- Deterministic local extraction, SQLite evidence store, citation-checked briefs, ranked QA with abstention, evaluation and export CLI remain operational.
+- React workspace includes Ask, Checklist, Brief, Evidence and Evaluation, with keyboard navigation, citation panel focus restoration, resettable per-commit progress and light/dark themes.
+- Added extraction, markdown, store, brief, QA, evaluation, export and CLI edge-case coverage, plus web state and component tests.
+- Captured real desktop dark/light and 375 px mobile citation screenshots in `docs/images/` and embedded them in README.
+- Regenerated fixture exports and evaluation; committed outputs remain unchanged.
 
-## Measured (fixtures only, tuned on the same questions; not a benchmark)
-- QA, 14 answerable and 4 unanswerable questions over 2 repos: recall 0.79, precision 0.65 / 0.66, abstention 1.00. Lexical-only ablation: recall 0.29, precision 0.29.
-- Brief gold on sample_repo: setup and rules precision 1.0, recall 1.0.
-- Tests: 46 Python tests and 4 Vitest tests pass locally. Web typecheck, lint (eslint, original size limits), prettier and build pass.
+## Measured locally (2026-12-11, Windows)
+- `GUARD_BASE=origin/main ./verify --full`: pass (format, lint, types, docs, hygiene, Python tests and diff/commit guards).
+- Python: 75 tests pass; one existing Hypothesis collection warning for `.hypothesis`.
+- Web: prettier, ESLint, TypeScript, 33 Vitest tests and production build pass.
+- Headless installed Chrome through Playwright: all five views at 1280 px and 375 px in both themes; 20 axe WCAG A/AA scans with zero violations, zero document overflow and zero browser errors.
+- Browser workflow: question submission, citation opening, Escape closing and abstention checked. Screenshots visually inspected.
+- QA on the same two tuning fixtures: recall 0.79, precision 0.65/0.66, abstention accuracy 1.00. These are fixture results, not a benchmark.
 
-## Not verified / known problems
-- `./verify --fast` fails only at `py-lint` on protected `scripts/guard.py` (owner chose not to change it). Format, types, tests, docs and hygiene pass. `./verify --full` not run.
-- `./verify` does not run the `web/` checks (its package.json is not at the repo root); run them from `web/`.
-- Dark theme checked in the browser pane at about 800 px width; light theme, mobile width and axe accessibility not checked.
-- `pyproject.toml` and `requirements-dev.txt` are protected paths added in the base commit; they need protected-change review.
-- Acceptance tests under `acceptance/` still do not exist. AGENTS.md layout section not updated (protected).
-- Not built: GitHub fetch, 8-repository benchmark, model summaries, Electron, Expo.
+## Limits / not verified
+- CI status for this branch is pending PR creation; `verify` does not include nested `web/` commands, which were run separately.
+- Browser audit tooling was local-only (`artifacts/tools/browser-check.cjs`, ignored); automated scans do not establish full accessibility conformance.
+- Clean-clone execution was not repeated; existing demo scripts regenerated data successfully in the working environment.
+- No acceptance directory yet; the spec still labels its broader first-release scope as draft.
+- Not built: public GitHub fetching, held-out eight-repository benchmark, model summaries, Electron or Expo. No live model or external service is used.
 
-## Next (max 5, ordered)
-1. Owner decision on guard.py lint, spec approval, acceptance tests.
-2. Add real benchmark repositories with gold answers and a held-out question set.
-3. Run axe through Playwright in the web app.
-4. Public GitHub fetch behind a port.
-5. Replay summarizer restricted to given evidence ids.
+## Next
+1. Check newest PR CI and merge after review.
+2. Define and approve the next release scope and acceptance criteria before expanding beyond the local-fixture slice.
