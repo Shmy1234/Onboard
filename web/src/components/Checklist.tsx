@@ -76,7 +76,14 @@ export function Checklist(props: {
           Built from the cited evidence. Progress is saved in this browser for{" "}
           <code>{brief.commit.slice(0, 8)}</code>.
         </p>
-        <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Checklist progress">
+        <div
+          className="progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={done}
+          aria-label="Checklist progress"
+        >
           <div className="progress-bar" style={{ width: `${String((done / total) * 100)}%` }} />
         </div>
         <p className="mono">

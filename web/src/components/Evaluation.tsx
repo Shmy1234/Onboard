@@ -3,7 +3,11 @@ import { Badge, shortCommit } from "./shared";
 
 const percent = (value: number): string => `${(value * 100).toFixed(0)}%`;
 
-function Bar(props: { readonly label: string; readonly value: number; readonly baseline: boolean }) {
+function Bar(props: {
+  readonly label: string;
+  readonly value: number;
+  readonly baseline: boolean;
+}) {
   return (
     <div className="bar-row">
       <span>{props.label}</span>
@@ -18,14 +22,22 @@ function Bar(props: { readonly label: string; readonly value: number; readonly b
   );
 }
 
-function Metrics(props: { readonly title: string; readonly score: QaScore; readonly baseline: boolean }) {
+function Metrics(props: {
+  readonly title: string;
+  readonly score: QaScore;
+  readonly baseline: boolean;
+}) {
   const { title, score, baseline } = props;
   return (
     <div>
       <h3>{title}</h3>
       <Bar label="Recall" value={score.recall} baseline={baseline} />
       <Bar label="Precision" value={score.precision} baseline={baseline} />
-      <Bar label="Abstains when unanswerable" value={score.abstention_accuracy} baseline={baseline} />
+      <Bar
+        label="Abstains when unanswerable"
+        value={score.abstention_accuracy}
+        baseline={baseline}
+      />
     </div>
   );
 }
@@ -56,14 +68,19 @@ export function Evaluation(props: { readonly evaluation: EvaluationData }) {
           </p>
           <div className="compare">
             <Metrics title="Intent-aware retrieval (shipped)" score={result.qa} baseline={false} />
-            <Metrics title="Lexical overlap only (ablation)" score={result.qa_lexical_only} baseline />
+            <Metrics
+              title="Lexical overlap only (ablation)"
+              score={result.qa_lexical_only}
+              baseline
+            />
           </div>
           {result.brief ? (
             <p className="muted mono">
               Brief gold ({evaluation.brief_label}):{" "}
               {Object.entries(result.brief)
                 .map(
-                  ([k, v]) => `${k} precision ${v.precision.toFixed(2)}, recall ${v.recall.toFixed(2)}`,
+                  ([k, v]) =>
+                    `${k} precision ${v.precision.toFixed(2)}, recall ${v.recall.toFixed(2)}`,
                 )
                 .join("; ")}
             </p>
@@ -74,7 +91,10 @@ export function Evaluation(props: { readonly evaluation: EvaluationData }) {
         <h2>Limitations</h2>
         <ul>
           <li>Two small fixture repositories; 18 questions I wrote by hand.</li>
-          <li>Retrieval settings were chosen by looking at these same questions, so scores are optimistic.</li>
+          <li>
+            Retrieval settings were chosen by looking at these same questions, so scores are
+            optimistic.
+          </li>
           <li>No model is involved: answers are ranked extracts, not generated prose.</li>
         </ul>
       </div>

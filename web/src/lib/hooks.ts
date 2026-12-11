@@ -66,7 +66,12 @@ export function useLoaded<T>(load: () => Promise<T>): readonly [Loaded<T>, () =>
       current = false;
     };
   }, [load, attempt]);
-  return [state, () => { setAttempt((n) => n + 1); }];
+  return [
+    state,
+    () => {
+      setAttempt((n) => n + 1);
+    },
+  ];
 }
 
 export const useIndex = () => useLoaded<Index>(loadIndex);
@@ -82,7 +87,12 @@ export function useTheme(): readonly [string, () => void] {
     document.documentElement.dataset["theme"] = theme;
     localStorage.setItem("onboard:theme", theme);
   }, [theme]);
-  return [theme, () => { setTheme((t) => (t === "dark" ? "light" : "dark")); }];
+  return [
+    theme,
+    () => {
+      setTheme((t) => (t === "dark" ? "light" : "dark"));
+    },
+  ];
 }
 
 export function useChecked(key: string): readonly [ReadonlySet<string>, (id: string) => void] {

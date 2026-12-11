@@ -1,0 +1,496 @@
+{
+ "commit_kind": "content digest of the fixture folder",
+ "brief": {
+  "repository": "sample_repo",
+  "commit": "62a13c6eedbf",
+  "statements": [
+   {
+    "section": "setup",
+    "text": "python -m venv .venv",
+    "evidence_ids": [
+     "c727ab49300e7507"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "pip install -e .",
+    "evidence_ids": [
+     "36a5f3ea597f76e5"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "pytest -q",
+    "evidence_ids": [
+     "1ad1db8ee41f121f"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Open an issue before starting work",
+    "evidence_ids": [
+     "dbd3024c5ff9987c"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Keep each pull request focused on one change",
+    "evidence_ids": [
+     "7f28a3dd5d57a8fd"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Add a test for every behaviour change",
+    "evidence_ids": [
+     "01dae666d2d68969"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Run the formatter before committing",
+    "evidence_ids": [
+     "1480c20dc5043ac4"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "docs/ (for example docs/guide.md)",
+    "evidence_ids": [
+     "63c236a4d0fc4b57"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "src/ (for example src/calc.py)",
+    "evidence_ids": [
+     "3a662050b0999ebf"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "tests/ (for example tests/test_calc.py)",
+    "evidence_ids": [
+     "eb827a47a38cf157"
+    ]
+   },
+   {
+    "section": "first_areas",
+    "text": "docs/guide.md:5 TODO: document the divide function",
+    "evidence_ids": [
+     "9bc8ae41efef3a62"
+    ]
+   }
+  ],
+  "evidence": [
+   {
+    "id": "c727ab49300e7507",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "README.md",
+    "line_start": 8,
+    "line_end": 8,
+    "kind": "setup_command",
+    "text": "python -m venv .venv",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "36a5f3ea597f76e5",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "README.md",
+    "line_start": 9,
+    "line_end": 9,
+    "kind": "setup_command",
+    "text": "pip install -e .",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "1ad1db8ee41f121f",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "README.md",
+    "line_start": 21,
+    "line_end": 21,
+    "kind": "setup_command",
+    "text": "pytest -q",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "dbd3024c5ff9987c",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "CONTRIBUTING.md",
+    "line_start": 5,
+    "line_end": 5,
+    "kind": "contribution_rule",
+    "text": "Open an issue before starting work",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "7f28a3dd5d57a8fd",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "CONTRIBUTING.md",
+    "line_start": 6,
+    "line_end": 6,
+    "kind": "contribution_rule",
+    "text": "Keep each pull request focused on one change",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "01dae666d2d68969",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "CONTRIBUTING.md",
+    "line_start": 10,
+    "line_end": 10,
+    "kind": "contribution_rule",
+    "text": "Add a test for every behaviour change",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "1480c20dc5043ac4",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "CONTRIBUTING.md",
+    "line_start": 11,
+    "line_end": 11,
+    "kind": "contribution_rule",
+    "text": "Run the formatter before committing",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "63c236a4d0fc4b57",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "docs/guide.md",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "docs",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "3a662050b0999ebf",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "src/calc.py",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "src",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "eb827a47a38cf157",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "tests/test_calc.py",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "tests",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "9bc8ae41efef3a62",
+    "repository": "sample_repo",
+    "commit": "62a13c6eedbf",
+    "path": "docs/guide.md",
+    "line_start": 5,
+    "line_end": 5,
+    "kind": "todo_marker",
+    "text": "TODO: document the divide function",
+    "authority": "source_tree",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "excerpts": {
+  "c727ab49300e7507": {
+   "path": "README.md",
+   "start": 5,
+   "lines": [
+    "## Install",
+    "",
+    "```",
+    "python -m venv .venv",
+    "pip install -e .",
+    "```",
+    ""
+   ]
+  },
+  "36a5f3ea597f76e5": {
+   "path": "README.md",
+   "start": 6,
+   "lines": [
+    "",
+    "```",
+    "python -m venv .venv",
+    "pip install -e .",
+    "```",
+    "",
+    "## Usage"
+   ]
+  },
+  "1ad1db8ee41f121f": {
+   "path": "README.md",
+   "start": 18,
+   "lines": [
+    "## Development",
+    "",
+    "```",
+    "pytest -q",
+    "```"
+   ]
+  },
+  "dbd3024c5ff9987c": {
+   "path": "CONTRIBUTING.md",
+   "start": 2,
+   "lines": [
+    "",
+    "## Process",
+    "",
+    "- Open an issue before starting work",
+    "- Keep each pull request focused on one change",
+    "",
+    "## Code"
+   ]
+  },
+  "7f28a3dd5d57a8fd": {
+   "path": "CONTRIBUTING.md",
+   "start": 3,
+   "lines": [
+    "## Process",
+    "",
+    "- Open an issue before starting work",
+    "- Keep each pull request focused on one change",
+    "",
+    "## Code",
+    ""
+   ]
+  },
+  "01dae666d2d68969": {
+   "path": "CONTRIBUTING.md",
+   "start": 7,
+   "lines": [
+    "",
+    "## Code",
+    "",
+    "- Add a test for every behaviour change",
+    "- Run the formatter before committing"
+   ]
+  },
+  "1480c20dc5043ac4": {
+   "path": "CONTRIBUTING.md",
+   "start": 8,
+   "lines": [
+    "## Code",
+    "",
+    "- Add a test for every behaviour change",
+    "- Run the formatter before committing"
+   ]
+  },
+  "63c236a4d0fc4b57": {
+   "path": "docs/guide.md",
+   "start": 1,
+   "lines": [
+    "# Guide",
+    "",
+    "Notes for users.",
+    ""
+   ]
+  },
+  "3a662050b0999ebf": {
+   "path": "src/calc.py",
+   "start": 1,
+   "lines": [
+    "def add(a: int, b: int) -> int:",
+    "    return a + b",
+    "",
+    ""
+   ]
+  },
+  "eb827a47a38cf157": {
+   "path": "tests/test_calc.py",
+   "start": 1,
+   "lines": [
+    "from src.calc import add",
+    "",
+    "",
+    "def test_add() -> None:"
+   ]
+  },
+  "9bc8ae41efef3a62": {
+   "path": "docs/guide.md",
+   "start": 2,
+   "lines": [
+    "",
+    "Notes for users.",
+    "",
+    "TODO: document the divide function"
+   ]
+  }
+ },
+ "reference_answers": [
+  {
+   "question": "How do I install this project?",
+   "statements": [
+    {
+     "section": "setup",
+     "text": "pip install -e .",
+     "evidence_ids": [
+      "36a5f3ea597f76e5"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "How do I run the tests?",
+   "statements": [
+    {
+     "section": "setup",
+     "text": "pytest -q",
+     "evidence_ids": [
+      "1ad1db8ee41f121f"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "What are the contribution rules?",
+   "statements": [
+    {
+     "section": "rules",
+     "text": "Open an issue before starting work",
+     "evidence_ids": [
+      "dbd3024c5ff9987c"
+     ]
+    },
+    {
+     "section": "rules",
+     "text": "Keep each pull request focused on one change",
+     "evidence_ids": [
+      "7f28a3dd5d57a8fd"
+     ]
+    },
+    {
+     "section": "rules",
+     "text": "Add a test for every behaviour change",
+     "evidence_ids": [
+      "01dae666d2d68969"
+     ]
+    },
+    {
+     "section": "rules",
+     "text": "Run the formatter before committing",
+     "evidence_ids": [
+      "1480c20dc5043ac4"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "Do I need to open an issue before starting work?",
+   "statements": [
+    {
+     "section": "rules",
+     "text": "Open an issue before starting work",
+     "evidence_ids": [
+      "dbd3024c5ff9987c"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "Do changes need tests?",
+   "statements": [
+    {
+     "section": "setup",
+     "text": "pytest -q",
+     "evidence_ids": [
+      "1ad1db8ee41f121f"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "Where is the source code?",
+   "statements": [
+    {
+     "section": "architecture",
+     "text": "docs/ (for example docs/guide.md)",
+     "evidence_ids": [
+      "63c236a4d0fc4b57"
+     ]
+    },
+    {
+     "section": "architecture",
+     "text": "src/ (for example src/calc.py)",
+     "evidence_ids": [
+      "3a662050b0999ebf"
+     ]
+    },
+    {
+     "section": "architecture",
+     "text": "tests/ (for example tests/test_calc.py)",
+     "evidence_ids": [
+      "eb827a47a38cf157"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "Where can I find a good first task?",
+   "statements": [
+    {
+     "section": "architecture",
+     "text": "docs/ (for example docs/guide.md)",
+     "evidence_ids": [
+      "63c236a4d0fc4b57"
+     ]
+    },
+    {
+     "section": "architecture",
+     "text": "src/ (for example src/calc.py)",
+     "evidence_ids": [
+      "3a662050b0999ebf"
+     ]
+    },
+    {
+     "section": "architecture",
+     "text": "tests/ (for example tests/test_calc.py)",
+     "evidence_ids": [
+      "eb827a47a38cf157"
+     ]
+    },
+    {
+     "section": "first_areas",
+     "text": "docs/guide.md:5 TODO: document the divide function",
+     "evidence_ids": [
+      "9bc8ae41efef3a62"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "How is the project deployed to production?",
+   "statements": []
+  },
+  {
+   "question": "Who maintains this project?",
+   "statements": []
+  }
+ ]
+}

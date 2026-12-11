@@ -1,0 +1,676 @@
+{
+ "commit_kind": "content digest of the fixture folder",
+ "brief": {
+  "repository": "notes_repo",
+  "commit": "f9fcd7195c9f",
+  "statements": [
+   {
+    "section": "setup",
+    "text": "npm install",
+    "evidence_ids": [
+     "23d01c6355042747"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "cp .env.example .env",
+    "evidence_ids": [
+     "321ad44d80a89365"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "npm run dev",
+    "evidence_ids": [
+     "b2999cffd9b13b28"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "npm test",
+    "evidence_ids": [
+     "fcc8c36169fc2a9c"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "npm run lint",
+    "evidence_ids": [
+     "5eaad78d30aae55b"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Comment on the issue you want to take so nobody duplicates work",
+    "evidence_ids": [
+     "40916c1d4ebcb33c"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Sign off every commit with the Developer Certificate of Origin",
+    "evidence_ids": [
+     "5a72bad7cb58a5f7"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Target the main branch and keep the title in the imperative mood",
+    "evidence_ids": [
+     "49639145eb81e9ed"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Include tests for new routes",
+    "evidence_ids": [
+     "e65131a00e059f7a"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Update the changelog under the Unreleased heading",
+    "evidence_ids": [
+     "9d3c9323d096f174"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Use two spaces for indentation",
+    "evidence_ids": [
+     "cd066162998e4785"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Run npm run lint before pushing",
+    "evidence_ids": [
+     "0e11109e87309940"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "docs/ (for example docs/api.md)",
+    "evidence_ids": [
+     "00b733c7d07733fe"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "src/ (for example src/routes/notes.js)",
+    "evidence_ids": [
+     "6070c57bd1078ed9"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "test/ (for example test/notes.test.js)",
+    "evidence_ids": [
+     "aea6b9deee7a09d7"
+    ]
+   },
+   {
+    "section": "first_areas",
+    "text": "docs/api.md:5 TODO: describe the POST /notes request body",
+    "evidence_ids": [
+     "7de8fd5b0ab2793c"
+    ]
+   },
+   {
+    "section": "first_areas",
+    "text": "src/routes/notes.js:8 // TODO: validate the note body before saving",
+    "evidence_ids": [
+     "685b250f0fdd151d"
+    ]
+   }
+  ],
+  "evidence": [
+   {
+    "id": "23d01c6355042747",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "README.md",
+    "line_start": 8,
+    "line_end": 8,
+    "kind": "setup_command",
+    "text": "npm install",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "321ad44d80a89365",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "README.md",
+    "line_start": 9,
+    "line_end": 9,
+    "kind": "setup_command",
+    "text": "cp .env.example .env",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "b2999cffd9b13b28",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "README.md",
+    "line_start": 10,
+    "line_end": 10,
+    "kind": "setup_command",
+    "text": "npm run dev",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "fcc8c36169fc2a9c",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "README.md",
+    "line_start": 20,
+    "line_end": 20,
+    "kind": "setup_command",
+    "text": "npm test",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "5eaad78d30aae55b",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "README.md",
+    "line_start": 21,
+    "line_end": 21,
+    "kind": "setup_command",
+    "text": "npm run lint",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "40916c1d4ebcb33c",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "CONTRIBUTING.md",
+    "line_start": 5,
+    "line_end": 5,
+    "kind": "contribution_rule",
+    "text": "Comment on the issue you want to take so nobody duplicates work",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "5a72bad7cb58a5f7",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "CONTRIBUTING.md",
+    "line_start": 6,
+    "line_end": 6,
+    "kind": "contribution_rule",
+    "text": "Sign off every commit with the Developer Certificate of Origin",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "49639145eb81e9ed",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "CONTRIBUTING.md",
+    "line_start": 10,
+    "line_end": 10,
+    "kind": "contribution_rule",
+    "text": "Target the main branch and keep the title in the imperative mood",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "e65131a00e059f7a",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "CONTRIBUTING.md",
+    "line_start": 11,
+    "line_end": 11,
+    "kind": "contribution_rule",
+    "text": "Include tests for new routes",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "9d3c9323d096f174",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "CONTRIBUTING.md",
+    "line_start": 12,
+    "line_end": 12,
+    "kind": "contribution_rule",
+    "text": "Update the changelog under the Unreleased heading",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "cd066162998e4785",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "CONTRIBUTING.md",
+    "line_start": 16,
+    "line_end": 16,
+    "kind": "contribution_rule",
+    "text": "Use two spaces for indentation",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "0e11109e87309940",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "CONTRIBUTING.md",
+    "line_start": 17,
+    "line_end": 17,
+    "kind": "contribution_rule",
+    "text": "Run npm run lint before pushing",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "00b733c7d07733fe",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "docs/api.md",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "docs",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "6070c57bd1078ed9",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "src/routes/notes.js",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "src",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "aea6b9deee7a09d7",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "test/notes.test.js",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "test",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "7de8fd5b0ab2793c",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "docs/api.md",
+    "line_start": 5,
+    "line_end": 5,
+    "kind": "todo_marker",
+    "text": "TODO: describe the POST /notes request body",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "685b250f0fdd151d",
+    "repository": "notes_repo",
+    "commit": "f9fcd7195c9f",
+    "path": "src/routes/notes.js",
+    "line_start": 8,
+    "line_end": 8,
+    "kind": "todo_marker",
+    "text": "// TODO: validate the note body before saving",
+    "authority": "source_tree",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "excerpts": {
+  "23d01c6355042747": {
+   "path": "README.md",
+   "start": 5,
+   "lines": [
+    "## Getting started",
+    "",
+    "```",
+    "npm install",
+    "cp .env.example .env",
+    "npm run dev",
+    "```"
+   ]
+  },
+  "321ad44d80a89365": {
+   "path": "README.md",
+   "start": 6,
+   "lines": [
+    "",
+    "```",
+    "npm install",
+    "cp .env.example .env",
+    "npm run dev",
+    "```",
+    ""
+   ]
+  },
+  "b2999cffd9b13b28": {
+   "path": "README.md",
+   "start": 7,
+   "lines": [
+    "```",
+    "npm install",
+    "cp .env.example .env",
+    "npm run dev",
+    "```",
+    "",
+    "## Configuration"
+   ]
+  },
+  "fcc8c36169fc2a9c": {
+   "path": "README.md",
+   "start": 17,
+   "lines": [
+    "## Development",
+    "",
+    "```",
+    "npm test",
+    "npm run lint",
+    "```",
+    ""
+   ]
+  },
+  "5eaad78d30aae55b": {
+   "path": "README.md",
+   "start": 18,
+   "lines": [
+    "",
+    "```",
+    "npm test",
+    "npm run lint",
+    "```",
+    "",
+    "## License"
+   ]
+  },
+  "40916c1d4ebcb33c": {
+   "path": "CONTRIBUTING.md",
+   "start": 2,
+   "lines": [
+    "",
+    "## Before you start",
+    "",
+    "- Comment on the issue you want to take so nobody duplicates work",
+    "- Sign off every commit with the Developer Certificate of Origin",
+    "",
+    "## Pull requests"
+   ]
+  },
+  "5a72bad7cb58a5f7": {
+   "path": "CONTRIBUTING.md",
+   "start": 3,
+   "lines": [
+    "## Before you start",
+    "",
+    "- Comment on the issue you want to take so nobody duplicates work",
+    "- Sign off every commit with the Developer Certificate of Origin",
+    "",
+    "## Pull requests",
+    ""
+   ]
+  },
+  "49639145eb81e9ed": {
+   "path": "CONTRIBUTING.md",
+   "start": 7,
+   "lines": [
+    "",
+    "## Pull requests",
+    "",
+    "- Target the main branch and keep the title in the imperative mood",
+    "- Include tests for new routes",
+    "- Update the changelog under the Unreleased heading",
+    ""
+   ]
+  },
+  "e65131a00e059f7a": {
+   "path": "CONTRIBUTING.md",
+   "start": 8,
+   "lines": [
+    "## Pull requests",
+    "",
+    "- Target the main branch and keep the title in the imperative mood",
+    "- Include tests for new routes",
+    "- Update the changelog under the Unreleased heading",
+    "",
+    "## Style"
+   ]
+  },
+  "9d3c9323d096f174": {
+   "path": "CONTRIBUTING.md",
+   "start": 9,
+   "lines": [
+    "",
+    "- Target the main branch and keep the title in the imperative mood",
+    "- Include tests for new routes",
+    "- Update the changelog under the Unreleased heading",
+    "",
+    "## Style",
+    ""
+   ]
+  },
+  "cd066162998e4785": {
+   "path": "CONTRIBUTING.md",
+   "start": 13,
+   "lines": [
+    "",
+    "## Style",
+    "",
+    "- Use two spaces for indentation",
+    "- Run npm run lint before pushing"
+   ]
+  },
+  "0e11109e87309940": {
+   "path": "CONTRIBUTING.md",
+   "start": 14,
+   "lines": [
+    "## Style",
+    "",
+    "- Use two spaces for indentation",
+    "- Run npm run lint before pushing"
+   ]
+  },
+  "00b733c7d07733fe": {
+   "path": "docs/api.md",
+   "start": 1,
+   "lines": [
+    "# API",
+    "",
+    "GET /notes returns every note.",
+    ""
+   ]
+  },
+  "6070c57bd1078ed9": {
+   "path": "src/routes/notes.js",
+   "start": 1,
+   "lines": [
+    "const notes = new Map();",
+    "",
+    "export function route(request, response) {",
+    "  if (request.method === \"GET\") {"
+   ]
+  },
+  "aea6b9deee7a09d7": {
+   "path": "test/notes.test.js",
+   "start": 1,
+   "lines": [
+    "import { test } from \"node:test\";",
+    "import assert from \"node:assert\";",
+    "import { route } from \"../src/routes/notes.js\";",
+    ""
+   ]
+  },
+  "7de8fd5b0ab2793c": {
+   "path": "docs/api.md",
+   "start": 2,
+   "lines": [
+    "",
+    "GET /notes returns every note.",
+    "",
+    "TODO: describe the POST /notes request body"
+   ]
+  },
+  "685b250f0fdd151d": {
+   "path": "src/routes/notes.js",
+   "start": 5,
+   "lines": [
+    "    response.end(JSON.stringify([...notes.values()]));",
+    "    return;",
+    "  }",
+    "  // TODO: validate the note body before saving",
+    "  response.statusCode = 405;",
+    "  response.end();",
+    "}"
+   ]
+  }
+ },
+ "reference_answers": [
+  {
+   "question": "How do I get started locally?",
+   "statements": [
+    {
+     "section": "setup",
+     "text": "npm install",
+     "evidence_ids": [
+      "23d01c6355042747"
+     ]
+    },
+    {
+     "section": "setup",
+     "text": "cp .env.example .env",
+     "evidence_ids": [
+      "321ad44d80a89365"
+     ]
+    },
+    {
+     "section": "setup",
+     "text": "npm run dev",
+     "evidence_ids": [
+      "b2999cffd9b13b28"
+     ]
+    },
+    {
+     "section": "setup",
+     "text": "npm test",
+     "evidence_ids": [
+      "fcc8c36169fc2a9c"
+     ]
+    },
+    {
+     "section": "setup",
+     "text": "npm run lint",
+     "evidence_ids": [
+      "5eaad78d30aae55b"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "How do I run the linter?",
+   "statements": [
+    {
+     "section": "setup",
+     "text": "npm run lint",
+     "evidence_ids": [
+      "5eaad78d30aae55b"
+     ]
+    },
+    {
+     "section": "setup",
+     "text": "npm run dev",
+     "evidence_ids": [
+      "b2999cffd9b13b28"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "Do I need to sign off my commits?",
+   "statements": [
+    {
+     "section": "rules",
+     "text": "Sign off every commit with the Developer Certificate of Origin",
+     "evidence_ids": [
+      "5a72bad7cb58a5f7"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "What indentation style is used?",
+   "statements": [
+    {
+     "section": "rules",
+     "text": "Use two spaces for indentation",
+     "evidence_ids": [
+      "cd066162998e4785"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "Where are the HTTP routes defined?",
+   "statements": [
+    {
+     "section": "architecture",
+     "text": "src/ (for example src/routes/notes.js)",
+     "evidence_ids": [
+      "6070c57bd1078ed9"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "What are good first issues?",
+   "statements": [
+    {
+     "section": "rules",
+     "text": "Comment on the issue you want to take so nobody duplicates work",
+     "evidence_ids": [
+      "40916c1d4ebcb33c"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "Where are the tests?",
+   "statements": [
+    {
+     "section": "setup",
+     "text": "npm test",
+     "evidence_ids": [
+      "fcc8c36169fc2a9c"
+     ]
+    },
+    {
+     "section": "architecture",
+     "text": "test/ (for example test/notes.test.js)",
+     "evidence_ids": [
+      "aea6b9deee7a09d7"
+     ]
+    }
+   ]
+  },
+  {
+   "question": "Which database does it use in production?",
+   "statements": []
+  },
+  {
+   "question": "What is the release schedule?",
+   "statements": []
+  }
+ ]
+}

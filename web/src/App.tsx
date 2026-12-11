@@ -64,9 +64,91 @@ function Workspace(props: {
   );
 }
 
+type Navigate = ReturnType<typeof useRoute>[1];
+
+function Header(props: {
+  readonly index: Index | null;
+  readonly summary: RepositorySummary | undefined;
+  readonly tab: Tab;
+  readonly navigate: Navigate;
+}) {
+  const { index, summary, tab, navigate } = props;
+  const [theme, toggleTheme] = useTheme();
+  return (
+    <header className="topbar">
+      <div className="brand">
+        <Logo />
+        <strong>Onboard</strong>
+      </div>
+      {index && summary ? (
+        <label className="picker">
+          <span className="muted">Repository</span>
+          <select
+            value={summary.name}
+            onChange={(event) => {
+              navigate({ repo: event.target.value, tab, question: "" });
+            }}
+          >
+            {index.repositories.map((r) => (
+              <option key={r.name} value={r.name}>
+                {r.name} @ {shortCommit(r.commit)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <button type="button" className="button ghost" onClick={toggleTheme}>
+        {theme === "dark" ? "Light mode" : "Dark mode"}
+      </button>
+    </header>
+  );
+}
+
+function Tabs(props: { readonly name: string; readonly tab: Tab }) {
+  return (
+    <nav className="tabs" aria-label="Views">
+      {TABS.map((t) => (
+        <a
+          key={t}
+          href={`#/${encodeURIComponent(props.name)}/${t}`}
+          aria-current={props.tab === t ? "page" : undefined}
+        >
+          {TAB_TITLES[t]}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function Body(props: {
+  readonly loaded: ReturnType<typeof useIndex>[0];
+  readonly retry: () => void;
+  readonly summary: RepositorySummary | undefined;
+  readonly route: ReturnType<typeof useRoute>[0];
+  readonly navigate: Navigate;
+}) {
+  const { loaded, retry, summary, route, navigate } = props;
+  if (loaded.status === "loading") return <Loading label="Loading repositories" />;
+  if (loaded.status === "error") return <ErrorState message={loaded.message} onRetry={retry} />;
+  if (!summary) {
+    return <EmptyState title="No repositories">Run the export command to add some.</EmptyState>;
+  }
+  return (
+    <Workspace
+      key={summary.name}
+      index={loaded.value}
+      summary={summary}
+      tab={route.tab}
+      question={route.question}
+      onAsk={(question) => {
+        navigate({ repo: summary.name, tab: "ask", question });
+      }}
+    />
+  );
+}
+
 export function App() {
   const [route, navigate] = useRoute();
-  const [theme, toggleTheme] = useTheme();
   const [loaded, retry] = useIndex();
   const index = loaded.status === "ready" ? loaded.value : null;
   const summary = index?.repositories.find((r) => r.name === route.repo) ?? index?.repositories[0];
@@ -75,63 +157,10 @@ export function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="topbar">
-        <div className="brand">
-          <Logo />
-          <strong>Onboard</strong>
-        </div>
-        {index && summary ? (
-          <label className="picker">
-            <span className="muted">Repository</span>
-            <select
-              value={summary.name}
-              onChange={(event) => {
-                navigate({ repo: event.target.value, tab: route.tab, question: "" });
-              }}
-            >
-              {index.repositories.map((r) => (
-                <option key={r.name} value={r.name}>
-                  {r.name} @ {shortCommit(r.commit)}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        <button type="button" className="button ghost" onClick={toggleTheme}>
-          {theme === "dark" ? "Light mode" : "Dark mode"}
-        </button>
-      </header>
-      {summary ? (
-        <nav className="tabs" aria-label="Views">
-          {TABS.map((t) => (
-            <a
-              key={t}
-              href={`#/${encodeURIComponent(summary.name)}/${t}`}
-              aria-current={route.tab === t ? "page" : undefined}
-            >
-              {TAB_TITLES[t]}
-            </a>
-          ))}
-        </nav>
-      ) : null}
+      <Header index={index} summary={summary} tab={route.tab} navigate={navigate} />
+      {summary ? <Tabs name={summary.name} tab={route.tab} /> : null}
       <main id="main" tabIndex={-1}>
-        {loaded.status === "loading" ? <Loading label="Loading repositories" /> : null}
-        {loaded.status === "error" ? <ErrorState message={loaded.message} onRetry={retry} /> : null}
-        {index && !summary ? (
-          <EmptyState title="No repositories">Run the export command to add some.</EmptyState>
-        ) : null}
-        {index && summary ? (
-          <Workspace
-            key={summary.name}
-            index={index}
-            summary={summary}
-            tab={route.tab}
-            question={route.question}
-            onAsk={(question) => {
-              navigate({ repo: summary.name, tab: "ask", question });
-            }}
-          />
-        ) : null}
+        <Body loaded={loaded} retry={retry} summary={summary} route={route} navigate={navigate} />
       </main>
     </>
   );

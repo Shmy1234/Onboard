@@ -39,7 +39,14 @@ export function BriefView(props: {
                       {s.evidence_ids.flatMap((id) => {
                         const evidence = brief.evidence.find((e) => e.id === id);
                         return evidence
-                          ? [<Citation key={id} evidence={evidence} active={selected === id} onOpen={onOpen} />]
+                          ? [
+                              <Citation
+                                key={id}
+                                evidence={evidence}
+                                active={selected === id}
+                                onOpen={onOpen}
+                              />,
+                            ]
                           : [];
                       })}
                     </span>

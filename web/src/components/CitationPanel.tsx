@@ -2,6 +2,29 @@ import { useEffect, useRef } from "react";
 import { KIND_TITLES, type Evidence, type Excerpt } from "../lib/types";
 import { location, shortCommit } from "./shared";
 
+function ExcerptView(props: {
+  readonly excerpt: Excerpt | undefined;
+  readonly evidence: Evidence;
+}) {
+  const { excerpt, evidence } = props;
+  return excerpt ? (
+    <pre className="excerpt" aria-label={`Excerpt of ${excerpt.path}`}>
+      {excerpt.lines.map((line, offset) => {
+        const number = excerpt.start + offset;
+        const hit = number >= evidence.line_start && number <= evidence.line_end;
+        return (
+          <div key={number} className={hit ? "line hit" : "line"}>
+            <span className="gutter">{number}</span>
+            <code>{line || " "}</code>
+          </div>
+        );
+      })}
+    </pre>
+  ) : (
+    <p className="muted">No excerpt stored for this record.</p>
+  );
+}
+
 export function CitationPanel(props: {
   readonly evidence: Evidence | undefined;
   readonly excerpt: Excerpt | undefined;
@@ -44,22 +67,7 @@ export function CitationPanel(props: {
         <dt>Evidence id</dt>
         <dd className="mono">{evidence.id}</dd>
       </dl>
-      {excerpt ? (
-        <pre className="excerpt" aria-label={`Excerpt of ${excerpt.path}`}>
-          {excerpt.lines.map((line, offset) => {
-            const number = excerpt.start + offset;
-            const hit = number >= evidence.line_start && number <= evidence.line_end;
-            return (
-              <div key={number} className={hit ? "line hit" : "line"}>
-                <span className="gutter">{number}</span>
-                <code>{line || " "}</code>
-              </div>
-            );
-          })}
-        </pre>
-      ) : (
-        <p className="muted">No excerpt stored for this record.</p>
-      )}
+      <ExcerptView excerpt={excerpt} evidence={evidence} />
     </aside>
   );
 }

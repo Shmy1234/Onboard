@@ -28,7 +28,10 @@ export function Citation(props: {
   );
 }
 
-export function Badge(props: { readonly tone: "measured" | "neutral"; readonly children: ReactNode }) {
+export function Badge(props: {
+  readonly tone: "measured" | "neutral";
+  readonly children: ReactNode;
+}) {
   return <span className={`badge badge-${props.tone}`}>{props.children}</span>;
 }
 
@@ -71,7 +74,13 @@ export function Logo() {
   return (
     <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
       <circle cx="16" cy="16" r="10" fill="none" stroke="var(--accent)" strokeWidth="3" />
-      <path d="M16 9v7l4.5 3" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
+      <path
+        d="M16 9v7l4.5 3"
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

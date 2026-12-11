@@ -22,6 +22,10 @@ export function Ask(props: AskProps) {
     () => (question ? retriever.answer(question, brief) : null),
     [question, brief, retriever],
   );
+  const pick = (q: string) => {
+    setDraft(q);
+    onAsk(q);
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onAsk(draft.trim());
@@ -53,39 +57,46 @@ export function Ask(props: AskProps) {
           Ask
         </button>
       </form>
-      <div className="chips" aria-label="Suggested questions">
-        {summary.questions.map((q) => (
-          <button
-            key={q}
-            type="button"
-            className="chip"
-            onClick={() => {
-              setDraft(q);
-              onAsk(q);
-            }}
-          >
-            {q}
-          </button>
-        ))}
-      </div>
+      <Suggestions questions={summary.questions} onPick={pick} />
       {answer === null ? (
         <EmptyState title="No question yet">
           Pick a suggestion or type your own. Answers list the evidence found, with file and line.
         </EmptyState>
       ) : (
-        <Result
-          statements={answer.statements}
-          byId={byId}
-          selected={selected}
-          onOpen={onOpen}
-        />
+        <Result statements={answer.statements} byId={byId} selected={selected} onOpen={onOpen} />
       )}
     </section>
   );
 }
 
+function Suggestions(props: {
+  readonly questions: readonly string[];
+  readonly onPick: (question: string) => void;
+}) {
+  return (
+    <div className="chips" aria-label="Suggested questions">
+      {props.questions.map((q) => (
+        <button
+          key={q}
+          type="button"
+          className="chip"
+          onClick={() => {
+            props.onPick(q);
+          }}
+        >
+          {q}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Result(props: {
-  readonly statements: readonly { section: keyof typeof SECTION_TITLES; text: string; evidence_ids: readonly string[] }[];
+  readonly statements: readonly {
+    section: keyof typeof SECTION_TITLES;
+    text: string;
+    evidence_ids: readonly string[];
+  }[];
   readonly byId: ReadonlyMap<string, Evidence>;
   readonly selected: string | null;
   readonly onOpen: (id: string) => void;
