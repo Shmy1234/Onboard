@@ -6,7 +6,9 @@ Ask an unfamiliar repository how to get started and get answers that cite file, 
 
 A new contributor cannot quickly tell how to set a project up, which rules apply to a pull request, how the code is laid out or where to begin. Summaries that are not tied to the source cannot be trusted. Onboard extracts evidence deterministically from the repository, answers questions only from that evidence, and abstains when there is none.
 
-[screenshot: Ask view with a cited answer and the source excerpt panel open]
+![Ask view with a cited answer and the source excerpt panel open](docs/images/ask-dark.png)
+
+[Light theme](docs/images/ask-light.png) · [375 px mobile view](docs/images/ask-mobile.png)
 
 ## What it does
 
@@ -76,4 +78,6 @@ Produced by `python -m onboard evaluate-qa` (committed as `docs/results/qa-eval.
 
 ## Status
 
-v0.1 slice, spec pending owner approval. See `PROGRESS.md`.
+v0.1 local-fixture slice. Measured locally on Windows: 75 Python tests and 33 Vitest tests pass; web formatting, lint, typecheck and production build pass. All five views were checked at 1280 px and 375 px in light and dark themes with no document overflow and no axe WCAG A/AA violations across 20 scans. These checks do not establish accessibility conformance.
+
+The broader first-release roadmap remains unimplemented. See `PROGRESS.md` for the verified scope and limitations.

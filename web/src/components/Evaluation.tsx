@@ -1,5 +1,5 @@
-import type { Evaluation as EvaluationData, QaScore } from "../lib/types";
-import { Badge, shortCommit } from "./shared";
+import type { Evaluation as EvaluationData, QaScore, RepositoryEvaluation } from "../lib/types";
+import { Badge, EmptyState, shortCommit } from "./shared";
 
 const percent = (value: number): string => `${(value * 100).toFixed(0)}%`;
 
@@ -10,7 +10,10 @@ function Bar(props: {
 }) {
   return (
     <div className="bar-row">
-      <span>{props.label}</span>
+      <span>
+        {props.label}
+        <span className="visually-hidden">: </span>
+      </span>
       <div className="bar-track" aria-hidden="true">
         <div
           className={props.baseline ? "bar baseline" : "bar"}
@@ -42,14 +45,47 @@ function Metrics(props: {
   );
 }
 
+function RepositoryCard(props: {
+  readonly name: string;
+  readonly result: RepositoryEvaluation;
+  readonly briefLabel: string;
+}) {
+  const { name, result, briefLabel } = props;
+  return (
+    <article aria-labelledby={`eval-repo-${name}`} className="card">
+      <h2 id={`eval-repo-${name}`}>
+        {name} <span className="mono muted">{shortCommit(result.commit)}</span>
+      </h2>
+      <p className="muted mono">
+        {result.qa.answerable} answerable and {result.qa.unanswerable} unanswerable questions
+      </p>
+      <div className="compare">
+        <Metrics title="Intent-aware retrieval (shipped)" score={result.qa} baseline={false} />
+        <Metrics title="Lexical overlap only (ablation)" score={result.qa_lexical_only} baseline />
+      </div>
+      {result.brief ? (
+        <p className="muted mono">
+          Brief gold ({briefLabel}):{" "}
+          {Object.entries(result.brief)
+            .map(
+              ([k, v]) => `${k} precision ${v.precision.toFixed(2)}, recall ${v.recall.toFixed(2)}`,
+            )
+            .join("; ")}
+        </p>
+      ) : null}
+    </article>
+  );
+}
+
 export function Evaluation(props: { readonly evaluation: EvaluationData }) {
   const { evaluation } = props;
+  const entries = Object.entries(evaluation.repositories);
   return (
     <section aria-labelledby="eval-title" className="stack">
       <div>
         <h1 id="eval-title">Evaluation</h1>
         <p>
-          <Badge tone="measured">measured</Badge> {evaluation.label}. Produced by{" "}
+          <Badge tone="measured">measured on fixture</Badge> {evaluation.label}. Produced by{" "}
           <code>python -m onboard evaluate-qa</code>; not a benchmark claim.
         </p>
         <p className="muted">
@@ -58,37 +94,22 @@ export function Evaluation(props: { readonly evaluation: EvaluationData }) {
           unanswerable questions that correctly returned no answer.
         </p>
       </div>
-      {Object.entries(evaluation.repositories).map(([name, result]) => (
-        <div key={name} className="card">
-          <h2>
-            {name} <span className="mono muted">{shortCommit(result.commit)}</span>
-          </h2>
-          <p className="muted mono">
-            {result.qa.answerable} answerable and {result.qa.unanswerable} unanswerable questions
-          </p>
-          <div className="compare">
-            <Metrics title="Intent-aware retrieval (shipped)" score={result.qa} baseline={false} />
-            <Metrics
-              title="Lexical overlap only (ablation)"
-              score={result.qa_lexical_only}
-              baseline
-            />
-          </div>
-          {result.brief ? (
-            <p className="muted mono">
-              Brief gold ({evaluation.brief_label}):{" "}
-              {Object.entries(result.brief)
-                .map(
-                  ([k, v]) =>
-                    `${k} precision ${v.precision.toFixed(2)}, recall ${v.recall.toFixed(2)}`,
-                )
-                .join("; ")}
-            </p>
-          ) : null}
-        </div>
-      ))}
-      <div className="card">
-        <h2>Limitations</h2>
+      {entries.length === 0 ? (
+        <EmptyState title="No evaluation data">
+          Run the evaluation command to populate fixture metrics.
+        </EmptyState>
+      ) : (
+        entries.map(([name, result]) => (
+          <RepositoryCard
+            key={name}
+            name={name}
+            result={result}
+            briefLabel={evaluation.brief_label}
+          />
+        ))
+      )}
+      <article aria-labelledby="eval-limitations" className="card">
+        <h2 id="eval-limitations">Limitations</h2>
         <ul>
           <li>Two small fixture repositories; 18 questions I wrote by hand.</li>
           <li>
@@ -97,7 +118,7 @@ export function Evaluation(props: { readonly evaluation: EvaluationData }) {
           </li>
           <li>No model is involved: answers are ranked extracts, not generated prose.</li>
         </ul>
-      </div>
+      </article>
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { BriefView } from "./components/BriefView";
 import { Ask } from "./components/Ask";
 import { Checklist } from "./components/Checklist";
@@ -6,7 +6,15 @@ import { CitationPanel } from "./components/CitationPanel";
 import { EvidenceBrowser } from "./components/EvidenceBrowser";
 import { Evaluation } from "./components/Evaluation";
 import { EmptyState, ErrorState, Loading, Logo, shortCommit } from "./components/shared";
-import { TABS, useIndex, useRepository, useRoute, useTheme, type Tab } from "./lib/hooks";
+import {
+  TABS,
+  adjacentTab,
+  useIndex,
+  useRepository,
+  useRoute,
+  useTheme,
+  type Tab,
+} from "./lib/hooks";
 import { createRetriever } from "./lib/retrieval";
 import type { Index, RepositorySummary } from "./lib/types";
 
@@ -32,11 +40,14 @@ function Workspace(props: {
   const close = useCallback(() => {
     setSelected(null);
   }, []);
+  const toggleSelected = useCallback((id: string) => {
+    setSelected((prev) => (prev === id ? null : id));
+  }, []);
   if (state.status === "loading") return <Loading label={`Loading ${summary.name}`} />;
   if (state.status === "error") return <ErrorState message={state.message} onRetry={retry} />;
   const { brief, excerpts } = state.value;
   const evidence = brief.evidence.find((e) => e.id === selected);
-  const shared = { brief, selected, onOpen: setSelected };
+  const shared = { brief, selected, onOpen: toggleSelected };
   return (
     <div className={evidence ? "layout with-panel" : "layout"}>
       <div className="content">
@@ -66,7 +77,7 @@ function Workspace(props: {
 
 type Navigate = ReturnType<typeof useRoute>[1];
 
-function Header(props: {
+export function Header(props: {
   readonly index: Index | null;
   readonly summary: RepositorySummary | undefined;
   readonly tab: Tab;
@@ -81,9 +92,12 @@ function Header(props: {
         <strong>Onboard</strong>
       </div>
       {index && summary ? (
-        <label className="picker">
-          <span className="muted">Repository</span>
+        <div className="picker">
+          <label htmlFor="repo-picker" className="muted">
+            Repository
+          </label>
           <select
+            id="repo-picker"
             value={summary.name}
             onChange={(event) => {
               navigate({ repo: event.target.value, tab, question: "" });
@@ -95,23 +109,47 @@ function Header(props: {
               </option>
             ))}
           </select>
-        </label>
+        </div>
       ) : null}
-      <button type="button" className="button ghost" onClick={toggleTheme}>
+      <button
+        type="button"
+        className="button ghost"
+        aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+        onClick={toggleTheme}
+      >
         {theme === "dark" ? "Light mode" : "Dark mode"}
       </button>
     </header>
   );
 }
 
-function Tabs(props: { readonly name: string; readonly tab: Tab }) {
+export function Tabs(props: {
+  readonly name: string;
+  readonly tab: Tab;
+  readonly navigate: Navigate;
+}) {
+  const { name, tab, navigate } = props;
+  const linksRef = useRef<Partial<Record<Tab, HTMLAnchorElement | null>>>({});
+  const onKeyDown = (current: Tab, event: KeyboardEvent<HTMLAnchorElement>) => {
+    const next = adjacentTab(current, event.key);
+    if (!next) return;
+    event.preventDefault();
+    navigate({ repo: name, tab: next, question: "" });
+    linksRef.current[next]?.focus();
+  };
   return (
     <nav className="tabs" aria-label="Views">
       {TABS.map((t) => (
         <a
           key={t}
-          href={`#/${encodeURIComponent(props.name)}/${t}`}
-          aria-current={props.tab === t ? "page" : undefined}
+          ref={(node) => {
+            linksRef.current[t] = node;
+          }}
+          href={`#/${encodeURIComponent(name)}/${t}`}
+          aria-current={tab === t ? "page" : undefined}
+          onKeyDown={(event) => {
+            onKeyDown(t, event);
+          }}
         >
           {TAB_TITLES[t]}
         </a>
@@ -158,7 +196,7 @@ export function App() {
         Skip to content
       </a>
       <Header index={index} summary={summary} tab={route.tab} navigate={navigate} />
-      {summary ? <Tabs name={summary.name} tab={route.tab} /> : null}
+      {summary ? <Tabs name={summary.name} tab={route.tab} navigate={navigate} /> : null}
       <main id="main" tabIndex={-1}>
         <Body loaded={loaded} retry={retry} summary={summary} route={route} navigate={navigate} />
       </main>

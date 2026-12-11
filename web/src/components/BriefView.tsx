@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { SECTION_TITLES, type Brief, type Section } from "../lib/types";
 import { Citation, EmptyState } from "./shared";
 
@@ -9,6 +10,7 @@ export function BriefView(props: {
   readonly onOpen: (id: string) => void;
 }) {
   const { brief, selected, onOpen } = props;
+  const byId = useMemo(() => new Map(brief.evidence.map((e) => [e.id, e])), [brief]);
   if (brief.statements.length === 0) {
     return <EmptyState title="Empty brief">No evidence was extracted for this commit.</EmptyState>;
   }
@@ -24,8 +26,8 @@ export function BriefView(props: {
       {ORDER.map((section) => {
         const items = brief.statements.filter((s) => s.section === section);
         return (
-          <div key={section} className="card">
-            <h2>
+          <section key={section} aria-labelledby={`brief-${section}`} className="card">
+            <h2 id={`brief-${section}`}>
               {SECTION_TITLES[section]} <span className="count mono">{items.length}</span>
             </h2>
             {items.length === 0 ? (
@@ -34,10 +36,12 @@ export function BriefView(props: {
               <ul className="plain">
                 {items.map((s) => (
                   <li key={s.evidence_ids.join()} className="row">
-                    <span className={section === "setup" ? "mono" : undefined}>{s.text}</span>
+                    <span className={section === "setup" ? "mono row-text" : "row-text"}>
+                      {s.text}
+                    </span>
                     <span className="cites">
                       {s.evidence_ids.flatMap((id) => {
-                        const evidence = brief.evidence.find((e) => e.id === id);
+                        const evidence = byId.get(id);
                         return evidence
                           ? [
                               <Citation
@@ -54,7 +58,7 @@ export function BriefView(props: {
                 ))}
               </ul>
             )}
-          </div>
+          </section>
         );
       })}
     </section>

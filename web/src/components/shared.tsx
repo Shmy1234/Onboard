@@ -12,18 +12,25 @@ export function Citation(props: {
   readonly onOpen: (id: string) => void;
 }) {
   const { evidence, index, active, onOpen } = props;
+  const label = location(evidence);
   return (
     <button
       type="button"
       className="cite"
       aria-pressed={active}
+      aria-controls={active ? "citation-panel" : undefined}
+      aria-label={`Inspect citation ${label}`}
       title={`Show evidence ${evidence.id}`}
       onClick={() => {
         onOpen(evidence.id);
       }}
     >
-      {index === undefined ? null : <span className="cite-index">{index}</span>}
-      {location(evidence)}
+      {index === undefined ? null : (
+        <span className="cite-index" aria-hidden="true">
+          {index}
+        </span>
+      )}
+      {label}
     </button>
   );
 }

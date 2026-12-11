@@ -56,3 +56,22 @@ def test_qa_cases_load_from_gold_file() -> None:
     cases = load_qa_cases(json.loads(gold.read_text(encoding="utf-8"))["sample_repo"])
     assert cases[0].question == "How do I install this project?"
     assert cases[0].expected == ("README.md:8", "README.md:9")
+
+
+def test_evaluate_qa_handles_only_unanswerable_or_only_answerable_cases(
+    sample_repo: Path,
+) -> None:
+    evidence = extract_evidence(sample_repo, "sample", "c1")
+    only_unanswerable = evaluate_qa([QaCase("Who owns this?", ())], evidence)
+    assert only_unanswerable.answerable == 0
+    assert only_unanswerable.unanswerable == 1
+    assert only_unanswerable.precision == 0.0
+    assert only_unanswerable.recall == 0.0
+    assert only_unanswerable.abstention_accuracy == 1.0
+
+    only_answerable = evaluate_qa(
+        [QaCase("How do I install this project?", ("README.md:9",))], evidence
+    )
+    assert only_answerable.answerable == 1
+    assert only_answerable.unanswerable == 0
+    assert only_answerable.abstention_accuracy == 1.0

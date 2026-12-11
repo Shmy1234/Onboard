@@ -54,3 +54,52 @@ def test_same_folder_and_commit_give_identical_evidence(sample_repo: Path) -> No
 
 def test_empty_folder_gives_no_evidence(tmp_path: Path) -> None:
     assert extract_evidence(tmp_path, "empty", "c") == ()
+
+
+def test_skipped_and_hidden_directories_are_excluded(tmp_path: Path) -> None:
+    for name in ("node_modules", "__pycache__", "dist", "build", "target", "vendor", ".git"):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "file.py").write_text("TODO: hidden\n", encoding="utf-8")
+    (tmp_path / "empty_dir").mkdir()
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "app.py").write_text("TODO: visible task\n", encoding="utf-8")
+
+    evidence = extract_evidence(tmp_path, "repo", "c1")
+    assert texts(evidence, EvidenceKind.DIRECTORY) == ["src"]
+    assert texts(evidence, EvidenceKind.TODO_MARKER) == ["TODO: visible task"]
+    assert all("\\" not in e.path for e in evidence)
+
+
+def test_non_text_files_are_skipped_and_invalid_utf8_is_tolerated(tmp_path: Path) -> None:
+    (tmp_path / "image.png").write_bytes(b"TODO: binary payload")
+    (tmp_path / "notes.txt").write_bytes(b"\xff\xfeTODO: keep reading\n")
+
+    evidence = extract_evidence(tmp_path, "repo", "c1")
+    todos = [e for e in evidence if e.kind is EvidenceKind.TODO_MARKER]
+    assert len(todos) == 1
+    assert todos[0].path == "notes.txt"
+    assert "TODO: keep reading" in todos[0].text
+
+
+def test_setup_heading_matching_and_ordering_across_kinds(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(
+        "## Getting Started\n\n```sh\nnpm ci\n```\n\n## Usage\n\n```sh\nnpm start\n```\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "CONTRIBUTING.md").write_text("- Keep commits small\n", encoding="utf-8")
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "mod.py").write_text("value = 1\nTODO: add tests\n", encoding="utf-8")
+
+    evidence = extract_evidence(tmp_path, "repo", "c1")
+    assert [e.kind for e in evidence] == [
+        EvidenceKind.SETUP_COMMAND,
+        EvidenceKind.CONTRIBUTION_RULE,
+        EvidenceKind.DIRECTORY,
+        EvidenceKind.TODO_MARKER,
+    ]
+    assert texts(evidence, EvidenceKind.SETUP_COMMAND) == ["npm ci"]
+    assert evidence[2].path == "pkg/mod.py"
+    assert evidence[3].line_start == 2

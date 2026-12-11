@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { filterEvidence } from "../lib/evidence";
 import { KIND_TITLES, type Brief, type Evidence, type Kind } from "../lib/types";
 import { EmptyState, location } from "./shared";
 
@@ -9,10 +10,12 @@ function Filters(props: {
   readonly total: number;
   readonly onKind: (kind: Kind | "all") => void;
   readonly onText: (text: string) => void;
+  readonly onClear: () => void;
 }) {
-  const { kind, text, shown, total, onKind, onText } = props;
+  const { kind, text, shown, total, onKind, onText, onClear } = props;
+  const filtered = kind !== "all" || text.trim() !== "";
   return (
-    <div className="filters">
+    <div className="filters" role="search" aria-label="Filter evidence">
       <label>
         <span className="visually-hidden">Filter by kind</span>
         <select
@@ -30,7 +33,7 @@ function Filters(props: {
           ))}
         </select>
       </label>
-      <label>
+      <label className="filter-search">
         <span className="visually-hidden">Search evidence</span>
         <input
           type="search"
@@ -41,8 +44,14 @@ function Filters(props: {
           }}
         />
       </label>
-      <span className="muted mono">
+      {filtered ? (
+        <button type="button" className="button ghost small" onClick={onClear}>
+          Clear filters
+        </button>
+      ) : null}
+      <span className="muted mono" role="status" aria-live="polite">
         {shown} / {total}
+        <span className="visually-hidden"> matching records</span>
       </span>
     </div>
   );
@@ -57,6 +66,7 @@ function EvidenceTable(props: {
   return (
     <div className="table-wrap">
       <table>
+        <caption className="visually-hidden">Extracted evidence records</caption>
         <thead>
           <tr>
             <th scope="col">Source</th>
@@ -68,24 +78,31 @@ function EvidenceTable(props: {
           </tr>
         </thead>
         <tbody>
-          {rows.map((e) => (
-            <tr key={e.id} className={selected === e.id ? "selected" : undefined}>
-              <td>
-                <button
-                  type="button"
-                  className="link mono"
-                  onClick={() => {
-                    onOpen(e.id);
-                  }}
-                >
-                  {location(e)}
-                </button>
-              </td>
-              <td>{KIND_TITLES[e.kind]}</td>
-              <td className="mono">{e.text}</td>
-              <td className="num mono">{e.confidence.toFixed(2)}</td>
-            </tr>
-          ))}
+          {rows.map((e) => {
+            const active = selected === e.id;
+            const source = location(e);
+            return (
+              <tr key={e.id} className={active ? "selected" : undefined}>
+                <td>
+                  <button
+                    type="button"
+                    className="link mono"
+                    aria-pressed={active}
+                    aria-controls={active ? "citation-panel" : undefined}
+                    aria-label={`Inspect evidence ${source}`}
+                    onClick={() => {
+                      onOpen(e.id);
+                    }}
+                  >
+                    {source}
+                  </button>
+                </td>
+                <td>{KIND_TITLES[e.kind]}</td>
+                <td className="mono">{e.text}</td>
+                <td className="num mono">{e.confidence.toFixed(2)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -100,15 +117,11 @@ export function EvidenceBrowser(props: {
   const { brief, selected, onOpen } = props;
   const [kind, setKind] = useState<Kind | "all">("all");
   const [text, setText] = useState("");
-  const rows = useMemo(
-    () =>
-      brief.evidence.filter(
-        (e) =>
-          (kind === "all" || e.kind === kind) &&
-          `${e.path} ${e.text}`.toLowerCase().includes(text.trim().toLowerCase()),
-      ),
-    [brief, kind, text],
-  );
+  const rows = useMemo(() => filterEvidence(brief.evidence, kind, text), [brief, kind, text]);
+  const clear = () => {
+    setKind("all");
+    setText("");
+  };
   return (
     <section aria-labelledby="ev-title" className="stack">
       <div>
@@ -125,9 +138,15 @@ export function EvidenceBrowser(props: {
         total={brief.evidence.length}
         onKind={setKind}
         onText={setText}
+        onClear={clear}
       />
       {rows.length === 0 ? (
-        <EmptyState title="No matching records">Clear the filter to see all evidence.</EmptyState>
+        <EmptyState title="No matching records">
+          <span>No evidence matches the current filter. </span>
+          <button type="button" className="button ghost small" onClick={clear}>
+            Clear filters
+          </button>
+        </EmptyState>
       ) : (
         <EvidenceTable rows={rows} selected={selected} onOpen={onOpen} />
       )}

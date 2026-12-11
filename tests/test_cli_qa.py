@@ -1,8 +1,11 @@
 import io
 import json
+import sqlite3
 from pathlib import Path
 
 from onboard.cli import main
+from onboard.domain import Authority, Evidence, EvidenceKind
+from onboard.store import SqliteEvidenceStore
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -69,3 +72,61 @@ def test_export_web_writes_index_and_repository_files(tmp_path: Path) -> None:
     evidence_ids = {e["id"] for e in repo["brief"]["evidence"]}
     assert set(repo["excerpts"]) == evidence_ids
     assert len(repo["reference_answers"]) == len(index["repositories"][0]["questions"])
+
+
+def test_ask_reuses_cached_evidence_from_sqlite_store(sample_repo: Path, tmp_path: Path) -> None:
+    database = tmp_path / "cached.db"
+    cached = (
+        Evidence(
+            "sample",
+            "cached01",
+            "README.md",
+            1,
+            1,
+            EvidenceKind.SETUP_COMMAND,
+            "make cached-test",
+            Authority.DOCUMENTATION,
+            1.0,
+        ),
+    )
+    conn = sqlite3.connect(database)
+    try:
+        SqliteEvidenceStore(conn).save("sample", "cached01", cached)
+    finally:
+        conn.close()
+
+    code, data = run(
+        [
+            "ask",
+            str(sample_repo),
+            "How do I run cached tests?",
+            "--repository",
+            "sample",
+            "--commit",
+            "cached01",
+            "--db",
+            str(database),
+        ]
+    )
+    assert code == 0
+    assert data["abstained"] is False
+    statements = data["statements"]
+    assert isinstance(statements, list)
+    assert [s["text"] for s in statements] == ["make cached-test"]
+
+
+def test_evaluate_qa_without_out_or_brief_gold_streams_report() -> None:
+    code, data = run(
+        [
+            "evaluate-qa",
+            "--fixtures",
+            str(FIXTURES),
+            "--gold",
+            str(FIXTURES / "qa_gold.json"),
+        ]
+    )
+    assert code == 0
+    repositories = data["repositories"]
+    assert isinstance(repositories, dict)
+    assert "brief" not in repositories["sample_repo"]
+    assert repositories["sample_repo"]["qa"]["abstention_accuracy"] == 1.0
