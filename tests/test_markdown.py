@@ -41,3 +41,21 @@ def test_headings_inside_fences_are_ignored() -> None:
     text = "## Real\n\n```\n# comment\n```\n\n- item\n"
     blocks = parse_markdown(text)
     assert {b.heading for b in blocks} == {"Real"}
+
+
+def test_empty_markdown_and_blank_fenced_lines_are_ignored() -> None:
+    assert parse_markdown("") == ()
+    text = "## Setup\n\n```bash\n\n  pip install -e .  \n\n```\n"
+    blocks = parse_markdown(text)
+    assert [(b.kind, b.heading, b.line, b.text) for b in blocks] == [
+        (BlockKind.COMMAND, "Setup", 5, "pip install -e .")
+    ]
+
+
+def test_ordered_lists_and_unclosed_fences_preserve_line_numbers() -> None:
+    text = "### Development\n10. Run checks\n```sh\npytest -q\n"
+    blocks = parse_markdown(text)
+    assert [(b.kind, b.heading, b.line, b.text) for b in blocks] == [
+        (BlockKind.ITEM, "Development", 2, "Run checks"),
+        (BlockKind.COMMAND, "Development", 4, "pytest -q"),
+    ]
