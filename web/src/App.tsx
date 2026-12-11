@@ -40,11 +40,14 @@ function Workspace(props: {
   const close = useCallback(() => {
     setSelected(null);
   }, []);
+  const toggleSelected = useCallback((id: string) => {
+    setSelected((prev) => (prev === id ? null : id));
+  }, []);
   if (state.status === "loading") return <Loading label={`Loading ${summary.name}`} />;
   if (state.status === "error") return <ErrorState message={state.message} onRetry={retry} />;
   const { brief, excerpts } = state.value;
   const evidence = brief.evidence.find((e) => e.id === selected);
-  const shared = { brief, selected, onOpen: setSelected };
+  const shared = { brief, selected, onOpen: toggleSelected };
   return (
     <div className={evidence ? "layout with-panel" : "layout"}>
       <div className="content">
