@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { loadIndex, loadRepository, type Loaded } from "./data";
+import {
+  clearChecked,
+  nextTheme,
+  readChecked,
+  readTheme,
+  safeStorage,
+  toggleChecked,
+  writeChecked,
+  writeTheme,
+  type Theme,
+} from "./storage";
 import type { Index, RepositoryData } from "./types";
 
 export const TABS = ["ask", "checklist", "brief", "evidence", "evaluation"] as const;
@@ -81,32 +92,41 @@ export function useRepository(name: string) {
   return useLoaded<RepositoryData>(load);
 }
 
-export function useTheme(): readonly [string, () => void] {
-  const [theme, setTheme] = useState(() => localStorage.getItem("onboard:theme") ?? "dark");
+export function useTheme(): readonly [Theme, () => void] {
+  const [theme, setTheme] = useState<Theme>(() => readTheme(safeStorage()));
   useEffect(() => {
     document.documentElement.dataset["theme"] = theme;
-    localStorage.setItem("onboard:theme", theme);
+    writeTheme(safeStorage(), theme);
   }, [theme]);
-  return [
-    theme,
-    () => {
-      setTheme((t) => (t === "dark" ? "light" : "dark"));
-    },
-  ];
+  const toggle = useCallback(() => {
+    setTheme((current) => nextTheme(current));
+  }, []);
+  return [theme, toggle];
 }
 
-export function useChecked(key: string): readonly [ReadonlySet<string>, (id: string) => void] {
+export function useChecked(
+  key: string,
+): readonly [ReadonlySet<string>, (id: string) => void, () => void] {
   const storageKey = `onboard:checklist:${key}`;
-  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  const [checked, setChecked] = useState<ReadonlySet<string>>(() =>
+    readChecked(safeStorage(), storageKey),
+  );
   useEffect(() => {
-    const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-    setChecked(new Set(Array.isArray(stored) ? stored.filter((s) => typeof s === "string") : []));
+    setChecked(readChecked(safeStorage(), storageKey));
   }, [storageKey]);
-  const toggle = (id: string) => {
-    const next = new Set(checked);
-    if (!next.delete(id)) next.add(id);
-    setChecked(next);
-    localStorage.setItem(storageKey, JSON.stringify([...next]));
-  };
-  return [checked, toggle];
+  const toggle = useCallback(
+    (id: string) => {
+      setChecked((prev) => {
+        const next = toggleChecked(prev, id);
+        writeChecked(safeStorage(), storageKey, next);
+        return next;
+      });
+    },
+    [storageKey],
+  );
+  const reset = useCallback(() => {
+    setChecked(new Set());
+    clearChecked(safeStorage(), storageKey);
+  }, [storageKey]);
+  return [checked, toggle, reset];
 }
