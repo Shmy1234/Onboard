@@ -1,0 +1,86 @@
+import type { ReactNode } from "react";
+import type { Evidence } from "../lib/types";
+
+export const shortCommit = (commit: string): string => commit.slice(0, 8);
+
+export const location = (e: Evidence): string => `${e.path}:${String(e.line_start)}`;
+
+export function Citation(props: {
+  readonly evidence: Evidence;
+  readonly index?: number;
+  readonly active: boolean;
+  readonly onOpen: (id: string) => void;
+}) {
+  const { evidence, index, active, onOpen } = props;
+  return (
+    <button
+      type="button"
+      className="cite"
+      aria-pressed={active}
+      title={`Show evidence ${evidence.id}`}
+      onClick={() => {
+        onOpen(evidence.id);
+      }}
+    >
+      {index === undefined ? null : <span className="cite-index">{index}</span>}
+      {location(evidence)}
+    </button>
+  );
+}
+
+export function Badge(props: {
+  readonly tone: "measured" | "neutral";
+  readonly children: ReactNode;
+}) {
+  return <span className={`badge badge-${props.tone}`}>{props.children}</span>;
+}
+
+export function Loading(props: { readonly label: string }) {
+  return (
+    <div className="stack" role="status" aria-busy="true" aria-live="polite">
+      <span className="visually-hidden">{props.label}</span>
+      <div className="skeleton" />
+      <div className="skeleton short" />
+      <div className="skeleton" />
+    </div>
+  );
+}
+
+export function ErrorState(props: { readonly message: string; readonly onRetry: () => void }) {
+  return (
+    <div className="state state-error" role="alert">
+      <h2>Could not load data</h2>
+      <p>{props.message}</p>
+      <p className="muted">
+        Generate it with <code>python -m onboard export-web</code> (see the README), then retry.
+      </p>
+      <button type="button" className="button" onClick={props.onRetry}>
+        Retry
+      </button>
+    </div>
+  );
+}
+
+export function EmptyState(props: { readonly title: string; readonly children: ReactNode }) {
+  return (
+    <div className="state">
+      <h2>{props.title}</h2>
+      <p className="muted">{props.children}</p>
+    </div>
+  );
+}
+
+export function Logo() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="10" fill="none" stroke="var(--accent)" strokeWidth="3" />
+      <path
+        d="M16 9v7l4.5 3"
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

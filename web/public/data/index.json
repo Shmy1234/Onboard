@@ -1,0 +1,189 @@
+{
+ "repositories": [
+  {
+   "name": "sample_repo",
+   "commit": "86377e56ab1d",
+   "evidence": 11,
+   "questions": [
+    "How do I install this project?",
+    "How do I run the tests?",
+    "What are the contribution rules?",
+    "Do I need to open an issue before starting work?",
+    "Do changes need tests?",
+    "Where is the source code?",
+    "Where can I find a good first task?",
+    "How is the project deployed to production?",
+    "Who maintains this project?"
+   ]
+  },
+  {
+   "name": "notes_repo",
+   "commit": "e03161b78c55",
+   "evidence": 16,
+   "questions": [
+    "How do I get started locally?",
+    "How do I run the linter?",
+    "Do I need to sign off my commits?",
+    "What indentation style is used?",
+    "Where are the HTTP routes defined?",
+    "What are good first issues?",
+    "Where are the tests?",
+    "Which database does it use in production?",
+    "What is the release schedule?"
+   ]
+  }
+ ],
+ "retrieval": {
+  "stopwords": [
+   "a",
+   "an",
+   "and",
+   "are",
+   "as",
+   "at",
+   "be",
+   "before",
+   "by",
+   "can",
+   "do",
+   "does",
+   "for",
+   "from",
+   "how",
+   "i",
+   "if",
+   "in",
+   "is",
+   "it",
+   "me",
+   "my",
+   "need",
+   "of",
+   "on",
+   "or",
+   "should",
+   "so",
+   "that",
+   "the",
+   "this",
+   "to",
+   "what",
+   "when",
+   "which",
+   "who",
+   "why",
+   "will",
+   "with",
+   "you",
+   "your"
+  ],
+  "intents": {
+   "setup_command": [
+    "build",
+    "command",
+    "dependency",
+    "environment",
+    "install",
+    "lint",
+    "linter",
+    "local",
+    "locally",
+    "run",
+    "set",
+    "setup",
+    "start",
+    "started",
+    "test"
+   ],
+   "contribution_rule": [
+    "commit",
+    "contribute",
+    "contributing",
+    "contribution",
+    "convention",
+    "format",
+    "formatter",
+    "guideline",
+    "issue",
+    "pr",
+    "pull",
+    "request",
+    "review",
+    "rule",
+    "sign",
+    "style"
+   ],
+   "directory": [
+    "architecture",
+    "code",
+    "defined",
+    "directory",
+    "folder",
+    "layout",
+    "live",
+    "module",
+    "organised",
+    "organized",
+    "source",
+    "structure",
+    "where"
+   ],
+   "todo_marker": [
+    "beginner",
+    "first",
+    "good",
+    "help",
+    "missing",
+    "task",
+    "todo",
+    "unfinished"
+   ]
+  },
+  "intent_weight": 2,
+  "substring_min": 4,
+  "plural_min": 4,
+  "keep_ratio": 0.75,
+  "min_score": 2,
+  "limit": 5
+ },
+ "evaluation": {
+  "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+  "brief_label": "measured on fixture",
+  "repositories": {
+   "sample_repo": {
+    "commit": "86377e56ab1d",
+    "qa": {
+     "answerable": 7,
+     "unanswerable": 2,
+     "precision": 0.6547619047619048,
+     "recall": 0.7857142857142857,
+     "abstention_accuracy": 1.0
+    },
+    "qa_lexical_only": {
+     "answerable": 7,
+     "unanswerable": 2,
+     "precision": 0.2857142857142857,
+     "recall": 0.2857142857142857,
+     "abstention_accuracy": 1.0
+    }
+   },
+   "notes_repo": {
+    "commit": "e03161b78c55",
+    "qa": {
+     "answerable": 7,
+     "unanswerable": 2,
+     "precision": 0.6571428571428571,
+     "recall": 0.7857142857142857,
+     "abstention_accuracy": 1.0
+    },
+    "qa_lexical_only": {
+     "answerable": 7,
+     "unanswerable": 2,
+     "precision": 0.2857142857142857,
+     "recall": 0.2857142857142857,
+     "abstention_accuracy": 1.0
+    }
+   }
+  }
+ }
+}

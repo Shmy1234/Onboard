@@ -1,51 +1,79 @@
 # Onboard
 
-An open-source contribution workspace that helps developers understand, set up and contribute to unfamiliar repositories, using evidence from each repository's own code, documentation and history.
+Ask an unfamiliar repository how to get started and get answers that cite file, line and commit, or no answer at all.
 
 ## Problem
 
-Contributing to an unfamiliar open-source project means learning its architecture, configuring its development environment, finding a suitable issue, following its conventions and responding to maintainer feedback. General-purpose coding agents can read source code but usually lack a repository's contribution rules and the history of its past engineering decisions.
+A new contributor cannot quickly tell how to set a project up, which rules apply to a pull request, how the code is laid out or where to begin. Summaries that are not tied to the source cannot be trusted. Onboard extracts evidence deterministically from the repository, answers questions only from that evidence, and abstains when there is none.
 
-## Target Audience
+[screenshot: Ask view with a cited answer and the source excerpt panel open]
 
-First-time and experienced open-source contributors, students, maintainers, and engineering teams onboarding developers to a new codebase. The product is contributor-first.
+## What it does
 
-## Proposed Solution
+- Extracts evidence (setup commands, contribution rules, directories, TODO markers) from a local folder at a commit, with path, line range, authority and confidence.
+- Stores evidence in SQLite keyed by repository and commit; the same commit always gives the same evidence.
+- Builds a four-section brief and rejects any statement that does not cite existing evidence.
+- Answers free-text questions with ranked, cited evidence lines; abstains when nothing is relevant.
+- Evaluates answers against hand-written gold citations.
+- Web app: repository picker, questions with cited evidence and a source excerpt panel, an onboarding checklist saved per commit, evidence browser, evaluation view, dark and light themes.
 
-A workspace with three engines and three autonomy modes:
+No model is called and nothing touches the network.
 
-- **Repository Intelligence Engine:** indexes code, documentation, contribution policies, issues, pull requests and review feedback, recording each piece of evidence with its source, revision and confidence.
-- **Environment Engine:** resolves dependencies deterministically first, then verifies that the project builds and its tests run in an isolated environment.
-- **Contribution Verification Engine:** checks a proposed change against the repository's explicit rules, tests, lint configuration and PR conventions.
-- **Modes:** *Learn* (explain only), *Assist* (suggest and draft) and *Execute* (implement, test and prepare a contribution). Every public GitHub action requires explicit user approval, and explicit repository policies (AI contribution policies, CLA/DCO) always override inferred preferences.
+## Architecture
 
-## Core Technical Contribution
+```mermaid
+flowchart LR
+  Folder[Repository folder] --> Extract[extract]
+  Extract --> Evidence[(SQLite evidence store)]
+  Evidence --> Brief[brief builder: citation check]
+  Evidence --> QA[qa: ranked, cited answers]
+  QA --> Eval[evaluation vs gold]
+  Brief --> Export[export-web JSON]
+  QA --> Export
+  Eval --> Export
+  Export --> Web[React web app]
+  Web --> RetrievalTS[TypeScript retriever, parity-tested against Python]
+```
 
-A versioned repository knowledge store with provenance, hybrid lexical, dense and graph retrieval, and context assembly under fixed token budgets, combined with deterministic, independently verified environment setup.
+Details: `docs/architecture.md`, `docs/spec.md`.
 
-## Planned Technology
+## Quick start
 
-- **Required core:** TypeScript, Python, PostgreSQL with pgvector or SQLite, GitHub REST/GraphQL APIs, MCP, GitHub Actions, Playwright.
-- **Interfaces:** CLI or web first; Electron desktop and React Native (Expo) mobile come later.
-- **Optional extensions:** real-model agent runs through permitted access; post-training experiments on online GPU compute.
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m pip install -e .
+.\demo.ps1
+```
 
-## Research Direction
+`demo.ps1` (or `./demo.sh`) regenerates the demo data and the evaluation from the two fixture repositories and starts the web app. CLI:
 
-Does structured historical repository intelligence improve contribution success and policy compliance under identical models, token budgets and execution environments? Planned baselines are a coding agent without repository history, source-only context, lexical RAG, vector RAG, a large-context agent, existing environment-setup tools and EnvBench tasks.
+```powershell
+onboard ask tests/fixtures/sample_repo "How do I run the tests?" --commit abc123
+onboard brief tests/fixtures/sample_repo --repository sample --commit abc123 --db evidence.db
+onboard evaluate-qa --fixtures tests/fixtures --gold tests/fixtures/qa_gold.json --brief-gold sample_repo=tests/fixtures/gold.json
+```
 
-## Development Status
+Checks: `./verify --fast`, and in `web/`: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
-**Planning.** No implementation exists yet. Specifications and architecture are being finalized.
+## Results
 
-## Roadmap
+Produced by `python -m onboard evaluate-qa` (committed as `docs/results/qa-eval.json`). Measured on two small hand-written fixture repositories, 14 answerable and 4 unanswerable questions I wrote myself. The retrieval weights and thresholds were chosen while looking at these same questions, so the numbers are optimistic and are not a benchmark claim.
 
-1. Repository ingestion and evidence retrieval on a small, licensed public-repository benchmark.
-2. Deterministic environment setup and verification in a permitted remote development environment.
-3. Contribution verification and the Learn/Assist modes (CLI or web).
-4. Execute mode with external agent integrations and explicit approval gates.
-5. Benchmark against baselines; engineering report and paper.
-6. Desktop and mobile interfaces.
+| Retrieval | Recall of expected citations | Precision of cited locations | Abstains on unanswerable | Status |
+|---|---|---|---|---|
+| Intent-aware (shipped) | 0.79 (both fixtures) | 0.65 and 0.66 | 1.00 | measured |
+| Lexical overlap only (ablation) | 0.29 | 0.29 | 1.00 | measured |
+| Brief setup steps vs gold (sample_repo) | 1.00 | 1.00 | n/a | measured |
+| Brief contribution rules vs gold (sample_repo) | 1.00 | 1.00 | n/a | measured |
 
-## Portfolio
+## Limitations
 
-[sahilregonda.com/onboard](https://sahilregonda.com/onboard) (planned; this page does not exist yet).
+- Two fixtures, one hand-written gold set; no 8-repository benchmark yet.
+- Retrieval is lexical with intent words; paraphrases and synonyms it does not know are missed (recall is 0.79 on its own tuning set).
+- Local folders only; no GitHub fetching, no model summaries, no Electron or mobile app.
+- The commit id in the demo is a content digest of the fixture folder, not a git commit.
+
+## Status
+
+v0.1 slice, spec pending owner approval. See `PROGRESS.md`.
