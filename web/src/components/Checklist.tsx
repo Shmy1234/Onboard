@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useChecked } from "../lib/hooks";
 import {
   SECTION_TITLES,
@@ -8,6 +8,7 @@ import {
   type Statement,
 } from "../lib/types";
 import { Citation, EmptyState } from "./shared";
+import { CopyButton } from "./CopyButton";
 
 const ORDER: readonly Section[] = ["setup", "rules", "architecture", "first_areas"];
 const VERBS: Readonly<Record<Section, string>> = {
@@ -16,33 +17,6 @@ const VERBS: Readonly<Record<Section, string>> = {
   architecture: "Skim",
   first_areas: "Consider",
 };
-
-function CopyButton(props: { readonly text: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
-    if (!clipboard) return;
-    void clipboard
-      .writeText(props.text)
-      .then(() => {
-        setCopied(true);
-        window.setTimeout(() => {
-          setCopied(false);
-        }, 1500);
-      })
-      .catch(() => undefined);
-  };
-  return (
-    <button
-      type="button"
-      className="button ghost small"
-      aria-label={copied ? `Copied ${props.text}` : `Copy command ${props.text}`}
-      onClick={copy}
-    >
-      {copied ? "Copied" : "Copy"}
-    </button>
-  );
-}
 
 function Item(props: {
   readonly statement: Statement;
@@ -61,7 +35,13 @@ function Item(props: {
         <span className="verb">{VERBS[statement.section]}</span>{" "}
         <span className={statement.section === "setup" ? "mono" : undefined}>{statement.text}</span>
       </label>
-      {statement.section === "setup" ? <CopyButton text={statement.text} /> : null}
+      {statement.section === "setup" ? (
+        <CopyButton
+          text={statement.text}
+          label="Copy"
+          accessibleName={`Copy command ${statement.text}`}
+        />
+      ) : null}
       {statement.evidence_ids.flatMap((eid) => {
         const evidence = byId.get(eid);
         return evidence
@@ -81,7 +61,7 @@ function ProgressHeader(props: {
   const { commit, done, total, onReset } = props;
   const summary = `${String(done)} of ${String(total)} done`;
   return (
-    <div>
+    <div className="view-heading">
       <h1 id="check-title">Onboarding checklist</h1>
       <p className="muted">
         Built from the cited evidence. Progress is saved in this browser for{" "}

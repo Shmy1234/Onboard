@@ -39,6 +39,8 @@ describe("Ask view", () => {
     expect(html).toContain('aria-label="Suggested questions"');
     expect(html).toContain("No question yet");
     expect(html).toContain("disabled");
+    expect(html).toContain("Cited answer");
+    expect(html).toContain("Abstention");
   });
 
   it("renders cited answers with active citation ARIA controls and Clear action", () => {
@@ -49,6 +51,7 @@ describe("Ask view", () => {
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain("README.md:9");
+    expect(html).toContain(sample.brief.commit.slice(0, 8));
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('aria-controls="citation-panel"');
     expect(html).toContain(">Clear<");

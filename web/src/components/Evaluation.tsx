@@ -81,8 +81,8 @@ export function Evaluation(props: { readonly evaluation: EvaluationData }) {
   const { evaluation } = props;
   const entries = Object.entries(evaluation.repositories);
   return (
-    <section aria-labelledby="eval-title" className="stack">
-      <div>
+    <section aria-labelledby="eval-title" className="stack data-workspace">
+      <div className="view-heading">
         <h1 id="eval-title">Evaluation</h1>
         <p>
           <Badge tone="measured">measured on fixture</Badge> {evaluation.label}. Produced by{" "}
@@ -111,7 +111,7 @@ export function Evaluation(props: { readonly evaluation: EvaluationData }) {
       <article aria-labelledby="eval-limitations" className="card">
         <h2 id="eval-limitations">Limitations</h2>
         <ul>
-          <li>Two small fixture repositories; 18 questions I wrote by hand.</li>
+          <li>The fixture questions and expected citations were written by hand.</li>
           <li>
             Retrieval settings were chosen by looking at these same questions, so scores are
             optimistic.

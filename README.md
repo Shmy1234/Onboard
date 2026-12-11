@@ -78,6 +78,6 @@ Produced by `python -m onboard evaluate-qa` (committed as `docs/results/qa-eval.
 
 ## Status
 
-v0.1 local-fixture slice. Measured locally on Windows: 75 Python tests and 33 Vitest tests pass; web formatting, lint, typecheck and production build pass. All five views were checked at 1280 px and 375 px in light and dark themes with no document overflow and no axe WCAG A/AA violations across 20 scans. These checks do not establish accessibility conformance.
+v0.1 local-fixture slice. Measured locally on Windows: 75 Python tests and 34 Vitest tests pass; web formatting, lint, typecheck and production build pass. All five views plus cited-panel and abstention states were checked at 1440 px and 375 px in light and dark themes with no document overflow and no axe WCAG A/AA violations across 28 scans. These checks do not establish accessibility conformance.
 
 The broader first-release roadmap remains unimplemented. See `PROGRESS.md` for the verified scope and limitations.

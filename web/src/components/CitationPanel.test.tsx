@@ -32,6 +32,8 @@ describe("CitationPanel", () => {
     expect(html).toContain('aria-label="Close cited evidence panel"');
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('class="line hit"');
+    expect(html).toContain("Copy excerpt");
+    expect(html).toContain(evidence.commit);
     expect(html).toContain(evidence.id);
   });
 
@@ -42,6 +44,7 @@ describe("CitationPanel", () => {
       <CitationPanel evidence={evidence} excerpt={undefined} onClose={noop} />,
     );
     expect(html).toContain("No excerpt stored for this record.");
+    expect(html).not.toContain("Copy excerpt");
   });
 });
 

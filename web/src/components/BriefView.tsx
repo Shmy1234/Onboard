@@ -16,7 +16,7 @@ export function BriefView(props: {
   }
   return (
     <section aria-labelledby="brief-title" className="stack">
-      <div>
+      <div className="view-heading">
         <h1 id="brief-title">Onboarding brief</h1>
         <p className="muted">
           {brief.statements.length} statements, every one citing evidence. Select a citation to see

@@ -46,8 +46,11 @@ describe("tab keyboard navigation", () => {
     expect(isTab("settings")).toBe(false);
     expect(isTab(undefined)).toBe(false);
     expect(adjacentTab("ask", "ArrowRight")).toBe("checklist");
+    expect(adjacentTab("ask", "ArrowDown")).toBe("checklist");
     expect(adjacentTab("evaluation", "ArrowRight")).toBe("ask");
+    expect(adjacentTab("evaluation", "ArrowDown")).toBe("ask");
     expect(adjacentTab("ask", "ArrowLeft")).toBe("evaluation");
+    expect(adjacentTab("ask", "ArrowUp")).toBe("evaluation");
     expect(adjacentTab("brief", "Home")).toBe(TABS[0]);
     expect(adjacentTab("brief", "End")).toBe(TABS[TABS.length - 1]);
     expect(adjacentTab("brief", "Enter")).toBeNull();

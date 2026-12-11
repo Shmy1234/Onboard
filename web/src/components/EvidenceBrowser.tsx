@@ -64,7 +64,7 @@ function EvidenceTable(props: {
 }) {
   const { rows, selected, onOpen } = props;
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" role="region" aria-label="Evidence records" tabIndex={0}>
       <table>
         <caption className="visually-hidden">Extracted evidence records</caption>
         <thead>
@@ -123,8 +123,8 @@ export function EvidenceBrowser(props: {
     setText("");
   };
   return (
-    <section aria-labelledby="ev-title" className="stack">
-      <div>
+    <section aria-labelledby="ev-title" className="stack data-workspace">
+      <div className="view-heading">
         <h1 id="ev-title">Evidence browser</h1>
         <p className="muted">
           {brief.evidence.length} records extracted deterministically; the same commit always gives

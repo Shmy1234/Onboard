@@ -1,14 +1,39 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { KIND_TITLES, type Evidence, type Excerpt } from "../lib/types";
-import { location, shortCommit } from "./shared";
+import { CopyButton } from "./CopyButton";
+import { location } from "./shared";
+
+const COMPACT = "(max-width: 899px)";
+
+function subscribeToCompact(update: () => void) {
+  const query = window.matchMedia(COMPACT);
+  query.addEventListener("change", update);
+  return () => {
+    query.removeEventListener("change", update);
+  };
+}
 
 function ExcerptView(props: {
   readonly excerpt: Excerpt | undefined;
   readonly evidence: Evidence;
 }) {
   const { excerpt, evidence } = props;
+  const excerptRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const view = excerptRef.current;
+    const firstHit = view?.querySelector<HTMLElement>(".hit");
+    if (!view || !firstHit) return;
+    view.scrollTop = firstHit.offsetTop - firstHit.offsetHeight * 2;
+    view.scrollLeft = 0;
+  }, [evidence, excerpt]);
   return excerpt ? (
-    <pre className="excerpt" tabIndex={0} aria-label={`Excerpt of ${excerpt.path}`}>
+    <div
+      className="excerpt"
+      ref={excerptRef}
+      role="region"
+      tabIndex={0}
+      aria-label={`Excerpt of ${excerpt.path}`}
+    >
       {excerpt.lines.map((line, offset) => {
         const number = excerpt.start + offset;
         const hit = number >= evidence.line_start && number <= evidence.line_end;
@@ -17,11 +42,12 @@ function ExcerptView(props: {
             <span className="gutter" aria-hidden="true">
               {number}
             </span>
+            {hit ? <span className="visually-hidden">Cited line {number}: </span> : null}
             <code>{line || " "}</code>
           </div>
         );
       })}
-    </pre>
+    </div>
   ) : (
     <p className="muted">No excerpt stored for this record.</p>
   );
@@ -38,11 +64,53 @@ function EvidenceFacts(props: { readonly evidence: Evidence }) {
       <dt>Confidence</dt>
       <dd className="mono">{evidence.confidence.toFixed(2)}</dd>
       <dt>Commit</dt>
-      <dd className="mono">{shortCommit(evidence.commit)}</dd>
+      <dd className="mono">{evidence.commit}</dd>
       <dt>Evidence id</dt>
       <dd className="mono">{evidence.id}</dd>
     </dl>
   );
+}
+
+function getCompactSnapshot(): boolean {
+  return window.matchMedia(COMPACT).matches;
+}
+
+function restoreOpenerFocus(opener: HTMLElement | null): void {
+  if (!opener) return;
+  if (opener.isConnected) opener.focus();
+  else document.getElementById("main")?.focus();
+}
+
+function activeCitationControl(): HTMLElement | null {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement)) return null;
+  return active.closest('[aria-controls="citation-panel"]') ? active : null;
+}
+
+function useCitationDialog(evidence: Evidence | undefined, compact: boolean, onClose: () => void) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!evidence) {
+      restoreOpenerFocus(openerRef.current);
+      openerRef.current = null;
+      return;
+    }
+    openerRef.current = activeCitationControl() ?? openerRef.current;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    if (!compact) window.addEventListener("keydown", onKey);
+    return () => {
+      if (dialog?.open) dialog.close();
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [compact, evidence, onClose]);
+  return { dialogRef, closeRef };
 }
 
 export function CitationPanel(props: {
@@ -51,33 +119,11 @@ export function CitationPanel(props: {
   readonly onClose: () => void;
 }) {
   const { evidence, excerpt, onClose } = props;
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (!evidence) return;
-    if (
-      document.activeElement instanceof HTMLElement &&
-      document.activeElement !== closeRef.current
-    ) {
-      openerRef.current = document.activeElement;
-    }
-    closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [evidence, onClose]);
-  useEffect(() => {
-    if (evidence || !openerRef.current) return;
-    openerRef.current.focus();
-    openerRef.current = null;
-  }, [evidence]);
+  const compact = useSyncExternalStore(subscribeToCompact, getCompactSnapshot, () => false);
+  const { dialogRef, closeRef } = useCitationDialog(evidence, compact, onClose);
   if (!evidence) return null;
-  return (
-    <aside id="citation-panel" className="panel" aria-labelledby="citation-panel-title">
+  const contents = (
+    <>
       <header className="panel-head">
         <div>
           <p className="eyebrow">Cited evidence</p>
@@ -95,8 +141,32 @@ export function CitationPanel(props: {
           Close
         </button>
       </header>
-      <EvidenceFacts evidence={evidence} />
+      <div className="excerpt-heading">
+        <h3>Source excerpt</h3>
+        {excerpt ? (
+          <CopyButton key={evidence.id} text={excerpt.lines.join("\n")} label="Copy excerpt" />
+        ) : null}
+      </div>
       <ExcerptView excerpt={excerpt} evidence={evidence} />
+      <EvidenceFacts evidence={evidence} />
+    </>
+  );
+  return compact ? (
+    <dialog
+      id="citation-panel"
+      className="panel"
+      ref={dialogRef}
+      aria-labelledby="citation-panel-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      {contents}
+    </dialog>
+  ) : (
+    <aside id="citation-panel" className="panel" aria-labelledby="citation-panel-title">
+      {contents}
     </aside>
   );
 }
