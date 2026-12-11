@@ -4,9 +4,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from onboard.domain import Evidence
+from onboard.domain import Authority, Evidence, EvidenceKind
 from onboard.extract import extract_evidence
-from onboard.qa import answer_question, tokens
+from onboard.qa import LIMIT, answer_question, score, tokens
 
 
 @pytest.fixture
@@ -72,3 +72,67 @@ def test_any_question_returns_only_cited_statements(question: str) -> None:
     answer = answer_question(question, evidence)
     assert len(answer.statements) <= 5
     assert all(s.evidence_ids and set(s.evidence_ids) <= known for s in answer.statements)
+
+
+def test_blank_stopword_and_empty_evidence_questions_abstain(
+    evidence: tuple[Evidence, ...],
+) -> None:
+    for question in ("", "   ", "How do I do it?"):
+        answer = answer_question(question, evidence)
+        assert answer.abstained
+        assert answer.statements == ()
+    assert answer_question("How do I install this?", ()).abstained
+
+
+def test_stemming_preserves_short_words_and_double_s_suffixes() -> None:
+    assert tokens("js css class pass tests rules") == (
+        "js",
+        "css",
+        "class",
+        "pass",
+        "test",
+        "rule",
+    )
+
+
+def test_lexical_only_ablation_excludes_intent_boost(evidence: tuple[Evidence, ...]) -> None:
+    with_intents = answer_question("How do I set it up?", evidence, use_intents=True)
+    lexical_only = answer_question("How do I set it up?", evidence, use_intents=False)
+    assert not with_intents.abstained
+    assert lexical_only.abstained
+
+
+def test_ranking_respects_limit_and_deterministic_tie_breaking() -> None:
+    items = tuple(
+        Evidence(
+            "repo",
+            "c1",
+            "README.md",
+            line,
+            line,
+            EvidenceKind.SETUP_COMMAND,
+            f"run task {line}",
+            Authority.DOCUMENTATION,
+            1.0,
+        )
+        for line in range(1, LIMIT + 4)
+    )
+    answer = answer_question("How do I run task?", items)
+    assert len(answer.statements) == LIMIT
+    assert [s.text for s in answer.statements] == [f"run task {n}" for n in range(1, LIMIT + 1)]
+
+
+def test_substring_threshold_avoids_short_false_matches() -> None:
+    item = Evidence(
+        "repo",
+        "c1",
+        "README.md",
+        1,
+        1,
+        EvidenceKind.SETUP_COMMAND,
+        "pytest -q",
+        Authority.DOCUMENTATION,
+        1.0,
+    )
+    assert score(tokens("py"), item, use_intents=False) == 0
+    assert score(tokens("test"), item, use_intents=False) == 1
