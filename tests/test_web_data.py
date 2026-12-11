@@ -14,4 +14,4 @@ def test_committed_web_data_matches_a_fresh_export(tmp_path: Path) -> None:
     for name in ("index.json", "sample_repo.json", "notes_repo.json"):
         fresh = (tmp_path / name).read_text(encoding="utf-8").replace("\r\n", "\n")
         kept = (COMMITTED / name).read_text(encoding="utf-8").replace("\r\n", "\n")
-        assert fresh == kept, f"{name} is stale: run scripts/demo.ps1"
+        assert fresh == kept, f"{name} is stale: run ./demo.sh or demo.ps1"
