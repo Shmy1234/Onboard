@@ -2,7 +2,9 @@ import io
 import json
 from pathlib import Path
 
-from onboard.cli import main
+import pytest
+
+from onboard.cli import MISSING_FOLDER, main
 
 
 def run(argv: list[str]) -> tuple[int, dict[str, object]]:
@@ -38,4 +40,42 @@ def test_evaluate_prints_labelled_scores(sample_repo: Path, gold_path: Path) -> 
 def test_missing_folder_returns_error_code(tmp_path: Path) -> None:
     out = io.StringIO()
     code = main(["brief", str(tmp_path / "nope")], resolve_commit=lambda _f: "c", stdout=out)
-    assert code == 2
+    assert code == MISSING_FOLDER
+
+
+def test_explicit_commit_skips_resolver_and_defaults_repository_name(sample_repo: Path) -> None:
+    called = False
+
+    def fail_resolver(_folder: Path) -> str:
+        nonlocal called
+        called = True
+        raise AssertionError("resolver should not be called")
+
+    out = io.StringIO()
+    code = main(["brief", str(sample_repo), "--commit", "explicit99"], fail_resolver, out)
+    data = json.loads(out.getvalue())
+    assert code == 0
+    assert not called
+    assert data["commit"] == "explicit99"
+    assert data["repository"] == sample_repo.name
+
+
+def test_missing_folder_fails_for_ask_and_evaluate(tmp_path: Path, gold_path: Path) -> None:
+    missing = str(tmp_path / "absent")
+    assert main(["ask", missing, "How do I run tests?"], lambda _f: "c", io.StringIO()) == 2
+    assert main(["evaluate", missing, "--gold", str(gold_path)], lambda _f: "c", io.StringIO()) == 2
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        [],
+        ["unknown"],
+        ["evaluate", "."],
+        ["export-web", "--fixtures", ".", "--gold", "gold.json"],
+    ],
+)
+def test_invalid_cli_flags_exit_with_usage_error(argv: list[str]) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(argv, stdout=io.StringIO())
+    assert exc_info.value.code == 2
