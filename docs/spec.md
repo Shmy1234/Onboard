@@ -30,6 +30,10 @@ A contributor points Onboard at a local repository folder at a given commit. Onb
 9. The CLI prints the brief as JSON and writes it to a file on request.
 10. The evaluation reports precision and recall of setup steps and contribution rules against hand-written gold answers, labelled as measured on the fixture.
 
+11. `onboard ask` answers a question from the stored evidence; each answer line cites an existing evidence id, and the answer is empty when no evidence scores at least the minimum.
+12. `onboard evaluate-qa` scores cited file:line locations against hand-written expected citations (precision, recall, abstention accuracy), with a lexical-only ablation, labelled measured on fixtures.
+13. The web app lets a contributor pick a repository, ask questions, read cited answers with the source excerpt, follow an onboarding checklist and read the evaluation; every view has loading, empty and error states.
+
 ## Nonfunctional requirements
 Standard library only at runtime; CPU only; fits 2 vCPU, 4 GB RAM, 10 GB disk; no network; no ambient time or randomness in core logic.
 
