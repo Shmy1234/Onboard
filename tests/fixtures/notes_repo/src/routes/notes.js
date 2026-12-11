@@ -5,7 +5,6 @@ export function route(request, response) {
     response.end(JSON.stringify([...notes.values()]));
     return;
   }
-  // TODO: validate the note body before saving
   response.statusCode = 405;
   response.end();
 }
