@@ -2,133 +2,126 @@
  "commit_kind": "content digest of the fixture folder",
  "brief": {
   "repository": "notes_repo",
-  "commit": "f9fcd7195c9f",
+  "commit": "e03161b78c55",
   "statements": [
    {
     "section": "setup",
     "text": "npm install",
     "evidence_ids": [
-     "23d01c6355042747"
+     "f3be8a2f68fe174d"
     ]
    },
    {
     "section": "setup",
     "text": "cp .env.example .env",
     "evidence_ids": [
-     "321ad44d80a89365"
+     "bba6d12335528e63"
     ]
    },
    {
     "section": "setup",
     "text": "npm run dev",
     "evidence_ids": [
-     "b2999cffd9b13b28"
+     "3b0d51cd64311ba7"
     ]
    },
    {
     "section": "setup",
     "text": "npm test",
     "evidence_ids": [
-     "fcc8c36169fc2a9c"
+     "4289d34907fa84b0"
     ]
    },
    {
     "section": "setup",
     "text": "npm run lint",
     "evidence_ids": [
-     "5eaad78d30aae55b"
+     "d162ad06a7a1b0dd"
     ]
    },
    {
     "section": "rules",
     "text": "Comment on the issue you want to take so nobody duplicates work",
     "evidence_ids": [
-     "40916c1d4ebcb33c"
+     "93d6985a7c7fb632"
     ]
    },
    {
     "section": "rules",
     "text": "Sign off every commit with the Developer Certificate of Origin",
     "evidence_ids": [
-     "5a72bad7cb58a5f7"
+     "0ee8afb529619e80"
     ]
    },
    {
     "section": "rules",
     "text": "Target the main branch and keep the title in the imperative mood",
     "evidence_ids": [
-     "49639145eb81e9ed"
+     "9b4236d4c5f4a72a"
     ]
    },
    {
     "section": "rules",
     "text": "Include tests for new routes",
     "evidence_ids": [
-     "e65131a00e059f7a"
+     "03954b8974ff831e"
     ]
    },
    {
     "section": "rules",
     "text": "Update the changelog under the Unreleased heading",
     "evidence_ids": [
-     "9d3c9323d096f174"
+     "78d0f39796ea3007"
     ]
    },
    {
     "section": "rules",
     "text": "Use two spaces for indentation",
     "evidence_ids": [
-     "cd066162998e4785"
+     "49da81dbc10d45f8"
     ]
    },
    {
     "section": "rules",
     "text": "Run npm run lint before pushing",
     "evidence_ids": [
-     "0e11109e87309940"
+     "7e1dec45c0f2433c"
     ]
    },
    {
     "section": "architecture",
     "text": "docs/ (for example docs/api.md)",
     "evidence_ids": [
-     "00b733c7d07733fe"
+     "900b065afaa2c32a"
     ]
    },
    {
     "section": "architecture",
     "text": "src/ (for example src/routes/notes.js)",
     "evidence_ids": [
-     "6070c57bd1078ed9"
+     "62bde4fbbfc4fab6"
     ]
    },
    {
     "section": "architecture",
     "text": "test/ (for example test/notes.test.js)",
     "evidence_ids": [
-     "aea6b9deee7a09d7"
+     "f6ea8541e32ff486"
     ]
    },
    {
     "section": "first_areas",
     "text": "docs/api.md:5 TODO: describe the POST /notes request body",
     "evidence_ids": [
-     "7de8fd5b0ab2793c"
-    ]
-   },
-   {
-    "section": "first_areas",
-    "text": "src/routes/notes.js:8 // TODO: validate the note body before saving",
-    "evidence_ids": [
-     "685b250f0fdd151d"
+     "982d9d9dadfde62d"
     ]
    }
   ],
   "evidence": [
    {
-    "id": "23d01c6355042747",
+    "id": "f3be8a2f68fe174d",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "README.md",
     "line_start": 8,
     "line_end": 8,
@@ -138,9 +131,9 @@
     "confidence": 1.0
    },
    {
-    "id": "321ad44d80a89365",
+    "id": "bba6d12335528e63",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "README.md",
     "line_start": 9,
     "line_end": 9,
@@ -150,9 +143,9 @@
     "confidence": 1.0
    },
    {
-    "id": "b2999cffd9b13b28",
+    "id": "3b0d51cd64311ba7",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "README.md",
     "line_start": 10,
     "line_end": 10,
@@ -162,9 +155,9 @@
     "confidence": 1.0
    },
    {
-    "id": "fcc8c36169fc2a9c",
+    "id": "4289d34907fa84b0",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "README.md",
     "line_start": 20,
     "line_end": 20,
@@ -174,9 +167,9 @@
     "confidence": 1.0
    },
    {
-    "id": "5eaad78d30aae55b",
+    "id": "d162ad06a7a1b0dd",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "README.md",
     "line_start": 21,
     "line_end": 21,
@@ -186,9 +179,9 @@
     "confidence": 1.0
    },
    {
-    "id": "40916c1d4ebcb33c",
+    "id": "93d6985a7c7fb632",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "CONTRIBUTING.md",
     "line_start": 5,
     "line_end": 5,
@@ -198,9 +191,9 @@
     "confidence": 1.0
    },
    {
-    "id": "5a72bad7cb58a5f7",
+    "id": "0ee8afb529619e80",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "CONTRIBUTING.md",
     "line_start": 6,
     "line_end": 6,
@@ -210,9 +203,9 @@
     "confidence": 1.0
    },
    {
-    "id": "49639145eb81e9ed",
+    "id": "9b4236d4c5f4a72a",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "CONTRIBUTING.md",
     "line_start": 10,
     "line_end": 10,
@@ -222,9 +215,9 @@
     "confidence": 1.0
    },
    {
-    "id": "e65131a00e059f7a",
+    "id": "03954b8974ff831e",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "CONTRIBUTING.md",
     "line_start": 11,
     "line_end": 11,
@@ -234,9 +227,9 @@
     "confidence": 1.0
    },
    {
-    "id": "9d3c9323d096f174",
+    "id": "78d0f39796ea3007",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "CONTRIBUTING.md",
     "line_start": 12,
     "line_end": 12,
@@ -246,9 +239,9 @@
     "confidence": 1.0
    },
    {
-    "id": "cd066162998e4785",
+    "id": "49da81dbc10d45f8",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "CONTRIBUTING.md",
     "line_start": 16,
     "line_end": 16,
@@ -258,9 +251,9 @@
     "confidence": 1.0
    },
    {
-    "id": "0e11109e87309940",
+    "id": "7e1dec45c0f2433c",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "CONTRIBUTING.md",
     "line_start": 17,
     "line_end": 17,
@@ -270,9 +263,9 @@
     "confidence": 1.0
    },
    {
-    "id": "00b733c7d07733fe",
+    "id": "900b065afaa2c32a",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "docs/api.md",
     "line_start": 1,
     "line_end": 1,
@@ -282,9 +275,9 @@
     "confidence": 1.0
    },
    {
-    "id": "6070c57bd1078ed9",
+    "id": "62bde4fbbfc4fab6",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "src/routes/notes.js",
     "line_start": 1,
     "line_end": 1,
@@ -294,9 +287,9 @@
     "confidence": 1.0
    },
    {
-    "id": "aea6b9deee7a09d7",
+    "id": "f6ea8541e32ff486",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "test/notes.test.js",
     "line_start": 1,
     "line_end": 1,
@@ -306,9 +299,9 @@
     "confidence": 1.0
    },
    {
-    "id": "7de8fd5b0ab2793c",
+    "id": "982d9d9dadfde62d",
     "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "path": "docs/api.md",
     "line_start": 5,
     "line_end": 5,
@@ -316,23 +309,11 @@
     "text": "TODO: describe the POST /notes request body",
     "authority": "source_tree",
     "confidence": 1.0
-   },
-   {
-    "id": "685b250f0fdd151d",
-    "repository": "notes_repo",
-    "commit": "f9fcd7195c9f",
-    "path": "src/routes/notes.js",
-    "line_start": 8,
-    "line_end": 8,
-    "kind": "todo_marker",
-    "text": "// TODO: validate the note body before saving",
-    "authority": "source_tree",
-    "confidence": 1.0
    }
   ]
  },
  "excerpts": {
-  "23d01c6355042747": {
+  "f3be8a2f68fe174d": {
    "path": "README.md",
    "start": 5,
    "lines": [
@@ -345,7 +326,7 @@
     "```"
    ]
   },
-  "321ad44d80a89365": {
+  "bba6d12335528e63": {
    "path": "README.md",
    "start": 6,
    "lines": [
@@ -358,7 +339,7 @@
     ""
    ]
   },
-  "b2999cffd9b13b28": {
+  "3b0d51cd64311ba7": {
    "path": "README.md",
    "start": 7,
    "lines": [
@@ -371,7 +352,7 @@
     "## Configuration"
    ]
   },
-  "fcc8c36169fc2a9c": {
+  "4289d34907fa84b0": {
    "path": "README.md",
    "start": 17,
    "lines": [
@@ -384,7 +365,7 @@
     ""
    ]
   },
-  "5eaad78d30aae55b": {
+  "d162ad06a7a1b0dd": {
    "path": "README.md",
    "start": 18,
    "lines": [
@@ -397,7 +378,7 @@
     "## License"
    ]
   },
-  "40916c1d4ebcb33c": {
+  "93d6985a7c7fb632": {
    "path": "CONTRIBUTING.md",
    "start": 2,
    "lines": [
@@ -410,7 +391,7 @@
     "## Pull requests"
    ]
   },
-  "5a72bad7cb58a5f7": {
+  "0ee8afb529619e80": {
    "path": "CONTRIBUTING.md",
    "start": 3,
    "lines": [
@@ -423,7 +404,7 @@
     ""
    ]
   },
-  "49639145eb81e9ed": {
+  "9b4236d4c5f4a72a": {
    "path": "CONTRIBUTING.md",
    "start": 7,
    "lines": [
@@ -436,7 +417,7 @@
     ""
    ]
   },
-  "e65131a00e059f7a": {
+  "03954b8974ff831e": {
    "path": "CONTRIBUTING.md",
    "start": 8,
    "lines": [
@@ -449,7 +430,7 @@
     "## Style"
    ]
   },
-  "9d3c9323d096f174": {
+  "78d0f39796ea3007": {
    "path": "CONTRIBUTING.md",
    "start": 9,
    "lines": [
@@ -462,7 +443,7 @@
     ""
    ]
   },
-  "cd066162998e4785": {
+  "49da81dbc10d45f8": {
    "path": "CONTRIBUTING.md",
    "start": 13,
    "lines": [
@@ -473,7 +454,7 @@
     "- Run npm run lint before pushing"
    ]
   },
-  "0e11109e87309940": {
+  "7e1dec45c0f2433c": {
    "path": "CONTRIBUTING.md",
    "start": 14,
    "lines": [
@@ -483,7 +464,7 @@
     "- Run npm run lint before pushing"
    ]
   },
-  "00b733c7d07733fe": {
+  "900b065afaa2c32a": {
    "path": "docs/api.md",
    "start": 1,
    "lines": [
@@ -493,7 +474,7 @@
     ""
    ]
   },
-  "6070c57bd1078ed9": {
+  "62bde4fbbfc4fab6": {
    "path": "src/routes/notes.js",
    "start": 1,
    "lines": [
@@ -503,7 +484,7 @@
     "  if (request.method === \"GET\") {"
    ]
   },
-  "aea6b9deee7a09d7": {
+  "f6ea8541e32ff486": {
    "path": "test/notes.test.js",
    "start": 1,
    "lines": [
@@ -513,7 +494,7 @@
     ""
    ]
   },
-  "7de8fd5b0ab2793c": {
+  "982d9d9dadfde62d": {
    "path": "docs/api.md",
    "start": 2,
    "lines": [
@@ -521,19 +502,6 @@
     "GET /notes returns every note.",
     "",
     "TODO: describe the POST /notes request body"
-   ]
-  },
-  "685b250f0fdd151d": {
-   "path": "src/routes/notes.js",
-   "start": 5,
-   "lines": [
-    "    response.end(JSON.stringify([...notes.values()]));",
-    "    return;",
-    "  }",
-    "  // TODO: validate the note body before saving",
-    "  response.statusCode = 405;",
-    "  response.end();",
-    "}"
    ]
   }
  },
@@ -545,35 +513,35 @@
      "section": "setup",
      "text": "npm install",
      "evidence_ids": [
-      "23d01c6355042747"
+      "f3be8a2f68fe174d"
      ]
     },
     {
      "section": "setup",
      "text": "cp .env.example .env",
      "evidence_ids": [
-      "321ad44d80a89365"
+      "bba6d12335528e63"
      ]
     },
     {
      "section": "setup",
      "text": "npm run dev",
      "evidence_ids": [
-      "b2999cffd9b13b28"
+      "3b0d51cd64311ba7"
      ]
     },
     {
      "section": "setup",
      "text": "npm test",
      "evidence_ids": [
-      "fcc8c36169fc2a9c"
+      "4289d34907fa84b0"
      ]
     },
     {
      "section": "setup",
      "text": "npm run lint",
      "evidence_ids": [
-      "5eaad78d30aae55b"
+      "d162ad06a7a1b0dd"
      ]
     }
    ]
@@ -585,14 +553,14 @@
      "section": "setup",
      "text": "npm run lint",
      "evidence_ids": [
-      "5eaad78d30aae55b"
+      "d162ad06a7a1b0dd"
      ]
     },
     {
      "section": "setup",
      "text": "npm run dev",
      "evidence_ids": [
-      "b2999cffd9b13b28"
+      "3b0d51cd64311ba7"
      ]
     }
    ]
@@ -604,7 +572,7 @@
      "section": "rules",
      "text": "Sign off every commit with the Developer Certificate of Origin",
      "evidence_ids": [
-      "5a72bad7cb58a5f7"
+      "0ee8afb529619e80"
      ]
     }
    ]
@@ -616,7 +584,7 @@
      "section": "rules",
      "text": "Use two spaces for indentation",
      "evidence_ids": [
-      "cd066162998e4785"
+      "49da81dbc10d45f8"
      ]
     }
    ]
@@ -628,7 +596,7 @@
      "section": "architecture",
      "text": "src/ (for example src/routes/notes.js)",
      "evidence_ids": [
-      "6070c57bd1078ed9"
+      "62bde4fbbfc4fab6"
      ]
     }
    ]
@@ -640,7 +608,7 @@
      "section": "rules",
      "text": "Comment on the issue you want to take so nobody duplicates work",
      "evidence_ids": [
-      "40916c1d4ebcb33c"
+      "93d6985a7c7fb632"
      ]
     }
    ]
@@ -652,14 +620,14 @@
      "section": "setup",
      "text": "npm test",
      "evidence_ids": [
-      "fcc8c36169fc2a9c"
+      "4289d34907fa84b0"
      ]
     },
     {
      "section": "architecture",
      "text": "test/ (for example test/notes.test.js)",
      "evidence_ids": [
-      "aea6b9deee7a09d7"
+      "f6ea8541e32ff486"
      ]
     }
    ]

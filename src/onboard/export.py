@@ -21,7 +21,11 @@ QA_LABEL = (
 
 def content_digest(folder: Path) -> str:
     digest = hashlib.sha256()
-    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+    files = sorted(
+        (p for p in folder.rglob("*") if p.is_file()),
+        key=lambda p: p.relative_to(folder).as_posix(),
+    )
+    for path in files:
         digest.update(path.relative_to(folder).as_posix().encode("utf-8"))
         digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()[:DIGEST_LENGTH]

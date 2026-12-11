@@ -3,7 +3,7 @@
   "brief_label": "measured on fixture",
   "repositories": {
     "sample_repo": {
-      "commit": "62a13c6eedbf",
+      "commit": "86377e56ab1d",
       "qa": {
         "answerable": 7,
         "unanswerable": 2,
@@ -30,7 +30,7 @@
       }
     },
     "notes_repo": {
-      "commit": "f9fcd7195c9f",
+      "commit": "e03161b78c55",
       "qa": {
         "answerable": 7,
         "unanswerable": 2,

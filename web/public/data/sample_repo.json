@@ -2,91 +2,91 @@
  "commit_kind": "content digest of the fixture folder",
  "brief": {
   "repository": "sample_repo",
-  "commit": "62a13c6eedbf",
+  "commit": "86377e56ab1d",
   "statements": [
    {
     "section": "setup",
     "text": "python -m venv .venv",
     "evidence_ids": [
-     "c727ab49300e7507"
+     "8c2410bd07065cd5"
     ]
    },
    {
     "section": "setup",
     "text": "pip install -e .",
     "evidence_ids": [
-     "36a5f3ea597f76e5"
+     "5026daf38df808d5"
     ]
    },
    {
     "section": "setup",
     "text": "pytest -q",
     "evidence_ids": [
-     "1ad1db8ee41f121f"
+     "bcedd49e913bd7ea"
     ]
    },
    {
     "section": "rules",
     "text": "Open an issue before starting work",
     "evidence_ids": [
-     "dbd3024c5ff9987c"
+     "49747497d6fef56b"
     ]
    },
    {
     "section": "rules",
     "text": "Keep each pull request focused on one change",
     "evidence_ids": [
-     "7f28a3dd5d57a8fd"
+     "80d456de80ad0589"
     ]
    },
    {
     "section": "rules",
     "text": "Add a test for every behaviour change",
     "evidence_ids": [
-     "01dae666d2d68969"
+     "dbd5374de78ed8e2"
     ]
    },
    {
     "section": "rules",
     "text": "Run the formatter before committing",
     "evidence_ids": [
-     "1480c20dc5043ac4"
+     "032d506b7a1c0382"
     ]
    },
    {
     "section": "architecture",
     "text": "docs/ (for example docs/guide.md)",
     "evidence_ids": [
-     "63c236a4d0fc4b57"
+     "de1e9654ae426542"
     ]
    },
    {
     "section": "architecture",
     "text": "src/ (for example src/calc.py)",
     "evidence_ids": [
-     "3a662050b0999ebf"
+     "038a3b73413f7d65"
     ]
    },
    {
     "section": "architecture",
     "text": "tests/ (for example tests/test_calc.py)",
     "evidence_ids": [
-     "eb827a47a38cf157"
+     "3050c4caec8ca3b6"
     ]
    },
    {
     "section": "first_areas",
     "text": "docs/guide.md:5 TODO: document the divide function",
     "evidence_ids": [
-     "9bc8ae41efef3a62"
+     "e7623fbd19925bc9"
     ]
    }
   ],
   "evidence": [
    {
-    "id": "c727ab49300e7507",
+    "id": "8c2410bd07065cd5",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "README.md",
     "line_start": 8,
     "line_end": 8,
@@ -96,9 +96,9 @@
     "confidence": 1.0
    },
    {
-    "id": "36a5f3ea597f76e5",
+    "id": "5026daf38df808d5",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "README.md",
     "line_start": 9,
     "line_end": 9,
@@ -108,9 +108,9 @@
     "confidence": 1.0
    },
    {
-    "id": "1ad1db8ee41f121f",
+    "id": "bcedd49e913bd7ea",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "README.md",
     "line_start": 21,
     "line_end": 21,
@@ -120,9 +120,9 @@
     "confidence": 1.0
    },
    {
-    "id": "dbd3024c5ff9987c",
+    "id": "49747497d6fef56b",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "CONTRIBUTING.md",
     "line_start": 5,
     "line_end": 5,
@@ -132,9 +132,9 @@
     "confidence": 1.0
    },
    {
-    "id": "7f28a3dd5d57a8fd",
+    "id": "80d456de80ad0589",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "CONTRIBUTING.md",
     "line_start": 6,
     "line_end": 6,
@@ -144,9 +144,9 @@
     "confidence": 1.0
    },
    {
-    "id": "01dae666d2d68969",
+    "id": "dbd5374de78ed8e2",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "CONTRIBUTING.md",
     "line_start": 10,
     "line_end": 10,
@@ -156,9 +156,9 @@
     "confidence": 1.0
    },
    {
-    "id": "1480c20dc5043ac4",
+    "id": "032d506b7a1c0382",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "CONTRIBUTING.md",
     "line_start": 11,
     "line_end": 11,
@@ -168,9 +168,9 @@
     "confidence": 1.0
    },
    {
-    "id": "63c236a4d0fc4b57",
+    "id": "de1e9654ae426542",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "docs/guide.md",
     "line_start": 1,
     "line_end": 1,
@@ -180,9 +180,9 @@
     "confidence": 1.0
    },
    {
-    "id": "3a662050b0999ebf",
+    "id": "038a3b73413f7d65",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "src/calc.py",
     "line_start": 1,
     "line_end": 1,
@@ -192,9 +192,9 @@
     "confidence": 1.0
    },
    {
-    "id": "eb827a47a38cf157",
+    "id": "3050c4caec8ca3b6",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "tests/test_calc.py",
     "line_start": 1,
     "line_end": 1,
@@ -204,9 +204,9 @@
     "confidence": 1.0
    },
    {
-    "id": "9bc8ae41efef3a62",
+    "id": "e7623fbd19925bc9",
     "repository": "sample_repo",
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "path": "docs/guide.md",
     "line_start": 5,
     "line_end": 5,
@@ -218,7 +218,7 @@
   ]
  },
  "excerpts": {
-  "c727ab49300e7507": {
+  "8c2410bd07065cd5": {
    "path": "README.md",
    "start": 5,
    "lines": [
@@ -231,7 +231,7 @@
     ""
    ]
   },
-  "36a5f3ea597f76e5": {
+  "5026daf38df808d5": {
    "path": "README.md",
    "start": 6,
    "lines": [
@@ -244,7 +244,7 @@
     "## Usage"
    ]
   },
-  "1ad1db8ee41f121f": {
+  "bcedd49e913bd7ea": {
    "path": "README.md",
    "start": 18,
    "lines": [
@@ -255,7 +255,7 @@
     "```"
    ]
   },
-  "dbd3024c5ff9987c": {
+  "49747497d6fef56b": {
    "path": "CONTRIBUTING.md",
    "start": 2,
    "lines": [
@@ -268,7 +268,7 @@
     "## Code"
    ]
   },
-  "7f28a3dd5d57a8fd": {
+  "80d456de80ad0589": {
    "path": "CONTRIBUTING.md",
    "start": 3,
    "lines": [
@@ -281,7 +281,7 @@
     ""
    ]
   },
-  "01dae666d2d68969": {
+  "dbd5374de78ed8e2": {
    "path": "CONTRIBUTING.md",
    "start": 7,
    "lines": [
@@ -292,7 +292,7 @@
     "- Run the formatter before committing"
    ]
   },
-  "1480c20dc5043ac4": {
+  "032d506b7a1c0382": {
    "path": "CONTRIBUTING.md",
    "start": 8,
    "lines": [
@@ -302,7 +302,7 @@
     "- Run the formatter before committing"
    ]
   },
-  "63c236a4d0fc4b57": {
+  "de1e9654ae426542": {
    "path": "docs/guide.md",
    "start": 1,
    "lines": [
@@ -312,7 +312,7 @@
     ""
    ]
   },
-  "3a662050b0999ebf": {
+  "038a3b73413f7d65": {
    "path": "src/calc.py",
    "start": 1,
    "lines": [
@@ -322,7 +322,7 @@
     ""
    ]
   },
-  "eb827a47a38cf157": {
+  "3050c4caec8ca3b6": {
    "path": "tests/test_calc.py",
    "start": 1,
    "lines": [
@@ -332,7 +332,7 @@
     "def test_add() -> None:"
    ]
   },
-  "9bc8ae41efef3a62": {
+  "e7623fbd19925bc9": {
    "path": "docs/guide.md",
    "start": 2,
    "lines": [
@@ -351,7 +351,7 @@
      "section": "setup",
      "text": "pip install -e .",
      "evidence_ids": [
-      "36a5f3ea597f76e5"
+      "5026daf38df808d5"
      ]
     }
    ]
@@ -363,7 +363,7 @@
      "section": "setup",
      "text": "pytest -q",
      "evidence_ids": [
-      "1ad1db8ee41f121f"
+      "bcedd49e913bd7ea"
      ]
     }
    ]
@@ -375,28 +375,28 @@
      "section": "rules",
      "text": "Open an issue before starting work",
      "evidence_ids": [
-      "dbd3024c5ff9987c"
+      "49747497d6fef56b"
      ]
     },
     {
      "section": "rules",
      "text": "Keep each pull request focused on one change",
      "evidence_ids": [
-      "7f28a3dd5d57a8fd"
+      "80d456de80ad0589"
      ]
     },
     {
      "section": "rules",
      "text": "Add a test for every behaviour change",
      "evidence_ids": [
-      "01dae666d2d68969"
+      "dbd5374de78ed8e2"
      ]
     },
     {
      "section": "rules",
      "text": "Run the formatter before committing",
      "evidence_ids": [
-      "1480c20dc5043ac4"
+      "032d506b7a1c0382"
      ]
     }
    ]
@@ -408,7 +408,7 @@
      "section": "rules",
      "text": "Open an issue before starting work",
      "evidence_ids": [
-      "dbd3024c5ff9987c"
+      "49747497d6fef56b"
      ]
     }
    ]
@@ -420,7 +420,7 @@
      "section": "setup",
      "text": "pytest -q",
      "evidence_ids": [
-      "1ad1db8ee41f121f"
+      "bcedd49e913bd7ea"
      ]
     }
    ]
@@ -432,21 +432,21 @@
      "section": "architecture",
      "text": "docs/ (for example docs/guide.md)",
      "evidence_ids": [
-      "63c236a4d0fc4b57"
+      "de1e9654ae426542"
      ]
     },
     {
      "section": "architecture",
      "text": "src/ (for example src/calc.py)",
      "evidence_ids": [
-      "3a662050b0999ebf"
+      "038a3b73413f7d65"
      ]
     },
     {
      "section": "architecture",
      "text": "tests/ (for example tests/test_calc.py)",
      "evidence_ids": [
-      "eb827a47a38cf157"
+      "3050c4caec8ca3b6"
      ]
     }
    ]
@@ -458,28 +458,28 @@
      "section": "architecture",
      "text": "docs/ (for example docs/guide.md)",
      "evidence_ids": [
-      "63c236a4d0fc4b57"
+      "de1e9654ae426542"
      ]
     },
     {
      "section": "architecture",
      "text": "src/ (for example src/calc.py)",
      "evidence_ids": [
-      "3a662050b0999ebf"
+      "038a3b73413f7d65"
      ]
     },
     {
      "section": "architecture",
      "text": "tests/ (for example tests/test_calc.py)",
      "evidence_ids": [
-      "eb827a47a38cf157"
+      "3050c4caec8ca3b6"
      ]
     },
     {
      "section": "first_areas",
      "text": "docs/guide.md:5 TODO: document the divide function",
      "evidence_ids": [
-      "9bc8ae41efef3a62"
+      "e7623fbd19925bc9"
      ]
     }
    ]

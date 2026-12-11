@@ -2,7 +2,7 @@
  "repositories": [
   {
    "name": "sample_repo",
-   "commit": "62a13c6eedbf",
+   "commit": "86377e56ab1d",
    "evidence": 11,
    "questions": [
     "How do I install this project?",
@@ -18,8 +18,8 @@
   },
   {
    "name": "notes_repo",
-   "commit": "f9fcd7195c9f",
-   "evidence": 17,
+   "commit": "e03161b78c55",
+   "evidence": 16,
    "questions": [
     "How do I get started locally?",
     "How do I run the linter?",
@@ -151,7 +151,7 @@
   "brief_label": "measured on fixture",
   "repositories": {
    "sample_repo": {
-    "commit": "62a13c6eedbf",
+    "commit": "86377e56ab1d",
     "qa": {
      "answerable": 7,
      "unanswerable": 2,
@@ -168,7 +168,7 @@
     }
    },
    "notes_repo": {
-    "commit": "f9fcd7195c9f",
+    "commit": "e03161b78c55",
     "qa": {
      "answerable": 7,
      "unanswerable": 2,
