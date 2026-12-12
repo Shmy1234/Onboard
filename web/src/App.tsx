@@ -4,14 +4,33 @@ import { Ask } from "./components/Ask";
 import { Checklist } from "./components/Checklist";
 import { CitationPanel } from "./components/CitationPanel";
 import { EvidenceBrowser } from "./components/EvidenceBrowser";
+import { RepositoryFiles } from "./components/RepositoryFiles";
 import { Evaluation } from "./components/Evaluation";
 import { EmptyState, ErrorState, Loading } from "./components/shared";
 import { Header, Tabs } from "./components/WorkspaceChrome";
 import { useIndex, useRepository, useRoute, type Tab } from "./lib/hooks";
 import { createRetriever } from "./lib/retrieval";
-import type { Index, RepositorySummary } from "./lib/types";
+import type { Evidence, Excerpt, Index, RepositorySummary } from "./lib/types";
 
 export { Header, Tabs } from "./components/WorkspaceChrome";
+
+function SourceDock(props: {
+  readonly evidence: Evidence | undefined;
+  readonly excerpt: Excerpt | undefined;
+  readonly onClose: () => void;
+}) {
+  return (
+    <div className="source-dock">
+      <CitationPanel {...props} />
+      {props.evidence ? null : (
+        <aside className="source-idle" aria-label="Source excerpt">
+          <h2>Source excerpt</h2>
+          <p className="muted">Select an indexed file or a citation to read the source lines.</p>
+        </aside>
+      )}
+    </div>
+  );
+}
 
 function Workspace(props: {
   readonly index: Index;
@@ -36,7 +55,13 @@ function Workspace(props: {
   const evidence = brief.evidence.find((e) => e.id === selected);
   const shared = { brief, selected, onOpen: toggleSelected };
   return (
-    <div className={evidence ? "layout with-panel" : "layout"}>
+    <div className="layout">
+      <RepositoryFiles
+        name={summary.name}
+        evidence={brief.evidence}
+        selected={selected}
+        onOpen={toggleSelected}
+      />
       <div className="content">
         {tab === "ask" ? (
           <Ask
@@ -54,7 +79,7 @@ function Workspace(props: {
         {tab === "evidence" ? <EvidenceBrowser {...shared} /> : null}
         {tab === "evaluation" ? <Evaluation evaluation={index.evaluation} /> : null}
       </div>
-      <CitationPanel
+      <SourceDock
         evidence={evidence}
         excerpt={selected ? excerpts[selected] : undefined}
         onClose={close}
@@ -111,9 +136,15 @@ export function App() {
         Skip to content
       </a>
       <Header index={index} summary={summary} tab={route.tab} navigate={navigate} />
-      <div className={summary ? "desk with-nav" : "desk"}>
+      <div className="desk">
         {summary ? <Tabs name={summary.name} tab={route.tab} navigate={navigate} /> : null}
         <main id="main" ref={mainRef} tabIndex={-1}>
+          {route.repo && summary && route.repo !== summary.name ? (
+            <p className="route-notice" role="status">
+              Repository <code>{route.repo}</code> is outside the index. Showing{" "}
+              <code>{summary.name}</code>.
+            </p>
+          ) : null}
           <Body loaded={loaded} retry={retry} summary={summary} route={route} navigate={navigate} />
         </main>
       </div>

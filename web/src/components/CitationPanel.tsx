@@ -89,6 +89,7 @@ function activeCitationControl(): HTMLElement | null {
 
 function useCitationDialog(evidence: Evidence | undefined, compact: boolean, onClose: () => void) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -100,7 +101,8 @@ function useCitationDialog(evidence: Evidence | undefined, compact: boolean, onC
     openerRef.current = activeCitationControl() ?? openerRef.current;
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
-    closeRef.current?.focus();
+    const excerpt = (dialog ?? panelRef.current)?.querySelector<HTMLElement>(".excerpt");
+    (excerpt ?? closeRef.current)?.focus({ preventScroll: Boolean(dialog) });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -110,7 +112,22 @@ function useCitationDialog(evidence: Evidence | undefined, compact: boolean, onC
       window.removeEventListener("keydown", onKey);
     };
   }, [compact, evidence, onClose]);
-  return { dialogRef, closeRef };
+  return { dialogRef, panelRef, closeRef };
+}
+
+function ExcerptHeading(props: {
+  readonly evidence: Evidence;
+  readonly excerpt: Excerpt | undefined;
+}) {
+  const { evidence, excerpt } = props;
+  return (
+    <div className="excerpt-heading">
+      <h3>Source excerpt</h3>
+      {excerpt ? (
+        <CopyButton key={evidence.id} text={excerpt.lines.join("\n")} label="Copy excerpt" />
+      ) : null}
+    </div>
+  );
 }
 
 export function CitationPanel(props: {
@@ -120,7 +137,7 @@ export function CitationPanel(props: {
 }) {
   const { evidence, excerpt, onClose } = props;
   const compact = useSyncExternalStore(subscribeToCompact, getCompactSnapshot, () => false);
-  const { dialogRef, closeRef } = useCitationDialog(evidence, compact, onClose);
+  const { dialogRef, panelRef, closeRef } = useCitationDialog(evidence, compact, onClose);
   if (!evidence) return null;
   const contents = (
     <>
@@ -141,13 +158,8 @@ export function CitationPanel(props: {
           Close
         </button>
       </header>
-      <div className="excerpt-heading">
-        <h3>Source excerpt</h3>
-        {excerpt ? (
-          <CopyButton key={evidence.id} text={excerpt.lines.join("\n")} label="Copy excerpt" />
-        ) : null}
-      </div>
-      <ExcerptView excerpt={excerpt} evidence={evidence} />
+      <ExcerptHeading evidence={evidence} excerpt={excerpt} />
+      <ExcerptView key={evidence.id} excerpt={excerpt} evidence={evidence} />
       <EvidenceFacts evidence={evidence} />
     </>
   );
@@ -165,7 +177,12 @@ export function CitationPanel(props: {
       {contents}
     </dialog>
   ) : (
-    <aside id="citation-panel" className="panel" aria-labelledby="citation-panel-title">
+    <aside
+      id="citation-panel"
+      ref={panelRef}
+      className="panel"
+      aria-labelledby="citation-panel-title"
+    >
       {contents}
     </aside>
   );

@@ -3,8 +3,9 @@
   gap: 10px;
   width: 100%;
   min-width: 0;
-  padding-block-start: 14px;
-  border-block-start: 1px solid var(--border-strong);
+  padding: 14px 16px;
+  border-block: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .replay-heading,
@@ -26,7 +27,7 @@
 .replay-lines {
   display: block;
   width: 100%;
-  height: 54px;
+  height: 62px;
 }
 
 .replay-lines path {
@@ -69,6 +70,7 @@
 
 .replay-controls .replay-play {
   min-width: 70px;
+  color: var(--brand);
 }
 
 .replay-controls [aria-disabled="true"] {
