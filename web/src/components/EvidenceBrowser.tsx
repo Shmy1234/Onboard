@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { filterEvidence } from "../lib/evidence";
 import { KIND_TITLES, type Brief, type Evidence, type Kind } from "../lib/types";
 import { EmptyState, location } from "./shared";
 
 function Filters(props: {
+  readonly searchRef: React.RefObject<HTMLInputElement | null>;
   readonly kind: Kind | "all";
   readonly text: string;
   readonly shown: number;
@@ -36,6 +37,7 @@ function Filters(props: {
       <label className="filter-search">
         <span className="visually-hidden">Search evidence</span>
         <input
+          ref={props.searchRef}
           type="search"
           value={text}
           placeholder="Search path or text"
@@ -116,10 +118,12 @@ export function EvidenceBrowser(props: {
 }) {
   const { brief, selected, onOpen } = props;
   const [kind, setKind] = useState<Kind | "all">("all");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const rows = useMemo(() => filterEvidence(brief.evidence, kind, text), [brief, kind, text]);
   const clear = () => {
     setKind("all");
+    searchRef.current?.focus();
     setText("");
   };
   return (
@@ -132,6 +136,7 @@ export function EvidenceBrowser(props: {
         </p>
       </div>
       <Filters
+        searchRef={searchRef}
         kind={kind}
         text={text}
         shown={rows.length}

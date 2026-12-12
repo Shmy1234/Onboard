@@ -3,9 +3,11 @@
 **Getting started in an unfamiliar repository is easy to get wrong when setup rules and code structure live in different files.**
 **Onboard turns local source into deterministic, commit-scoped evidence: every answer cites a file and line, or abstains.**
 
-`Python 3.11+` / `SQLite` / `React + TypeScript` / `Node.js 22+` / `75 Python + 35 web tests` / `Local retrieval; no model calls`
+`Python 3.11+` / `SQLite` / `React + TypeScript` / `Node.js 22+` / `84 Python + 44 web tests` / `Local retrieval; no model calls`
 
 ![Onboard Ask view: cited answer with the exact source excerpt and commit open](docs/images/ask-dark.png)
+
+For your own repository, [import a folder in the browser](docs/web-import.md) or [build the portable Windows app](docs/desktop.md). The browser compares files to the Git index and cannot detect staged differences from HEAD. Use the desktop app for strict clean-tree checks.
 
 ## Headline Performance & Verification Metrics
 
@@ -27,7 +29,7 @@ python -m onboard evaluate-qa --fixtures tests/fixtures --gold tests/fixtures/qa
 
 | Verification evidence | Recorded result | Provenance |
 |---|---|---|
-| Python / Vitest | 75 / 35 tests pass | measured locally on Windows |
+| Python / Vitest | 84 / 44 tests pass | measured locally on Windows |
 | Production evidence-replay checks | 92 of 92 pass | measured; see PROGRESS.md |
 | Prior full-view accessibility sweep | 28 scans; zero axe WCAG A/AA violations | measured at 1440 px and 375 px, both themes |
 | Replay accessibility / layout | Zero axe violations at 1440 px and 375 px in both themes; no overflow at 320 px and 720 px at 2x | measured; scripted checks |
@@ -113,7 +115,7 @@ npm test
 npm run build
 ```
 
-The verified slice has **75 Python tests and 35 Vitest tests**. Evaluation/export reproducibility and Python-to-TypeScript answer parity are covered by tests. To regenerate the committed evaluation without launching the app:
+The verified slice has **84 Python tests and 44 Vitest tests**. Evaluation/export reproducibility and Python-to-TypeScript answer parity are covered by tests. To regenerate the committed evaluation without launching the app:
 
 ```sh
 python -m onboard evaluate-qa --fixtures tests/fixtures --gold tests/fixtures/qa_gold.json --brief-gold sample_repo=tests/fixtures/gold.json --out docs/results/qa-eval.json

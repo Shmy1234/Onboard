@@ -95,8 +95,11 @@ export function useLoaded<T>(load: () => Promise<T>): readonly [Loaded<T>, () =>
 
 export const useIndex = () => useLoaded<Index>(loadIndex);
 
-export function useRepository(name: string) {
-  const load = useCallback(() => loadRepository(name), [name]);
+export function useRepository(name: string, preloaded?: RepositoryData) {
+  const load = useCallback(
+    () => (preloaded ? Promise.resolve(preloaded) : loadRepository(name)),
+    [name, preloaded],
+  );
   return useLoaded<RepositoryData>(load);
 }
 

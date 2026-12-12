@@ -16,18 +16,52 @@ from onboard.store import SqliteEvidenceStore
 
 CommitResolver = Callable[[Path], str]
 MISSING_FOLDER = 2
+STALE_EVIDENCE = 3
 FOLDER_COMMANDS = ("brief", "evaluate", "ask")
 FIXTURE_COMMANDS = ("evaluate-qa", "export-web")
 
 
+class StaleEvidenceError(Exception):
+    def __init__(self, error: str, detail: str) -> None:
+        super().__init__(detail)
+        self.error = error
+        self.detail = detail
+
+
+def _git(folder: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(
+            ["git", "-C", str(folder), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError as missing:
+        raise StaleEvidenceError(
+            "git_unavailable", "git is not installed or not on PATH"
+        ) from missing
+
+
+def is_git_root(folder: Path) -> bool:
+    result = _git(folder, "rev-parse", "--show-toplevel")
+    return result.returncode == 0 and Path(result.stdout.strip()).resolve() == folder.resolve()
+
+
 def git_head(folder: Path) -> str:
-    result = subprocess.run(
-        ["git", "-C", str(folder), "rev-parse", "HEAD"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return result.stdout.strip()
+    if not is_git_root(folder):
+        raise StaleEvidenceError("not_a_repository", f"{folder} is not a git repository root")
+    changes = _git(folder, "status", "--porcelain", "--untracked-files=all").stdout.strip()
+    if changes:
+        raise StaleEvidenceError("stale_evidence", f"working tree differs from HEAD: {changes}")
+    return _git(folder, "rev-parse", "HEAD").stdout.strip()
+
+
+def _commit(folder: Path, requested: str | None, resolve_commit: CommitResolver) -> str:
+    if requested is None:
+        return resolve_commit(folder)
+    if is_git_root(folder) and git_head(folder) != requested:
+        raise StaleEvidenceError("stale_evidence", f"requested {requested} is not HEAD")
+    return requested
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -84,7 +118,7 @@ def _ask(args: argparse.Namespace, repository: str, commit: str) -> dict[str, An
 def _folder_command(args: argparse.Namespace, resolve_commit: CommitResolver) -> dict[str, Any]:
     folder: Path = args.folder
     repository = args.repository or folder.resolve().name
-    commit = args.commit or resolve_commit(folder)
+    commit = _commit(folder, args.commit, resolve_commit)
     if args.command == "ask":
         return _ask(args, repository, commit)
     evidence = extract_evidence(folder, repository, commit)
@@ -120,7 +154,11 @@ def main(
     elif not args.folder.is_dir():
         return MISSING_FOLDER
     else:
-        payload = _folder_command(args, resolve_commit)
+        try:
+            payload = _folder_command(args, resolve_commit)
+        except StaleEvidenceError as stale:
+            out.write(json.dumps({"error": stale.error, "detail": stale.detail}) + "\n")
+            return STALE_EVIDENCE
     text = json.dumps(payload, indent=2)
     if args.command in ("brief", "evaluate-qa") and args.out:
         args.out.write_text(text + "\n", encoding="utf-8")

@@ -6,6 +6,7 @@ import { EvidenceReplay } from "./EvidenceReplay";
 import { Citation } from "./shared";
 
 interface AskProps {
+  readonly local?: boolean;
   readonly summary: RepositorySummary;
   readonly brief: Brief;
   readonly excerpts: Readonly<Record<string, Excerpt>>;
@@ -95,7 +96,15 @@ export function Ask(props: AskProps) {
     onAsk(draft.trim());
   };
   const clear = () => pick("");
-  const examples = { answers: referenceAnswers, byId, excerpts, selected, onOpen, onPick: pick };
+  const examples = {
+    recorded: !props.local,
+    answers: referenceAnswers,
+    byId,
+    excerpts,
+    selected,
+    onOpen,
+    onPick: pick,
+  };
   return (
     <section aria-labelledby="ask-title" className="stack ask-workspace">
       <AskHeading name={summary.name} />
@@ -139,6 +148,7 @@ function pickSupported(answers: readonly ReferenceAnswer[], byId: ReadonlyMap<st
 }
 
 function Examples(props: {
+  readonly recorded: boolean;
   readonly answers: readonly ReferenceAnswer[];
   readonly byId: ReadonlyMap<string, Evidence>;
   readonly excerpts: Readonly<Record<string, Excerpt>>;
@@ -183,7 +193,7 @@ function Examples(props: {
             : [];
         })}
       </div>
-      {supported ? (
+      {supported && props.recorded ? (
         <EvidenceReplay
           answer={supported}
           byId={byId}

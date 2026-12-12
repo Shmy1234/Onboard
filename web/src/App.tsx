@@ -8,9 +8,10 @@ import { RepositoryFiles } from "./components/RepositoryFiles";
 import { Evaluation } from "./components/Evaluation";
 import { EmptyState, ErrorState, Loading } from "./components/shared";
 import { Header, Tabs } from "./components/WorkspaceChrome";
+import { ImportRepository } from "./components/ImportRepository";
 import { useIndex, useRepository, useRoute, type Tab } from "./lib/hooks";
 import { createRetriever } from "./lib/retrieval";
-import type { Evidence, Excerpt, Index, RepositorySummary } from "./lib/types";
+import type { Evidence, Excerpt, Index, RepositoryData, RepositorySummary } from "./lib/types";
 
 export { Header, Tabs } from "./components/WorkspaceChrome";
 
@@ -38,9 +39,10 @@ function Workspace(props: {
   readonly tab: Tab;
   readonly question: string;
   readonly onAsk: (question: string) => void;
+  readonly preloaded?: RepositoryData | undefined;
 }) {
-  const { index, summary, tab, question, onAsk } = props;
-  const [state, retry] = useRepository(summary.name);
+  const { index, summary, tab, question, onAsk, preloaded } = props;
+  const [state, retry] = useRepository(summary.name, preloaded);
   const [selected, setSelected] = useState<string | null>(null);
   const retriever = useMemo(() => createRetriever(index.retrieval), [index.retrieval]);
   const close = useCallback(() => {
@@ -65,6 +67,7 @@ function Workspace(props: {
       <div className="content">
         {tab === "ask" ? (
           <Ask
+            local={Boolean(preloaded)}
             summary={summary}
             excerpts={excerpts}
             referenceAnswers={reference_answers}
@@ -96,8 +99,10 @@ function Body(props: {
   readonly summary: RepositorySummary | undefined;
   readonly route: ReturnType<typeof useRoute>[0];
   readonly navigate: Navigate;
+  readonly index: Index | null;
+  readonly imported: Readonly<Record<string, RepositoryData>>;
 }) {
-  const { loaded, retry, summary, route, navigate } = props;
+  const { loaded, retry, summary, route, navigate, index, imported } = props;
   if (loaded.status === "loading") return <Loading label="Loading repositories" />;
   if (loaded.status === "error") return <ErrorState message={loaded.message} onRetry={retry} />;
   if (!summary) {
@@ -105,9 +110,10 @@ function Body(props: {
   }
   return (
     <Workspace
-      key={summary.name}
-      index={loaded.value}
+      key={JSON.stringify([summary.name, summary.commit])}
+      index={index ?? loaded.value}
       summary={summary}
+      preloaded={imported[summary.name]}
       tab={route.tab}
       question={route.question}
       onAsk={(question) => {
@@ -117,11 +123,47 @@ function Body(props: {
   );
 }
 
+function useImports() {
+  const [imported, setImported] = useState<Record<string, RepositoryData>>({});
+  const [localSummaries, setLocalSummaries] = useState<RepositorySummary[]>([]);
+  function addRepository(result: { name: string; data: RepositoryData }, base: Index) {
+    const taken = new Set(base.repositories.map((r) => r.name));
+    const name = taken.has(result.name) ? `${result.name} (local)` : result.name;
+    const { brief } = result.data;
+    const retriever = createRetriever(base.retrieval);
+    const answers = [
+      "How do I install and set up the project?",
+      "What are the contribution rules?",
+      "Where is the source code?",
+      "Which TODO markers can I work on?",
+    ]
+      .map((question) => retriever.answer(question, brief))
+      .filter((answer) => answer.statements.length > 0);
+    setImported((prev) => ({
+      ...prev,
+      [name]: { ...result.data, reference_answers: answers },
+    }));
+    setLocalSummaries((prev) => [
+      ...prev.filter((r) => r.name !== name),
+      {
+        name,
+        commit: brief.commit,
+        evidence: brief.evidence.length,
+        questions: answers.map((answer) => answer.question),
+      },
+    ]);
+    return name;
+  }
+  return { imported, localSummaries, addRepository };
+}
+
 export function App() {
   const [route, navigate] = useRoute();
   const mainRef = useRef<HTMLElement>(null);
   const [loaded, retry] = useIndex();
-  const index = loaded.status === "ready" ? loaded.value : null;
+  const { imported, localSummaries, addRepository } = useImports();
+  const base = loaded.status === "ready" ? loaded.value : null;
+  const index = base ? { ...base, repositories: [...base.repositories, ...localSummaries] } : null;
   const summary = index?.repositories.find((r) => r.name === route.repo) ?? index?.repositories[0];
   return (
     <>
@@ -145,7 +187,22 @@ export function App() {
               <code>{summary.name}</code>.
             </p>
           ) : null}
-          <Body loaded={loaded} retry={retry} summary={summary} route={route} navigate={navigate} />
+          <ImportRepository
+            onImported={(result) => {
+              if (!base) return;
+              const name = addRepository(result, base);
+              navigate({ repo: name, tab: "brief", question: "" });
+            }}
+          />
+          <Body
+            loaded={loaded}
+            retry={retry}
+            summary={summary}
+            route={route}
+            navigate={navigate}
+            index={index}
+            imported={imported}
+          />
         </main>
       </div>
     </>

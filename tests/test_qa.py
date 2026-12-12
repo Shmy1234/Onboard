@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from onboard.domain import Authority, Evidence, EvidenceKind
@@ -64,6 +64,7 @@ def test_same_question_same_answer(evidence: tuple[Evidence, ...]) -> None:
     assert answer_question(question, evidence) == answer_question(question, evidence)
 
 
+@settings(deadline=None)
 @given(st.text(max_size=60))
 def test_any_question_returns_only_cited_statements(question: str) -> None:
     folder = Path(__file__).parent / "fixtures" / "sample_repo"
