@@ -45,3 +45,12 @@ Local work on work/release-readiness. No hosted run or publication.
 
 ## Next
 Run hosted CI with the protected-change label when authorized. Manual screen-reader testing, signed distribution, remote setup verification and a held-out public benchmark remain open.
+
+
+## 2026-12-12: targeted design fixes
+
+- Switched body prose, labels, and answers from monospace to proportional sans-serif (`IBM Plex Sans`), keeping monospace for code, file paths, and commands.
+- Moved to the `onboard` dark moss-slate palette (`#141715` background, `#1E231E` surface, `#E6E9E2` text, `#A4AFA4` secondary, `#A3D98C` accent, `#354038` divider) in `web/src/styles.css` and `web/index.html`.
+- Replaced uppercase letter-spaced micro-labels (`.eyebrow`, `.example-label`) with sentence-case body labels.
+- Regenerated `docs/images/` screenshots at 1440x900 and 390x844.
+- Verified with `npm test` (44 passed, 0 failed), `npm run build` (`tsc --noEmit && vite build`), and `GUARD_BASE=origin/main python scripts/guard.py`.

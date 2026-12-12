@@ -3,25 +3,26 @@
 @import "./views.css";
 
 :root {
-  color-scheme: light;
-  --canvas: #f7f4eb;
-  --surface: #efebe1;
-  --surface-raised: #fdfaf2;
-  --surface-inset: #e9e4d8;
-  --text: #24271f;
-  --text-secondary: #474c40;
-  --text-muted: #56594d;
-  --border: #cdc6b6;
-  --border-strong: #837f71;
-  --brand: #2f5039;
-  --on-brand: #fdfaf2;
-  --brand-hover: #203e29;
-  --brand-subtle: #e4e9da;
-  --focus-ring: #325b3c;
-  --selection: #e0e8d7;
-  --success: #2f5039;
-  --warning: #794b26;
-  --danger: #91392f;
+  color-scheme: dark;
+  --canvas: #141715;
+  --surface: #1e231e;
+  --surface-raised: #252c25;
+  --surface-inset: #0f1210;
+  --text: #e6e9e2;
+  --text-secondary: #a4afa4;
+  --text-muted: #93a094;
+  --border: #354038;
+  --border-strong: #5b6d60;
+  --brand: #a3d98c;
+  --on-brand: #141715;
+  --brand-hover: #b6e4a2;
+  --brand-subtle: #243326;
+  --focus-ring: #a3d98c;
+  --selection: #263829;
+  --success: #a3d98c;
+  --warning: #e3b868;
+  --danger: #f09a90;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
   --type-label: 0.75rem;
   --type-meta: 0.875rem;
@@ -41,7 +42,7 @@ body {
   margin: 0;
   background: var(--canvas);
   color: var(--text);
-  font: var(--type-body)/1.55 var(--mono);
+  font: var(--type-body)/1.55 var(--sans);
   font-variant-numeric: tabular-nums;
 }
 h1,
@@ -85,9 +86,7 @@ code,
 .eyebrow {
   display: block;
   font-size: var(--type-label);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 :focus-visible {
