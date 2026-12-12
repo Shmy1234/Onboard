@@ -120,9 +120,7 @@
   grid-column: 1 / -1;
   color: var(--warning);
   font-size: var(--type-label);
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.045em;
+  font-weight: 600;
 }
 .cited-label {
   color: var(--success);
