@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "smoke": "node test/smoke.mjs",
     "package": "node scripts/package.mjs"
   },

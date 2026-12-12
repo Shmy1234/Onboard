@@ -118,7 +118,7 @@ def test_external_symlinks_are_not_evidence(tmp_path: Path) -> None:
     try:
         (repo / "README.md").symlink_to(secret)
     except OSError as error:
-        if os.name != "nt" or error.winerror != 1314:
+        if os.name != "nt" or getattr(error, "winerror", None) != 1314:
             raise
         subprocess.run(
             ["cmd.exe", "/d", "/c", "mklink", "/J", r"repo\linked", "outside"],
