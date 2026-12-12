@@ -1,16 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { loadIndex, loadRepository, type Loaded } from "./data";
-import {
-  clearChecked,
-  nextTheme,
-  readChecked,
-  readTheme,
-  safeStorage,
-  toggleChecked,
-  writeChecked,
-  writeTheme,
-  type Theme,
-} from "./storage";
+import { clearChecked, readChecked, safeStorage, toggleChecked, writeChecked } from "./storage";
 import type { Index, RepositoryData } from "./types";
 
 export const TABS = ["ask", "checklist", "brief", "evidence", "evaluation"] as const;
@@ -108,26 +98,6 @@ export const useIndex = () => useLoaded<Index>(loadIndex);
 export function useRepository(name: string) {
   const load = useCallback(() => loadRepository(name), [name]);
   return useLoaded<RepositoryData>(load);
-}
-
-export function useTheme(): readonly [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(() =>
-    readTheme(
-      safeStorage(),
-      typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: light)").matches
-        ? "light"
-        : "dark",
-    ),
-  );
-  useEffect(() => {
-    document.documentElement.dataset["theme"] = theme;
-  }, [theme]);
-  const toggle = useCallback(() => {
-    const next = nextTheme(theme);
-    setTheme(next);
-    writeTheme(safeStorage(), next);
-  }, [theme]);
-  return [theme, toggle];
 }
 
 export function useChecked(

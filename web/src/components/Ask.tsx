@@ -3,7 +3,7 @@ import type { Retriever } from "../lib/retrieval";
 import type { Brief, Evidence, Excerpt, ReferenceAnswer, RepositorySummary } from "../lib/types";
 import { SECTION_TITLES } from "../lib/types";
 import { EvidenceReplay } from "./EvidenceReplay";
-import { Badge, Citation } from "./shared";
+import { Citation } from "./shared";
 
 interface AskProps {
   readonly summary: RepositorySummary;
@@ -60,18 +60,20 @@ function AskForm(props: {
   );
 }
 
+function AskHeading(props: { readonly name: string }) {
+  return (
+    <div className="view-heading">
+      <h1 id="ask-title">Ask about {props.name}</h1>
+      <p className="muted">
+        Find setup commands, contribution rules, code, and TODOs in the local index.
+      </p>
+    </div>
+  );
+}
+
 export function Ask(props: AskProps) {
-  const {
-    summary,
-    brief,
-    excerpts,
-    referenceAnswers,
-    retriever,
-    question,
-    selected,
-    onAsk,
-    onOpen,
-  } = props;
+  const { summary, brief, excerpts, referenceAnswers, retriever } = props;
+  const { question, selected, onAsk, onOpen } = props;
   const [draftState, setDraftState] = useState({ question, draft: question });
   const { draft } = draftState;
   const setDraft = (value: string) => setDraftState({ question, draft: value });
@@ -89,18 +91,14 @@ export function Ask(props: AskProps) {
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    inputRef.current?.focus({ preventScroll: true });
     onAsk(draft.trim());
   };
-  const clear = () => {
-    pick("");
-  };
+  const clear = () => pick("");
   const examples = { answers: referenceAnswers, byId, excerpts, selected, onOpen, onPick: pick };
   return (
     <section aria-labelledby="ask-title" className="stack ask-workspace">
-      <div className="view-heading">
-        <h1 id="ask-title">Ask about {summary.name}</h1>
-        <p className="muted">Get an answer from the repository and open its exact source lines.</p>
-      </div>
+      <AskHeading name={summary.name} />
       <AskForm
         inputRef={inputRef}
         repoName={summary.name}
@@ -113,7 +111,13 @@ export function Ask(props: AskProps) {
       {answer === null ? (
         <Examples {...examples} />
       ) : (
-        <Result statements={answer.statements} byId={byId} selected={selected} onOpen={onOpen} />
+        <Result
+          question={question}
+          statements={answer.statements}
+          byId={byId}
+          selected={selected}
+          onOpen={onOpen}
+        />
       )}
       <Suggestions questions={summary.questions} active={question} onPick={pick} />
     </section>
@@ -220,6 +224,7 @@ function Suggestions(props: {
 }
 
 function Result(props: {
+  readonly question: string;
   readonly statements: readonly {
     section: keyof typeof SECTION_TITLES;
     text: string;
@@ -229,10 +234,12 @@ function Result(props: {
   readonly selected: string | null;
   readonly onOpen: (id: string) => void;
 }) {
-  const { statements, byId, selected, onOpen } = props;
+  const { question, statements, byId, selected, onOpen } = props;
   if (statements.length === 0) {
     return (
       <div className="state abstention" role="status" aria-live="polite">
+        <p className="eyebrow">Abstention</p>
+        <p>{question}</p>
         <h2>No supporting evidence found</h2>
         <p className="muted">
           Onboard abstains instead of guessing. Nothing extracted from this repository matches the
@@ -244,11 +251,10 @@ function Result(props: {
   return (
     <section className="answer-trail" aria-labelledby="answer-title">
       <div className="answer-heading">
-        <h2 id="answer-title">Cited answer</h2>
-        <p className="muted" role="status" aria-live="polite">
-          <Badge tone="neutral">{statements.length} cited</Badge> from extracted evidence, ranked by
-          relevance
+        <p className="eyebrow" role="status" aria-live="polite">
+          Cited answer / {statements.length} ranked extracts
         </p>
+        <h2 id="answer-title">{question}</h2>
       </div>
       <ol className="answer">
         {statements.map((s) => (

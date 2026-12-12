@@ -1,39 +1,14 @@
-export type Theme = "dark" | "light";
-
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
 }
 
-export const THEME_KEY = "onboard:theme";
-
 export function safeStorage(): StorageLike | null {
   try {
     return typeof window !== "undefined" && "localStorage" in window ? window.localStorage : null;
   } catch {
     return null;
-  }
-}
-
-export function readTheme(storage: StorageLike | null, fallback: Theme = "dark"): Theme {
-  try {
-    const value = storage?.getItem(THEME_KEY);
-    return value === "light" || value === "dark" ? value : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-export function nextTheme(current: Theme): Theme {
-  return current === "dark" ? "light" : "dark";
-}
-
-export function writeTheme(storage: StorageLike | null, theme: Theme): void {
-  try {
-    storage?.setItem(THEME_KEY, theme);
-  } catch {
-    return;
   }
 }
 

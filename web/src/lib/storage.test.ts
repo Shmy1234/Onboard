@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  THEME_KEY,
   checklistStorageKey,
   clearChecked,
-  nextTheme,
   readChecked,
-  readTheme,
   toggleChecked,
   writeChecked,
-  writeTheme,
   type StorageLike,
 } from "./storage";
 
@@ -32,34 +28,6 @@ function throwingStorage(): StorageLike {
   return { getItem: fail, setItem: fail, removeItem: fail };
 }
 
-describe("theme storage", () => {
-  it("defaults to dark and validates persisted values", () => {
-    expect(readTheme(null)).toBe("dark");
-    expect(readTheme(memoryStorage())).toBe("dark");
-    expect(readTheme(memoryStorage({ [THEME_KEY]: "light" }))).toBe("light");
-    expect(readTheme(memoryStorage({ [THEME_KEY]: "sepia" }))).toBe("dark");
-    expect(readTheme(throwingStorage())).toBe("dark");
-  });
-
-  it("toggles between dark and light and persists safely", () => {
-    const store = memoryStorage();
-    const toggled = nextTheme(readTheme(store));
-    expect(toggled).toBe("light");
-    writeTheme(store, toggled);
-    expect(readTheme(store)).toBe("light");
-    expect(nextTheme("light")).toBe("dark");
-    expect(() => {
-      writeTheme(throwingStorage(), "light");
-    }).not.toThrow();
-  });
-
-  it("uses the system theme until there is a valid saved preference", () => {
-    expect(readTheme(null, "light")).toBe("light");
-    expect(readTheme(memoryStorage({ [THEME_KEY]: "sepia" }), "light")).toBe("light");
-    expect(readTheme(memoryStorage({ [THEME_KEY]: "dark" }), "light")).toBe("dark");
-  });
-});
-
 describe("checklist storage per commit", () => {
   it("isolates saved progress across commits and repositories", () => {
     const store = memoryStorage();
@@ -75,23 +43,40 @@ describe("checklist storage per commit", () => {
     expect([...readChecked(store, otherRepo)]).toEqual([]);
   });
 
-  it("toggles items off, clears progress, and recovers from corrupted JSON", () => {
+  it("recovers from corrupted, non-array, and mixed JSON entries", () => {
     const store = memoryStorage({ broken: "{not-json", nonArray: '"hello"', mixed: '["a", 42]' });
     expect([...readChecked(store, "broken")]).toEqual([]);
     expect([...readChecked(store, "nonArray")]).toEqual([]);
     expect([...readChecked(store, "mixed")]).toEqual(["a"]);
+  });
 
-    const key = checklistStorageKey("sample_repo", "c1");
-    const added = toggleChecked(new Set(), "ev1");
+  it("toggles items on and off without mutating the previous set", () => {
+    const initial = new Set(["ev0"]);
+    const added = toggleChecked(initial, "ev1");
     const removed = toggleChecked(added, "ev1");
-    expect([...removed]).toEqual([]);
+    expect([...initial]).toEqual(["ev0"]);
+    expect([...added]).toEqual(["ev0", "ev1"]);
+    expect([...removed]).toEqual(["ev0"]);
+  });
 
-    writeChecked(store, key, added);
+  it("clears saved progress for a single key", () => {
+    const store = memoryStorage();
+    const key = checklistStorageKey("sample_repo", "c1");
+    writeChecked(store, key, new Set(["ev1"]));
     clearChecked(store, key);
     expect([...readChecked(store, key)]).toEqual([]);
+  });
+
+  it("handles null and throwing storage backends safely", () => {
+    const key = checklistStorageKey("sample_repo", "c1");
+    const blocked = throwingStorage();
+    expect([...readChecked(null, key)]).toEqual([]);
+    expect([...readChecked(blocked, key)]).toEqual([]);
     expect(() => {
-      writeChecked(throwingStorage(), key, added);
-      clearChecked(throwingStorage(), key);
+      writeChecked(null, key, new Set(["ev1"]));
+      clearChecked(null, key);
+      writeChecked(blocked, key, new Set(["ev1"]));
+      clearChecked(blocked, key);
     }).not.toThrow();
   });
 });

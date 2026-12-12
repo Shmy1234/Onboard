@@ -49,15 +49,15 @@ describe("CitationPanel", () => {
 });
 
 describe("Header and Tabs accessibility", () => {
-  it("renders labelled repository picker, theme toggle, and current tab link", () => {
+  it("renders labelled repository picker, revision, and current tab link", () => {
     const summary = index.repositories[0];
     const headerHtml = renderToStaticMarkup(
       <Header index={index} summary={summary} tab="evidence" navigate={noop} />,
     );
     expect(headerHtml).toContain('for="repo-picker"');
     expect(headerHtml).toContain('id="repo-picker"');
-    expect(headerHtml).toContain('aria-label="Switch to light theme"');
-    expect(headerHtml).toContain("Light mode");
+    expect(headerHtml).toContain("Revision");
+    expect(headerHtml).toContain(summary?.commit);
 
     const tabsHtml = renderToStaticMarkup(
       <Tabs name="sample_repo" tab="evidence" navigate={noop} />,

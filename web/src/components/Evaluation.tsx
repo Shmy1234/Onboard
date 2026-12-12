@@ -1,46 +1,36 @@
-import type { Evaluation as EvaluationData, QaScore, RepositoryEvaluation } from "../lib/types";
+import type { Evaluation as EvaluationData, RepositoryEvaluation } from "../lib/types";
 import { Badge, EmptyState, shortCommit } from "./shared";
 
 const percent = (value: number): string => `${(value * 100).toFixed(0)}%`;
 
-function Bar(props: {
-  readonly label: string;
-  readonly value: number;
-  readonly baseline: boolean;
-}) {
+function Metrics(props: { readonly result: RepositoryEvaluation }) {
+  const { qa, qa_lexical_only: baseline } = props.result;
+  const rows = [
+    ["Recall", qa.recall, baseline.recall],
+    ["Precision", qa.precision, baseline.precision],
+    ["Abstains when unanswerable", qa.abstention_accuracy, baseline.abstention_accuracy],
+  ] as const;
   return (
-    <div className="bar-row">
-      <span>
-        {props.label}
-        <span className="visually-hidden">: </span>
-      </span>
-      <div className="bar-track" aria-hidden="true">
-        <div
-          className={props.baseline ? "bar baseline" : "bar"}
-          style={{ width: percent(props.value) }}
-        />
-      </div>
-      <span className="mono num">{percent(props.value)}</span>
-    </div>
-  );
-}
-
-function Metrics(props: {
-  readonly title: string;
-  readonly score: QaScore;
-  readonly baseline: boolean;
-}) {
-  const { title, score, baseline } = props;
-  return (
-    <div>
-      <h3>{title}</h3>
-      <Bar label="Recall" value={score.recall} baseline={baseline} />
-      <Bar label="Precision" value={score.precision} baseline={baseline} />
-      <Bar
-        label="Abstains when unanswerable"
-        value={score.abstention_accuracy}
-        baseline={baseline}
-      />
+    <div className="table-wrap metric-wrap">
+      <table className="metrics">
+        <caption className="visually-hidden">Measured question answering scores</caption>
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Intent-aware retrieval (shipped)</th>
+            <th scope="col">Lexical overlap only (ablation)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, shipped, ablation]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{percent(shipped)}</td>
+              <td>{percent(ablation)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -59,10 +49,7 @@ function RepositoryCard(props: {
       <p className="muted mono">
         {result.qa.answerable} answerable and {result.qa.unanswerable} unanswerable questions
       </p>
-      <div className="compare">
-        <Metrics title="Intent-aware retrieval (shipped)" score={result.qa} baseline={false} />
-        <Metrics title="Lexical overlap only (ablation)" score={result.qa_lexical_only} baseline />
-      </div>
+      <Metrics result={result} />
       {result.brief ? (
         <p className="muted mono">
           Brief gold ({briefLabel}):{" "}

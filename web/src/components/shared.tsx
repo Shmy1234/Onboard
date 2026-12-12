@@ -23,21 +23,16 @@ export function Citation(props: {
       className="cite"
       aria-pressed={active}
       aria-controls={active ? "citation-panel" : undefined}
-      aria-label={`Inspect citation ${label} at commit ${shortCommit(evidence.commit)}`}
       title={`Commit ${evidence.commit}`}
       onClick={() => {
         onOpen(evidence.id);
       }}
     >
-      {index === undefined ? null : (
-        <span className="cite-index" aria-hidden="true">
-          {index}
-        </span>
-      )}
+      {index === undefined ? null : <span className="cite-index">{index}</span>}
+      <span className="visually-hidden">{index === undefined ? "" : ". "}Inspect citation </span>
       <span>{label}</span>
-      <span className="cite-commit" aria-hidden="true">
-        {shortCommit(evidence.commit)}
-      </span>
+      <span className="visually-hidden"> at commit </span>
+      <span className="cite-commit">{shortCommit(evidence.commit)}</span>
     </button>
   );
 }
@@ -80,25 +75,5 @@ export function EmptyState(props: { readonly title: string; readonly children: R
       <h2>{props.title}</h2>
       <p className="muted">{props.children}</p>
     </div>
-  );
-}
-
-export function Logo() {
-  return (
-    <svg className="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-      <rect
-        x="1"
-        y="1"
-        width="32"
-        height="32"
-        rx="7"
-        fill="var(--brand-subtle)"
-        stroke="var(--border)"
-      />
-      <path d="M9 17h4l7-7h5m-12 7 7 7h5" fill="none" stroke="var(--brand)" strokeWidth="1.5" />
-      <circle cx="9" cy="17" r="2" fill="var(--brand)" />
-      <circle cx="25" cy="10" r="2" fill="var(--brand)" />
-      <circle cx="25" cy="24" r="2" fill="var(--brand)" />
-    </svg>
   );
 }
