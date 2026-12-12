@@ -1,0 +1,7 @@
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; background: Canvas; color: CanvasText; }
+main { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+input { width: 100%; font: inherit; padding: 0.4rem; margin: 0.25rem 0 0.75rem; }
+button { font: inherit; padding: 0.4rem 0.9rem; }
+button:focus-visible, input:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+.citation { font-family: ui-monospace, monospace; font-size: 0.9rem; }
+.error { border-left: 4px solid #b3261e; padding-left: 0.75rem; }

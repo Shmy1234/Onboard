@@ -49,3 +49,4 @@ Contributors need to understand unfamiliar repositories, contribution rules and 
 - Which online environment and fallback can support the complete workflow at no mandatory cost?
 
 - 2026-12-12: extraction excludes symlinks that resolve outside the repo; upstream audit in docs/research/upstream-audit.md. Next gate: Linux CI run of the symlink test, then stale-commit rejection.
+- 2026-12-12: stale evidence rejected (exit 3); Electron desktop shell with clean-install end-to-end smoke. Next gate: desktop packaging and CI coverage of desktop/, then web local import.

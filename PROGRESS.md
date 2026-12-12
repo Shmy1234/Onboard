@@ -19,6 +19,11 @@ v4 on `agent/v4-polish`: a small signature evidence replay, current and reproduc
 - Extraction ignores symlinks that resolve outside the repository root. New test added; it skips locally because Windows refused symlink creation, so it is verified only where symlinks work (Linux CI).
 - Local: ruff, mypy and pytest pass, 75 passed and 1 skipped (`.venv` from requirements-dev.txt).
 
+## 2026-12-12 round 2 (measured locally, Windows)
+- Stale evidence: `ask` and `brief` return exit 3 with a JSON error for a dirty tree (modified or untracked files), a folder that is not a git root, or `--commit` other than HEAD. Cached evidence for an older commit is not reused. 7 new tests in `tests/test_stale.py` use real temporary git repositories. `verify --fast` passes, 82 passed and 1 skipped.
+- Desktop: `desktop/` Electron shell (see `docs/desktop.md`). 5 `node --test` unit tests pass.
+- Clean install, end to end: the repository was cloned to a temp folder, installed with `pip install` into a fresh venv, and the Electron smoke run loaded the sandboxed renderer and asked through IPC. "Where is the source code?" returned cited evidence at the clone's HEAD commit. A folder that was not chosen was rejected. `require` and `process` were undefined in the renderer. After an untracked file was added, the same run returned `stale_evidence`. "How do I install?" abstained on this repository (expected FAIL in the smoke, which requires citations).
+
 ## Limits / not verified
 - Automated axe scans and scripted keyboard checks do not establish full WCAG conformance.
 - `verify` does not invoke nested `web/` npm scripts; web checks were run directly in `web/`.
@@ -27,5 +32,6 @@ v4 on `agent/v4-polish`: a small signature evidence replay, current and reproduc
 ## Next
 1. Merge the v4 PR once CI is green.
 2. Run the symlink test in Linux CI.
-3. Reject stale commit evidence in `ask`/`brief`, then the desktop shell.
-4. Define the next release scope and acceptance criteria before expanding beyond the local-fixture slice.
+3. Desktop: packaging (installer), renderer keyboard and screen-reader check, include `desktop/` in `verify`/CI.
+4. Web: import a local repository (currently fixture data only).
+5. Define the next release scope and acceptance criteria before expanding beyond the local-fixture slice.
