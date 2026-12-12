@@ -1,6 +1,8 @@
 from collections.abc import Iterable
 from pathlib import Path
 
+import pytest
+
 from onboard.domain import Evidence, EvidenceKind
 from onboard.extract import extract_evidence
 
@@ -103,3 +105,29 @@ def test_setup_heading_matching_and_ordering_across_kinds(tmp_path: Path) -> Non
     assert texts(evidence, EvidenceKind.SETUP_COMMAND) == ["npm ci"]
     assert evidence[2].path == "pkg/mod.py"
     assert evidence[3].line_start == 2
+
+
+def _link(link: Path, target: Path) -> None:
+    try:
+        link.symlink_to(target)
+    except OSError:
+        pytest.skip("symlinks unavailable")
+
+
+def test_external_symlinks_are_not_evidence(tmp_path: Path) -> None:
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    secret = outside / "notes.md"
+    secret.write_text("## Install\n\n```sh\nleak\n```\n- leak rule\nTODO: leak\n", encoding="utf-8")
+    repo = tmp_path / "repo"
+    (repo / "pkg").mkdir(parents=True)
+    (repo / "pkg" / "mod.py").write_text("TODO: keep\n", encoding="utf-8")
+    _link(repo / "README.md", secret)
+    _link(repo / "CONTRIBUTING.md", secret)
+    _link(repo / "pkg" / "linked.md", secret)
+    (repo / "only").mkdir()
+    _link(repo / "only" / "x.md", secret)
+
+    evidence = extract_evidence(repo, "repo", "c1")
+    assert all("leak" not in e.text for e in evidence)
+    assert [e.path for e in evidence] == ["pkg/mod.py", "pkg/mod.py"]

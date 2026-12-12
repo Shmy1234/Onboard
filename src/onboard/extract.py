@@ -32,7 +32,7 @@ def extract_evidence(root: Path, repository: str, commit: str) -> tuple[Evidence
 
 def _setup(root: Path, make: Maker) -> Iterator[Evidence]:
     readme = root / "README.md"
-    if not readme.is_file():
+    if not _contained(readme, root):
         return
     for block in parse_markdown(readme.read_text(encoding="utf-8")):
         title = block.heading.lower()
@@ -48,7 +48,7 @@ def _setup(root: Path, make: Maker) -> Iterator[Evidence]:
 
 def _rules(root: Path, make: Maker) -> Iterator[Evidence]:
     contributing = root / "CONTRIBUTING.md"
-    if not contributing.is_file():
+    if not _contained(contributing, root):
         return
     for block in parse_markdown(contributing.read_text(encoding="utf-8")):
         if block.kind is BlockKind.ITEM:
@@ -63,7 +63,12 @@ def _rules(root: Path, make: Maker) -> Iterator[Evidence]:
 
 def _visible(path: Path, root: Path) -> bool:
     parts = path.relative_to(root).parts
-    return not any(p.startswith(".") or p in SKIPPED_DIRECTORIES for p in parts)
+    hidden = any(p.startswith(".") or p in SKIPPED_DIRECTORIES for p in parts)
+    return not hidden and (path.is_dir() or _contained(path, root))
+
+
+def _contained(path: Path, root: Path) -> bool:
+    return path.is_file() and path.resolve().is_relative_to(root.resolve())
 
 
 def _directories(root: Path, make: Maker) -> Iterator[Evidence]:

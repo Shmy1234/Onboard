@@ -1,14 +1,19 @@
 # Onboard: context
+## Delivery contract
+- Web + desktop. Open directly in the working tool. No marketing homepage.
+- Release scenario: Import a local repository, answer with commit-scoped citations, reject stale evidence.
+- Use this repository's own ignored .env. Keep the CPU fixture runnable without paid services.
+- Verify failure handling, clean install, packaging and online CPU execution. Record commands and gaps in PROGRESS.md.
 ## Purpose
 Contributors need to understand unfamiliar repositories, contribution rules and development environments. Onboard serves students, contributors, maintainers and teams through repository intelligence backed by retrievable evidence.
 ## Required release
 - TypeScript/Python repository intelligence and evidence retrieval.
 - Deterministic setup verification in a permitted remote development environment.
 - A small benchmark of licensed public repositories.
-- CLI or web access first.
+- Web and desktop are required.
 ## Optional extensions
 - Optional: real-model contribution agents through permitted model access.
-- Optional: staged Electron desktop and React Native mobile interfaces.
+- Optional: React Native companion and CLI.
 - Optional: MCP integrations, contribution tracking and checkpointed execution.
 - Optional: online GPU post-training using verified outcomes.
 ## Out of scope
@@ -35,11 +40,12 @@ Contributors need to understand unfamiliar repositories, contribution rules and 
 - Label real-model runs, replay tests and simulated responses separately.
 - Measure setup success, retrieval quality and actual model costs under equivalent budgets.
 - Report repeated paired measurements and variation; shared CI timing is not headline evidence.
-- Registry status is planning, with no verified release.
+- Existing implementation. Verify from a clean install before any release claim.
 ## Key risks
 - Real-model access is undecided.
 - Historical repository information can conflict with current explicit policies.
 ## Open questions for the owner
 - Which permitted real-model access route should be used?
-- Should the first interface be CLI or web, and how should later desktop/mobile work be prioritized?
 - Which online environment and fallback can support the complete workflow at no mandatory cost?
+
+- 2026-12-12: extraction excludes symlinks that resolve outside the repo; upstream audit in docs/research/upstream-audit.md. Next gate: Linux CI run of the symlink test, then stale-commit rejection.
