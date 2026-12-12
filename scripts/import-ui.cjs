@@ -78,6 +78,19 @@ async function run() {
       .getByText(/npm ci/)
       .first()
       .waitFor();
+    assert.equal(await page.locator("#citation-panel :focus").count(), 1);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("main button.cite:focus").count(), 1);
+    await page.locator('a[href="#/demo/evidence"]').press("Enter");
+    const search = page.getByPlaceholder("Search path or text");
+    await search.fill("missing-xyz");
+    await page.getByText("No matching records").waitFor();
+    await page
+      .getByRole("button", { name: "Clear filters" })
+      .last()
+      .press("Enter");
+    await page.getByText("No matching records").waitFor({ state: "hidden" });
+    assert.equal(await search.and(page.locator(":focus")).count(), 1);
     console.log(
       "Keyboard import, invalid folder, stale file, recovery and cited Ask passed",
     );

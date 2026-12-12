@@ -2,6 +2,9 @@
 
 ## Release readiness (2026-12-12)
 Local work on work/release-readiness. No hosted run or publication.
+- Keyboard pass on Windows reproduced lost focus after clearing empty evidence results and after desktop folder selection. Both now focus the relevant input. Electron also returns focus from Ask on error or abstention, clears results on folder changes and ignores superseded replies.
+- Production web build and Edge scripts/import-ui.cjs passed invalid and stale imports, retry, citation focus, Escape return and empty filter recovery. Electron scripts/desktop-ui.cjs passed selection, stale rejection, keyboard retry, citations and folder reset with a real clone and Python CLI. Only the native picker was stubbed. Run from the root with NODE_PATH pointing at artifacts/ui-tools/node_modules and Python in .venv/Scripts.
+- Five desktop tests passed. Rebuilt the unsigned Windows ZIP and checksum and verified extracted clean, dirty and restored runs. Manual screen-reader and native picker checks remain open.
 - Windows ran the external junction fallback because file symlink creation required privilege. Ubuntu 24.04 under WSL passed the same test with real external file symlinks.
 - Edge passed scripts/import-ui.cjs against the production build. Keyboard focus survives import, invalid and stale folders report errors, retry succeeds, and an imported Ask starter opens a cited README excerpt.
 - The Windows x64 ZIP and SHA-256 file are under artifacts/release. The extracted package passed desktop/scripts/verify-zip.cjs with only System32 and Git on PATH, including dirty rejection, recovery, sandbox and folder access checks.

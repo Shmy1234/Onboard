@@ -1,4 +1,4 @@
-const state = { folder: null };
+const state = { folder: null, request: 0 };
 const $ = (id) => document.getElementById(id);
 
 function element(tag, text, className) {
@@ -46,7 +46,10 @@ function render(result) {
 $("pick").addEventListener("click", async () => {
   const folder = await window.onboard.pickFolder();
   if (!folder) return;
+  state.request++;
   state.folder = folder;
+  $("result").replaceChildren();
+  $("question").focus();
   $("folder").textContent = "Folder: " + folder;
   $("submit").disabled = false;
 });
@@ -55,5 +58,14 @@ $("ask").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!state.folder) return;
   $("result").replaceChildren(element("p", "Working..."));
-  render(await window.onboard.ask(state.folder, $("question").value));
+  const request = ++state.request;
+  const result = await window.onboard.ask(state.folder, $("question").value);
+  if (request !== state.request) return;
+  render(result);
+  if (
+    (!result.ok || result.answer.abstained) &&
+    document.activeElement === $("submit")
+  ) {
+    $("question").focus();
+  }
 });
