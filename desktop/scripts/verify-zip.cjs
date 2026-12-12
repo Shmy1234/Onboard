@@ -15,7 +15,12 @@ assert.equal(
   fs.readFileSync(archive + ".sha256", "utf8").split(" ")[0],
 );
 try {
-  execFileSync("tar.exe", ["-xf", archive, "-C", dir]);
+  execFileSync(path.join(process.env.SystemRoot, "System32", "tar.exe"), [
+    "-xf",
+    archive,
+    "-C",
+    dir,
+  ]);
   execFileSync("git", ["clone", "-q", "--no-local", ".", repo]);
   const git = path.dirname(
     execFileSync("where.exe", ["git.exe"]).toString().split(/\r?\n/)[0],

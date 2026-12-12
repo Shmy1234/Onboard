@@ -113,7 +113,7 @@ const release = path.join(project, "artifacts", "release");
 mkdirSync(release, { recursive: true });
 const filename = path.basename(appDir) + ".zip";
 const archive = path.join(release, filename);
-execFileSync("tar.exe", [
+execFileSync(path.join(process.env.SystemRoot, "System32", "tar.exe"), [
   "-a",
   "-cf",
   archive,
