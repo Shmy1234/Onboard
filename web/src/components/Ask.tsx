@@ -1,12 +1,15 @@
 import { useMemo, useRef, useState, type FormEvent, type Ref } from "react";
 import type { Retriever } from "../lib/retrieval";
-import type { Brief, Evidence, RepositorySummary } from "../lib/types";
+import type { Brief, Evidence, Excerpt, ReferenceAnswer, RepositorySummary } from "../lib/types";
 import { SECTION_TITLES } from "../lib/types";
+import { EvidenceReplay } from "./EvidenceReplay";
 import { Badge, Citation } from "./shared";
 
 interface AskProps {
   readonly summary: RepositorySummary;
   readonly brief: Brief;
+  readonly excerpts: Readonly<Record<string, Excerpt>>;
+  readonly referenceAnswers: readonly ReferenceAnswer[];
   readonly retriever: Retriever;
   readonly question: string;
   readonly selected: string | null;
@@ -58,14 +61,22 @@ function AskForm(props: {
 }
 
 export function Ask(props: AskProps) {
-  const { summary, brief, retriever, question, selected, onAsk, onOpen } = props;
-  const [draft, setDraft] = useState(question);
+  const {
+    summary,
+    brief,
+    excerpts,
+    referenceAnswers,
+    retriever,
+    question,
+    selected,
+    onAsk,
+    onOpen,
+  } = props;
+  const [draftState, setDraftState] = useState({ question, draft: question });
+  const { draft } = draftState;
+  const setDraft = (value: string) => setDraftState({ question, draft: value });
   const inputRef = useRef<HTMLInputElement>(null);
-  const [previousQuestion, setPreviousQuestion] = useState(question);
-  if (previousQuestion !== question) {
-    setPreviousQuestion(question);
-    setDraft(question);
-  }
+  if (draftState.question !== question) setDraftState({ question, draft: question });
   const byId = useMemo(() => new Map(brief.evidence.map((e) => [e.id, e])), [brief]);
   const answer = useMemo(
     () => (question ? retriever.answer(question, brief) : null),
@@ -81,10 +92,9 @@ export function Ask(props: AskProps) {
     onAsk(draft.trim());
   };
   const clear = () => {
-    inputRef.current?.focus({ preventScroll: true });
-    setDraft("");
-    onAsk("");
+    pick("");
   };
+  const examples = { answers: referenceAnswers, byId, excerpts, selected, onOpen, onPick: pick };
   return (
     <section aria-labelledby="ask-title" className="stack ask-workspace">
       <div className="view-heading">
@@ -101,7 +111,7 @@ export function Ask(props: AskProps) {
         onClear={clear}
       />
       {answer === null ? (
-        <Examples questions={summary.questions} brief={brief} retriever={retriever} onPick={pick} />
+        <Examples {...examples} />
       ) : (
         <Result statements={answer.statements} byId={byId} selected={selected} onOpen={onOpen} />
       )}
@@ -110,41 +120,57 @@ export function Ask(props: AskProps) {
   );
 }
 
+function pickSupported(answers: readonly ReferenceAnswer[], byId: ReadonlyMap<string, Evidence>) {
+  const cited = answers.filter((answer) => answer.statements.length > 0);
+  return (
+    cited.find((answer) => {
+      const ids = answer.statements.flatMap((statement) => statement.evidence_ids);
+      const paths = ids.flatMap((id) => {
+        const evidence = byId.get(id);
+        return evidence ? [evidence.path] : [];
+      });
+      return new Set(paths).size > 1;
+    }) ?? cited[0]
+  );
+}
+
 function Examples(props: {
-  readonly questions: readonly string[];
-  readonly brief: Brief;
-  readonly retriever: Retriever;
+  readonly answers: readonly ReferenceAnswer[];
+  readonly byId: ReadonlyMap<string, Evidence>;
+  readonly excerpts: Readonly<Record<string, Excerpt>>;
+  readonly selected: string | null;
   readonly onPick: (question: string) => void;
+  readonly onOpen: (id: string) => void;
 }) {
-  const examples = new Map<boolean, string>();
-  for (const question of props.questions) {
-    const cites = props.retriever.answer(question, props.brief).statements.length > 0;
-    if (!examples.has(cites)) examples.set(cites, question);
-    if (examples.size === 2) break;
-  }
+  const { answers, byId, excerpts, selected, onPick, onOpen } = props;
+  const supported = pickSupported(answers, byId);
+  const abstention = answers.find((answer) => answer.statements.length === 0);
   return (
     <section className="state empty-ask" aria-labelledby="examples-title">
       <div>
         <h2 id="examples-title">No question yet</h2>
-        <p className="muted">Try an example or ask your own question above.</p>
+        <p className="muted">
+          {supported || abstention
+            ? "Try an example or ask your own question."
+            : "Ask a question above."}
+        </p>
       </div>
       <div className="example-trail">
-        {[true, false].flatMap((cites) => {
-          const question = examples.get(cites);
-          return question
+        {[supported, abstention].flatMap((example, index) => {
+          return example
             ? [
                 <button
-                  key={question}
+                  key={example.question}
                   type="button"
                   className="example"
                   onClick={() => {
-                    props.onPick(question);
+                    onPick(example.question);
                   }}
                 >
-                  <span className={cites ? "example-label cited-label" : "example-label"}>
-                    {cites ? "Cited answer" : "Abstention"}
+                  <span className={index === 0 ? "example-label cited-label" : "example-label"}>
+                    {index === 0 ? "Cited answer" : "Abstention"}
                   </span>
-                  <span>{question}</span>
+                  <span>{example.question}</span>
                   <span className="example-arrow" aria-hidden="true">
                     ↗
                   </span>
@@ -153,6 +179,15 @@ function Examples(props: {
             : [];
         })}
       </div>
+      {supported ? (
+        <EvidenceReplay
+          answer={supported}
+          byId={byId}
+          excerpts={excerpts}
+          selected={selected}
+          onOpen={onOpen}
+        />
+      ) : null}
     </section>
   );
 }
