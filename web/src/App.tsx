@@ -32,7 +32,7 @@ function Workspace(props: {
   }, []);
   if (state.status === "loading") return <Loading label={`Loading ${summary.name}`} />;
   if (state.status === "error") return <ErrorState message={state.message} onRetry={retry} />;
-  const { brief, excerpts } = state.value;
+  const { brief, excerpts, reference_answers } = state.value;
   const evidence = brief.evidence.find((e) => e.id === selected);
   const shared = { brief, selected, onOpen: toggleSelected };
   return (
@@ -41,6 +41,8 @@ function Workspace(props: {
         {tab === "ask" ? (
           <Ask
             summary={summary}
+            excerpts={excerpts}
+            referenceAnswers={reference_answers}
             retriever={retriever}
             question={question}
             onAsk={onAsk}

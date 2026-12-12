@@ -18,6 +18,7 @@ A new contributor cannot quickly tell how to set a project up, which rules apply
 - Answers free-text questions with ranked, cited evidence lines; abstains when nothing is relevant.
 - Evaluates answers against hand-written gold citations.
 - Web app: repository picker, questions with cited evidence and a source excerpt panel, an onboarding checklist saved per commit, evidence browser, evaluation view, dark and light themes.
+- Evidence replay on the empty Ask view: a three-step play, pause, step and reset walk-through of one recorded fixture answer, from question to cited source lines to answer. It stops when offscreen and shows static frames under reduced motion.
 
 No model is called and nothing touches the network.
 
@@ -78,6 +79,6 @@ Produced by `python -m onboard evaluate-qa` (committed as `docs/results/qa-eval.
 
 ## Status
 
-v0.1 local-fixture slice. Measured locally on Windows: 75 Python tests and 34 Vitest tests pass; web formatting, lint, typecheck and production build pass. All five views plus cited-panel and abstention states were checked at 1440 px and 375 px in light and dark themes with no document overflow and no axe WCAG A/AA violations across 28 scans. These checks do not establish accessibility conformance.
+v0.1 local-fixture slice. Measured locally on Windows: 75 Python tests and 35 Vitest tests pass; web formatting, lint, typecheck and production build pass. All five views plus cited-panel and abstention states were checked at 1440 px and 375 px in light and dark themes with no document overflow and no axe WCAG A/AA violations across 28 scans. The evidence replay was checked in the production build for exact-line navigation, focus restoration, stopping offscreen and reduced motion, with no axe violations at 1440 px and 375 px in both themes. These checks do not establish accessibility conformance.
 
 The broader first-release roadmap remains unimplemented. See `PROGRESS.md` for the verified scope and limitations.

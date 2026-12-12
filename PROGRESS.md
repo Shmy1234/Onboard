@@ -1,29 +1,24 @@
 # PROGRESS
 
 ## Current goal
-Complete the v3 evidence-desk web UI redesign on `agent/v3-design`, verify across desktop and mobile themes, refresh README screenshots, and merge once CI passes.
+v4 on `agent/v4-polish`: a small signature evidence replay, current and reproducible results, and walkthrough notes for the project video. Merge once CI passes.
 
 ## Done
-- Evaluated three layout directions (`desk`, `journal`, `console`) against the baseline in Chrome and adopted the evidence-desk workspace layout (224 px navigation sidebar on wide screens, flexible answer canvas, 340 px sticky source inspector, and full-height modal dialog on compact viewports).
-- Replaced raw theme variables with semantic `light-dark()` and OKLCH tokens across `styles.css`, `workspace.css`, `evidence.css`, and `views.css`, honoring system color scheme until explicitly toggled and supporting `forced-colors` and `prefers-reduced-motion`.
-- Redesigned Ask with an evidence-trail answer spine, side-by-side cited vs abstention starter examples, collapsible suggested questions, and commit-annotated citation chips.
-- Upgraded the source inspector with automatic scroll to the highlighted hit lines, an accessible `CopyButton` for source excerpts and checklist setup commands, full commit metadata, and focus restoration on Escape/close.
-- Extracted `WorkspaceChrome` (`Header`, `Tabs` with icon landmarks, local-index status, and ArrowUp/ArrowDown/ArrowLeft/ArrowRight/Home/End keyboard navigation).
-- Refreshed `docs/images/ask-dark.png`, `docs/images/ask-light.png`, and `docs/images/ask-mobile.png` from the redesigned production build.
+- Evidence replay on the empty Ask view (`web/src/components/EvidenceReplay.tsx`, `replay.css`): Question, Excerpts and Answer frames for one recorded fixture answer, with Play, Pause, Step and Reset. Source label: recorded fixture result. Choreography in `docs/design/motion.md`.
+- Ask starter examples now come from the exported reference answers (one cited, one abstention) instead of re-running retrieval.
+- `docs/video-notes.md`: demo command, click path, numbers with labels and sources, and the design idea to highlight.
 
 ## Measured locally (2026-12-11, Windows)
-- `GUARD_BASE=origin/main ./verify --full`: pass (format, lint, types, docs, hygiene, Python tests, and diff/commit guards).
-- Python: 75 tests pass.
-- Web: Prettier (`format:check`), ESLint, TypeScript (`tsc --noEmit`), 34 Vitest tests, and Vite production build pass.
-- Headless installed Chrome via Playwright (`channel: "chrome"`): all five views plus Ask cited-panel and abstention states tested at 1440 px and 375 px in both dark and light themes; 28 axe WCAG 2.0/2.1/2.2 A/AA scans with zero violations, zero horizontal overflow, and zero console or page errors.
-- Keyboard and reduced-motion checks verified: skip link, ArrowDown/Home/End sidebar navigation, Escape closing and focus restoration to the triggering citation button across desktop and mobile, and `transition-duration: 0s` under `prefers-reduced-motion: reduce`.
-- QA on the two tuning fixtures remains unchanged: recall 0.79, precision 0.65/0.66, abstention accuracy 1.00 (measured on fixture, not a benchmark).
+- `evaluate-qa` and `export-web` re-run from the fixtures reproduce `docs/results/qa-eval.json` and `web/public/data/*.json` exactly.
+- Results unchanged (measured on fixture, tuned on the same questions): recall 0.79, precision 0.65 and 0.66, abstention 1.00, lexical-only ablation 0.29. The Evaluation view and README match the JSON.
+- Web: Prettier, ESLint, TypeScript, 35 Vitest tests and the Vite production build pass.
+- Production build in headless Chrome (Playwright, channel "chrome"): 92 of 92 checks pass, covering replay exact-line navigation into the inspector, focus restoration on Escape, playback stopping offscreen, on hidden documents and when a citation is focused, reduced motion static frames, forced-colors step marker, no horizontal overflow at 320 px and 720 px at 2x, and zero axe WCAG A/AA violations at 1440 px and 375 px in both themes.
 
 ## Limits / not verified
-- Automated axe scans and scripted keyboard checks do not establish full WCAG accessibility conformance.
+- Automated axe scans and scripted keyboard checks do not establish full WCAG conformance.
 - `verify` does not invoke nested `web/` npm scripts; web checks were run directly in `web/`.
-- Not built: public GitHub fetching, held-out eight-repository benchmark, model summaries, Electron or Expo clients. No live model or external service is used.
+- Not built: public GitHub fetching, held-out eight-repository benchmark, model summaries, desktop or mobile clients.
 
 ## Next
-1. Wait for GitHub Actions `verify` CI on the v3 design PR and merge to `main` once green.
-2. Define and approve the next release scope and acceptance criteria before expanding beyond the local-fixture slice.
+1. Merge the v4 PR once CI is green.
+2. Define the next release scope and acceptance criteria before expanding beyond the local-fixture slice.

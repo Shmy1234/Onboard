@@ -22,6 +22,8 @@ const renderAsk = (question: string, selected: string | null = null): string => 
     <Ask
       summary={summary}
       brief={sample.brief}
+      excerpts={sample.excerpts}
+      referenceAnswers={sample.reference_answers}
       retriever={retriever}
       question={question}
       selected={selected}
@@ -41,6 +43,16 @@ describe("Ask view", () => {
     expect(html).toContain("disabled");
     expect(html).toContain("Cited answer");
     expect(html).toContain("Abstention");
+  });
+
+  it("starts the recorded evidence replay at the supported fixture question", () => {
+    const html = renderAsk("");
+    expect(html).toContain("Recorded fixture result");
+    expect(html).toContain("Where is the source code?");
+    expect(html).toContain('aria-current="step">Question');
+    expect(html).toContain(">Play<");
+    expect(html).toContain(">Step<");
+    expect(html).toContain(">Reset<");
   });
 
   it("renders cited answers with active citation ARIA controls and Clear action", () => {
