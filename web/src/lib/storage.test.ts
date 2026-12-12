@@ -43,23 +43,40 @@ describe("checklist storage per commit", () => {
     expect([...readChecked(store, otherRepo)]).toEqual([]);
   });
 
-  it("toggles items off, clears progress, and recovers from corrupted JSON", () => {
+  it("recovers from corrupted, non-array, and mixed JSON entries", () => {
     const store = memoryStorage({ broken: "{not-json", nonArray: '"hello"', mixed: '["a", 42]' });
     expect([...readChecked(store, "broken")]).toEqual([]);
     expect([...readChecked(store, "nonArray")]).toEqual([]);
     expect([...readChecked(store, "mixed")]).toEqual(["a"]);
+  });
 
-    const key = checklistStorageKey("sample_repo", "c1");
-    const added = toggleChecked(new Set(), "ev1");
+  it("toggles items on and off without mutating the previous set", () => {
+    const initial = new Set(["ev0"]);
+    const added = toggleChecked(initial, "ev1");
     const removed = toggleChecked(added, "ev1");
-    expect([...removed]).toEqual([]);
+    expect([...initial]).toEqual(["ev0"]);
+    expect([...added]).toEqual(["ev0", "ev1"]);
+    expect([...removed]).toEqual(["ev0"]);
+  });
 
-    writeChecked(store, key, added);
+  it("clears saved progress for a single key", () => {
+    const store = memoryStorage();
+    const key = checklistStorageKey("sample_repo", "c1");
+    writeChecked(store, key, new Set(["ev1"]));
     clearChecked(store, key);
     expect([...readChecked(store, key)]).toEqual([]);
+  });
+
+  it("handles null and throwing storage backends safely", () => {
+    const key = checklistStorageKey("sample_repo", "c1");
+    const blocked = throwingStorage();
+    expect([...readChecked(null, key)]).toEqual([]);
+    expect([...readChecked(blocked, key)]).toEqual([]);
     expect(() => {
-      writeChecked(throwingStorage(), key, added);
-      clearChecked(throwingStorage(), key);
+      writeChecked(null, key, new Set(["ev1"]));
+      clearChecked(null, key);
+      writeChecked(blocked, key, new Set(["ev1"]));
+      clearChecked(blocked, key);
     }).not.toThrow();
   });
 });
