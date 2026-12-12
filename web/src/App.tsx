@@ -67,6 +67,7 @@ function Workspace(props: {
       <div className="content">
         {tab === "ask" ? (
           <Ask
+            local={Boolean(preloaded)}
             summary={summary}
             excerpts={excerpts}
             referenceAnswers={reference_answers}
@@ -109,7 +110,7 @@ function Body(props: {
   }
   return (
     <Workspace
-      key={summary.name}
+      key={JSON.stringify([summary.name, summary.commit])}
       index={index ?? loaded.value}
       summary={summary}
       preloaded={imported[summary.name]}
@@ -122,12 +123,45 @@ function Body(props: {
   );
 }
 
+function useImports() {
+  const [imported, setImported] = useState<Record<string, RepositoryData>>({});
+  const [localSummaries, setLocalSummaries] = useState<RepositorySummary[]>([]);
+  function addRepository(result: { name: string; data: RepositoryData }, base: Index) {
+    const taken = new Set(base.repositories.map((r) => r.name));
+    const name = taken.has(result.name) ? `${result.name} (local)` : result.name;
+    const { brief } = result.data;
+    const retriever = createRetriever(base.retrieval);
+    const answers = [
+      "How do I install and set up the project?",
+      "What are the contribution rules?",
+      "Where is the source code?",
+      "Which TODO markers can I work on?",
+    ]
+      .map((question) => retriever.answer(question, brief))
+      .filter((answer) => answer.statements.length > 0);
+    setImported((prev) => ({
+      ...prev,
+      [name]: { ...result.data, reference_answers: answers },
+    }));
+    setLocalSummaries((prev) => [
+      ...prev.filter((r) => r.name !== name),
+      {
+        name,
+        commit: brief.commit,
+        evidence: brief.evidence.length,
+        questions: answers.map((answer) => answer.question),
+      },
+    ]);
+    return name;
+  }
+  return { imported, localSummaries, addRepository };
+}
+
 export function App() {
   const [route, navigate] = useRoute();
   const mainRef = useRef<HTMLElement>(null);
   const [loaded, retry] = useIndex();
-  const [imported, setImported] = useState<Record<string, RepositoryData>>({});
-  const [localSummaries, setLocalSummaries] = useState<RepositorySummary[]>([]);
+  const { imported, localSummaries, addRepository } = useImports();
   const base = loaded.status === "ready" ? loaded.value : null;
   const index = base ? { ...base, repositories: [...base.repositories, ...localSummaries] } : null;
   const summary = index?.repositories.find((r) => r.name === route.repo) ?? index?.repositories[0];
@@ -155,14 +189,8 @@ export function App() {
           ) : null}
           <ImportRepository
             onImported={(result) => {
-              const taken = new Set(base?.repositories.map((r) => r.name));
-              const name = taken.has(result.name) ? `${result.name} (local)` : result.name;
-              const { brief } = result.data;
-              setImported((prev) => ({ ...prev, [name]: result.data }));
-              setLocalSummaries((prev) => [
-                ...prev.filter((r) => r.name !== name),
-                { name, commit: brief.commit, evidence: brief.evidence.length, questions: [] },
-              ]);
+              if (!base) return;
+              const name = addRepository(result, base);
               navigate({ repo: name, tab: "brief", question: "" });
             }}
           />

@@ -97,3 +97,30 @@ renameSync(
 cpSync(path.join(project, "LICENSE"), path.join(appDir, "LICENSE"));
 cpSync(path.join(project, "NOTICE"), path.join(appDir, "NOTICE"));
 process.stdout.write(`${appDir}\n`);
+cpSync(
+  path.join(desktop, "README-Windows.txt"),
+  path.join(appDir, "README-Windows.txt"),
+);
+for (const notice of [
+  "LICENSE.electron.txt",
+  "LICENSES.chromium.html",
+  "resources/python/LICENSE.txt",
+]) {
+  if (!readFileSync(path.join(appDir, notice)).length)
+    throw new Error("Missing notice: " + notice);
+}
+const release = path.join(project, "artifacts", "release");
+mkdirSync(release, { recursive: true });
+const filename = path.basename(appDir) + ".zip";
+const archive = path.join(release, filename);
+execFileSync("tar.exe", [
+  "-a",
+  "-cf",
+  archive,
+  "-C",
+  out,
+  path.basename(appDir),
+]);
+const hash = createHash("sha256").update(readFileSync(archive)).digest("hex");
+writeFileSync(archive + ".sha256", hash + "  " + filename + "\n");
+process.stdout.write(archive + "\n");

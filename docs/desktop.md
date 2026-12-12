@@ -21,3 +21,8 @@ If npm blocks Electron's postinstall, run `npm install-scripts approve electron`
 - The Python archive is fetched from python.org and checked against a pinned SHA-256. The packaged app uses the bundled Python unless `ONBOARD_PYTHON` is set.
 - Requirement on the target machine: Git on PATH. Without it the app shows `git_unavailable`.
 - Windows x64 only. `@electron/packager` was dropped because its zip extraction hung on Node 26 here. The script copies the already installed Electron runtime instead.
+
+## Portable distribution
+From the project root run npm --prefix desktop ci and npm --prefix desktop run package with Windows tar.exe available. The package step also writes artifacts/release/Onboard-win32-x64.zip and its .sha256 file. Run node desktop/scripts/verify-zip.cjs from the root to check the digest, extract into a temporary folder, verify notices and exercise a clean clone, dirty rejection and recovery with Git and System32 on PATH. The script removes its temporary directory.
+
+Distribute the ZIP with its checksum. See [the included instructions](../desktop/README-Windows.txt) for launch steps and runtime licenses. The archive is unsigned.

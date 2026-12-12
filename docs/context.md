@@ -48,6 +48,5 @@ Contributors need to understand unfamiliar repositories, contribution rules and 
 - Which permitted real-model access route should be used?
 - Which online environment and fallback can support the complete workflow at no mandatory cost?
 
-- 2026-12-12: extraction excludes symlinks that resolve outside the repo; upstream audit in docs/research/upstream-audit.md. Next gate: Linux CI run of the symlink test, then stale-commit rejection.
-- 2026-12-12: stale evidence rejected (exit 3); Electron desktop shell with clean-install end-to-end smoke. Next gate: desktop packaging and CI coverage of desktop/, then web local import.
-- 2026-12-12 round 3: web local import (in-browser, index-verified), Windows desktop package with bundled Python and LICENSE/NOTICE, apps.yml CI. Next gate: run CI on GitHub, then browser accessibility check of import and a signed installer.
+## Local status (2026-12-12)
+CLI and desktop reject stale evidence. Web import checks the Git index, offers evidence-backed questions and preserves keyboard focus. See docs/web-import.md for limitations. Windows junction and Linux file-symlink tests passed. The unsigned Windows x64 portable ZIP passed a fresh extraction smoke test. See docs/desktop.md and PROGRESS.md. Hosted CI, manual screen-reader testing, remote setup verification and a held-out benchmark are outstanding.

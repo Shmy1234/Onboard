@@ -40,14 +40,21 @@ export function ImportRepository(props: {
   }, []);
   return (
     <section className="import" aria-label="Import a local repository">
-      <label className="button" htmlFor="import-folder">
+      <button
+        type="button"
+        className="button"
+        aria-disabled={busy}
+        onClick={() => {
+          if (!busy) input.current?.click();
+        }}
+      >
         Import local repository
-      </label>
+      </button>
       <input
         id="import-folder"
         ref={input}
         type="file"
-        className="visually-hidden"
+        hidden
         multiple
         disabled={busy}
         onChange={(event) => {

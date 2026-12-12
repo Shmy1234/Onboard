@@ -1,7 +1,7 @@
+import os
+import subprocess
 from collections.abc import Iterable
 from pathlib import Path
-
-import pytest
 
 from onboard.domain import Evidence, EvidenceKind
 from onboard.extract import extract_evidence
@@ -107,13 +107,6 @@ def test_setup_heading_matching_and_ordering_across_kinds(tmp_path: Path) -> Non
     assert evidence[3].line_start == 2
 
 
-def _link(link: Path, target: Path) -> None:
-    try:
-        link.symlink_to(target)
-    except OSError:
-        pytest.skip("symlinks unavailable")
-
-
 def test_external_symlinks_are_not_evidence(tmp_path: Path) -> None:
     outside = tmp_path / "outside"
     outside.mkdir()
@@ -122,11 +115,22 @@ def test_external_symlinks_are_not_evidence(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     (repo / "pkg").mkdir(parents=True)
     (repo / "pkg" / "mod.py").write_text("TODO: keep\n", encoding="utf-8")
-    _link(repo / "README.md", secret)
-    _link(repo / "CONTRIBUTING.md", secret)
-    _link(repo / "pkg" / "linked.md", secret)
-    (repo / "only").mkdir()
-    _link(repo / "only" / "x.md", secret)
+    try:
+        (repo / "README.md").symlink_to(secret)
+    except OSError as error:
+        if os.name != "nt" or error.winerror != 1314:
+            raise
+        subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", r"repo\linked", "outside"],
+            cwd=tmp_path,
+            check=True,
+        )
+        assert (repo / "linked" / secret.name).samefile(secret)
+    else:
+        (repo / "CONTRIBUTING.md").symlink_to(secret)
+        (repo / "pkg" / "linked.md").symlink_to(secret)
+        (repo / "only").mkdir()
+        (repo / "only" / "x.md").symlink_to(secret)
 
     evidence = extract_evidence(repo, "repo", "c1")
     assert all("leak" not in e.text for e in evidence)
