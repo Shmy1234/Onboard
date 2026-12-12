@@ -1,12 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { askArguments, interpret, FolderAllowlist, runAsk } from "../src/cli-bridge.js";
+import {
+  askArguments,
+  interpret,
+  FolderAllowlist,
+  runAsk,
+} from "../src/cli-bridge.js";
 
 const folder = path.resolve("repo");
 
 test("builds argument vector without a shell", () => {
-  assert.deepEqual(askArguments(folder, " How? "), ["-m", "onboard", "ask", folder, "How?"]);
+  assert.deepEqual(askArguments(folder, " How? "), [
+    "-m",
+    "onboard",
+    "ask",
+    folder,
+    "How?",
+  ]);
 });
 
 test("rejects relative folders and bad questions", () => {
@@ -16,7 +27,10 @@ test("rejects relative folders and bad questions", () => {
 });
 
 test("maps exit codes to results", () => {
-  assert.deepEqual(interpret(0, '{"commit":"a"}'), { ok: true, answer: { commit: "a" } });
+  assert.deepEqual(interpret(0, '{"commit":"a"}'), {
+    ok: true,
+    answer: { commit: "a" },
+  });
   assert.deepEqual(interpret(3, '{"error":"stale_evidence","detail":"d"}'), {
     ok: false,
     error: "stale_evidence",
@@ -45,5 +59,9 @@ test("runAsk passes no shell and reports failures", async () => {
   const result = await runAsk(fake, "py", {}, folder, "q");
   assert.equal(seen.options.shell, false);
   assert.equal(seen.file, "py");
-  assert.deepEqual(result, { ok: false, error: "stale_evidence", detail: "dirty" });
+  assert.deepEqual(result, {
+    ok: false,
+    error: "stale_evidence",
+    detail: "dirty",
+  });
 });

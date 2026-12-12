@@ -29,12 +29,17 @@ class StaleEvidenceError(Exception):
 
 
 def _git(folder: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        ["git", "-C", str(folder), *args],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        return subprocess.run(
+            ["git", "-C", str(folder), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError as missing:
+        raise StaleEvidenceError(
+            "git_unavailable", "git is not installed or not on PATH"
+        ) from missing
 
 
 def is_git_root(folder: Path) -> bool:

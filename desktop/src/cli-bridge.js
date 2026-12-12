@@ -1,13 +1,21 @@
 import path from "node:path";
 
-export const EXIT_CODES = Object.freeze({ 0: "ok", 2: "missing_folder", 3: "stale_evidence" });
+export const EXIT_CODES = Object.freeze({
+  0: "ok",
+  2: "missing_folder",
+  3: "stale_evidence",
+});
 const MAX_QUESTION = 500;
 
 export function askArguments(folder, question) {
   if (typeof folder !== "string" || !path.isAbsolute(folder)) {
     throw new TypeError("folder must be an absolute path");
   }
-  if (typeof question !== "string" || question.trim() === "" || question.length > MAX_QUESTION) {
+  if (
+    typeof question !== "string" ||
+    question.trim() === "" ||
+    question.length > MAX_QUESTION
+  ) {
     throw new TypeError("question must be 1 to 500 characters");
   }
   return ["-m", "onboard", "ask", folder, question.trim()];
@@ -24,7 +32,11 @@ export function interpret(code, stdout) {
   if (status === "ok" && body) {
     return { ok: true, answer: body };
   }
-  return { ok: false, error: body?.error ?? status, detail: body?.detail ?? "" };
+  return {
+    ok: false,
+    error: body?.error ?? status,
+    detail: body?.detail ?? "",
+  };
 }
 
 export class FolderAllowlist {
@@ -51,9 +63,19 @@ export function runAsk(execFile, python, env, folder, question) {
     execFile(
       python,
       args,
-      { env, windowsHide: true, timeout: 60000, maxBuffer: 8 * 1024 * 1024, shell: false },
+      {
+        env,
+        windowsHide: true,
+        timeout: 60000,
+        maxBuffer: 8 * 1024 * 1024,
+        shell: false,
+      },
       (error, stdout) => {
-        const code = error ? (typeof error.code === "number" ? error.code : -1) : 0;
+        const code = error
+          ? typeof error.code === "number"
+            ? error.code
+            : -1
+          : 0;
         resolve(interpret(code, String(stdout ?? "")));
       },
     );

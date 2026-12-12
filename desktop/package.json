@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/",
-    "smoke": "node test/smoke.mjs"
+    "smoke": "node test/smoke.mjs",
+    "package": "node scripts/package.mjs"
   },
   "devDependencies": {
     "electron": "^39.0.0"

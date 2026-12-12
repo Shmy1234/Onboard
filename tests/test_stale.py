@@ -80,3 +80,13 @@ def test_non_git_folder_without_commit_is_rejected(tmp_path: Path) -> None:
     code, data = call(["brief", str(tmp_path)])
     assert code == STALE_EVIDENCE
     assert data["error"] == "not_a_repository"
+
+
+def test_missing_git_is_reported(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_git(*_args: object, **_kwargs: object) -> None:
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr("onboard.cli.subprocess.run", no_git)
+    code, data = call(["ask", str(repo), "install?"])
+    assert code == STALE_EVIDENCE
+    assert data["error"] == "git_unavailable"

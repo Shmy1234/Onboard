@@ -1,0 +1,67 @@
+name: apps
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  desktop:
+    needs: web
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm ci
+        working-directory: web
+      - run: ../web/node_modules/.bin/prettier --check src test scripts package.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - name: Packaged app answers from a clean clone without system Python
+        run: |
+          set -euo pipefail
+          clone="$RUNNER_TEMP/clone"
+          git clone -q "$GITHUB_WORKSPACE" "$clone"
+          exe="$PWD/out/Onboard-win32-x64/Onboard.exe"
+          gitdir="$(dirname "$(command -v git)")"
+          run() { env -i SYSTEMROOT="$SYSTEMROOT" PATH="/c/Windows/System32:$gitdir" ONBOARD_SMOKE_FOLDER="$(cygpath -w "$clone")" "$exe" > "$RUNNER_TEMP/out.txt" || true; tail -1 "$RUNNER_TEMP/out.txt"; }
+          run | tee ok.json
+          node -e 'const o=JSON.parse(require("fs").readFileSync("ok.json","utf8"));if(!o.result.ok||o.result.answer.cited_evidence.length===0||o.denied.ok)process.exit(1)'
+          echo x > "$clone/x.txt"
+          run | grep -q stale_evidence || { echo "stale tree was not rejected"; exit 1; }
+          rm "$clone/x.txt"
+          run | grep -q '"ok":true' || { echo "did not recover after cleanup"; exit 1; }
+          test -f out/Onboard-win32-x64/LICENSE && test -f out/Onboard-win32-x64/NOTICE

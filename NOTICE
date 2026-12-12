@@ -1,0 +1,7 @@
+Onboard
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Windows desktop package also redistributes third-party software under its own licenses:
+- Electron (MIT): LICENSE.electron.txt
+- Chromium and its dependencies: LICENSES.chromium.html
+- CPython 3.11.9 embeddable distribution (PSF License): resources/python/LICENSE.txt

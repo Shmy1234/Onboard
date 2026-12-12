@@ -3,7 +3,9 @@ import electron from "electron";
 
 const folder = process.argv[2];
 if (!folder) {
-  process.stderr.write("usage: npm run smoke -- <absolute repository folder>\n");
+  process.stderr.write(
+    "usage: npm run smoke -- <absolute repository folder>\n",
+  );
   process.exit(2);
 }
 const run = spawnSync(electron, ["."], {
@@ -17,7 +19,9 @@ const outcome = JSON.parse(line);
 const passed =
   outcome.result.ok &&
   outcome.result.answer.cited_evidence.length > 0 &&
-  outcome.result.answer.cited_evidence.every((e) => e.commit === outcome.result.answer.commit) &&
+  outcome.result.answer.cited_evidence.every(
+    (e) => e.commit === outcome.result.answer.commit,
+  ) &&
   outcome.denied.ok === false &&
   outcome.node === "undefined" &&
   outcome.process === "undefined";

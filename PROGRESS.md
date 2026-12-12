@@ -24,6 +24,12 @@ v4 on `agent/v4-polish`: a small signature evidence replay, current and reproduc
 - Desktop: `desktop/` Electron shell (see `docs/desktop.md`). 5 `node --test` unit tests pass.
 - Clean install, end to end: the repository was cloned to a temp folder, installed with `pip install` into a fresh venv, and the Electron smoke run loaded the sandboxed renderer and asked through IPC. "Where is the source code?" returned cited evidence at the clone's HEAD commit. A folder that was not chosen was rejected. `require` and `process` were undefined in the renderer. After an untracked file was added, the same run returned `stale_evidence`. "How do I install?" abstained on this repository (expected FAIL in the smoke, which requires citations).
 
+## 2026-12-12 round 3 (measured locally, Windows)
+- Web local import (`docs/web-import.md`): 9 new Vitest tests with real temporary git repositories cover clean import at HEAD, modified and deleted files, untracked files left out, a CRLF checkout, packed refs, index v4 and missing `.git`. Exact parity with the Python export for both fixtures. Web: Prettier, ESLint, tsc and 44 tests pass, and the Vite build succeeds. The import UI was type-checked but not driven in a browser.
+- CLI: a missing git binary returns `git_unavailable` (exit 3). The test failed before the fix and passes after it. `verify --fast` passes.
+- Desktop package (`docs/desktop.md`): Windows x64 folder with bundled CPython 3.11.9 (pinned SHA-256), Apache LICENSE and NOTICE, and third-party licenses. Ran the packaged exe with PATH reduced to System32 plus Git, so there was no system Python, against a fresh clone. It returned a cited answer at the HEAD commit, rejected an untracked file as `stale_evidence`, and recovered after the file was removed. With PATH reduced to System32 only it reported `git_unavailable`.
+- CI: new `.github/workflows/apps.yml` (web checks on Ubuntu; desktop format, tests, package and packaged smoke on Windows). The smoke step was run locally and passed. It has not run on GitHub. `.github/**` is protected, so the PR needs the `protected-change` label.
+
 ## Limits / not verified
 - Automated axe scans and scripted keyboard checks do not establish full WCAG conformance.
 - `verify` does not invoke nested `web/` npm scripts; web checks were run directly in `web/`.
@@ -32,6 +38,6 @@ v4 on `agent/v4-polish`: a small signature evidence replay, current and reproduc
 ## Next
 1. Merge the v4 PR once CI is green.
 2. Run the symlink test in Linux CI.
-3. Desktop: packaging (installer), renderer keyboard and screen-reader check, include `desktop/` in `verify`/CI.
-4. Web: import a local repository (currently fixture data only).
+3. Run `apps.yml` on GitHub (needs push approval and the `protected-change` label).
+4. Drive web import in a real browser (keyboard and screen reader), add Ask reference answers for imported repositories, and add a signed installer.
 5. Define the next release scope and acceptance criteria before expanding beyond the local-fixture slice.
