@@ -40,42 +40,45 @@ export function Copilot({ compact = false, turnstileKey = null, initialRemaining
     setMeta(null);
     setText("");
     setFocused(null);
-    const response = await fetch("/api/ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, repository, turnstile: String(form.get("cf-turnstile-response") ?? "") }),
-    }).catch(() => null);
-    if (!response) {
-      setBusy(false);
-      setError("You appear to be offline. Saved answers in the library still open.");
-      return;
-    }
-    if (!response.ok || !response.body) {
-      const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string };
-      if (body.error === "cap") setRemaining(0);
-      setError(body.message ?? "Something went wrong. Try again in a minute.");
-      setBusy(false);
-      return;
-    }
-    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buffer = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += value;
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        if (!line) continue;
-        const event = JSON.parse(line) as { type: string; text?: string; message?: string } & Partial<Meta>;
-        if (event.type === "meta") {
-          setMeta(event as unknown as Meta);
-          setRemaining(event.remaining ?? 0);
-        } else if (event.type === "delta") setText((t) => t + (event.text ?? ""));
-        else if (event.type === "error") setError(event.message ?? "The model did not answer.");
+    try {
+      const response = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, repository, turnstile: String(form.get("cf-turnstile-response") ?? "") }),
+      }).catch(() => null);
+      if (!response) {
+        setError("You appear to be offline. Saved answers in the library still open.");
+        return;
       }
+      if (!response.ok || !response.body) {
+        const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string };
+        if (body.error === "cap") setRemaining(0);
+        setError(body.message ?? "Something went wrong. Try again in a minute.");
+        return;
+      }
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line) continue;
+          const event = JSON.parse(line) as { type: string; text?: string; message?: string } & Partial<Meta>;
+          if (event.type === "meta") {
+            setMeta(event as unknown as Meta);
+            setRemaining(event.remaining ?? 0);
+          } else if (event.type === "delta") setText((t) => t + (event.text ?? ""));
+          else if (event.type === "error") setError(event.message ?? "The model did not answer.");
+        }
+      }
+    } catch {
+      setError("The stream stopped before the answer finished. Try again.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   function focusCitation(n: number) {
@@ -138,7 +141,7 @@ export function Copilot({ compact = false, turnstileKey = null, initialRemaining
             </ol>
           ) : null}
           <p className="text-xs text-muted">
-            Retrieved at commit <span className="font-mono">{meta.commit}</span>. <Link className="text-accent underline underline-offset-4" href={`/app/ask-the-repo/${meta.runId}`}>Open the closest saved run</Link>
+            Retrieved at commit <span className="font-mono">{meta.commit}</span>. <Link className="text-accent underline underline-offset-4" href={`/app/repositories/${meta.runId}`}>Open the repository brief</Link>
           </p>
         </section>
       ) : null}

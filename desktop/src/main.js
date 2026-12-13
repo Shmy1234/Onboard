@@ -13,6 +13,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FolderAllowlist, runAsk } from "./cli-bridge.js";
 import {
+  DEFAULT_PROD_SITE,
+  DEFAULT_SITE,
   DeviceClient,
   externalAllowed,
   sameOrigin,
@@ -25,7 +27,18 @@ const bundledPython = path.join(process.resourcesPath, "python", "python.exe");
 const python =
   process.env.ONBOARD_PYTHON || (app.isPackaged ? bundledPython : "python");
 const smokeFolder = process.env.ONBOARD_SMOKE_FOLDER;
-const origin = siteOrigin(process.env.ONBOARD_SITE_URL);
+function packagedSiteUrl() {
+  try {
+    const pkg = JSON.parse(
+      readFileSync(path.join(here, "..", "package.json"), "utf8"),
+    );
+    return typeof pkg.siteUrl === "string" ? pkg.siteUrl : DEFAULT_PROD_SITE;
+  } catch {
+    return DEFAULT_PROD_SITE;
+  }
+}
+const fallbackSite = app.isPackaged ? packagedSiteUrl() : DEFAULT_SITE;
+const origin = siteOrigin(process.env.ONBOARD_SITE_URL, fallbackSite);
 const device = new DeviceClient(origin, (url, init) => fetch(url, init));
 const tokenFile = () => path.join(app.getPath("userData"), "device-token.bin");
 const pending = new Map();

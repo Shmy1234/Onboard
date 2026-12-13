@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  DEFAULT_PROD_SITE,
   DEFAULT_SITE,
   DeviceClient,
   externalAllowed,
@@ -18,6 +19,10 @@ test("siteOrigin accepts https and local http only", () => {
   assert.equal(siteOrigin("http://evil.example"), new URL(DEFAULT_SITE).origin);
   assert.equal(siteOrigin("not a url"), new URL(DEFAULT_SITE).origin);
   assert.equal(siteOrigin(undefined), new URL(DEFAULT_SITE).origin);
+  assert.equal(
+    siteOrigin(undefined, DEFAULT_PROD_SITE),
+    new URL(DEFAULT_PROD_SITE).origin,
+  );
 });
 
 test("navigation rules", () => {
@@ -70,7 +75,7 @@ test("device flow start, poll and push", async () => {
       {
         deviceCode: "dc",
         userCode: "BCDF-GHJK",
-        verificationUri: "/app/device",
+        verificationUri: "http://localhost:3000/app/device",
       },
     ],
     "/api/device/token": [200, { status: "approved", token: "tok" }],
@@ -92,6 +97,24 @@ test("device flow start, poll and push", async () => {
     { ok: true, itemId: "i1" },
   );
   assert.equal(calls[2].init.headers.Authorization, "Bearer tok");
+});
+
+test("device start resolves relative verificationUri", async () => {
+  const { impl } = fakeFetch({
+    "/api/device/code": [
+      200,
+      {
+        deviceCode: "dc",
+        userCode: "BCDF-GHJK",
+        verificationUri: "/app/device",
+      },
+    ],
+  });
+  const client = new DeviceClient("https://onboard.example", impl);
+  assert.equal(
+    (await client.start()).verificationUri,
+    "https://onboard.example/app/device",
+  );
 });
 
 test("push reports a signed-out token", async () => {

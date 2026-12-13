@@ -74,6 +74,7 @@ const runtime = {
   version: manifest.version,
   type: "module",
   main: manifest.main,
+  siteUrl: process.env.ONBOARD_SITE_URL || "https://onboard.vercel.app",
 };
 writeFileSync(
   path.join(app, "package.json"),

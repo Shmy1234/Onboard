@@ -1,8 +1,9 @@
 export const DEFAULT_SITE = "http://localhost:3000";
+export const DEFAULT_PROD_SITE = "https://onboard.vercel.app";
 
-export function siteOrigin(raw) {
+export function siteOrigin(raw, fallback = DEFAULT_SITE) {
   try {
-    const url = new URL(raw || DEFAULT_SITE);
+    const url = new URL(raw || fallback);
     if (
       url.protocol !== "https:" &&
       !(
@@ -10,11 +11,11 @@ export function siteOrigin(raw) {
         ["localhost", "127.0.0.1"].includes(url.hostname)
       )
     ) {
-      return new URL(DEFAULT_SITE).origin;
+      return new URL(fallback).origin;
     }
     return url.origin;
   } catch {
-    return new URL(DEFAULT_SITE).origin;
+    return new URL(fallback).origin;
   }
 }
 
@@ -71,7 +72,10 @@ export class DeviceClient {
       ok: true,
       deviceCode: data.deviceCode,
       userCode: data.userCode,
-      verificationUri: `${this.origin}${data.verificationUri}`,
+      verificationUri: new URL(
+        data.verificationUri || "/app/device",
+        this.origin,
+      ).toString(),
     };
   }
 

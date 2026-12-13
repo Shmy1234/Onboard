@@ -9,6 +9,7 @@ import { Copilot } from "@/components/ai/Copilot";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { IconButton } from "@/components/ui/Button";
 import { authClient } from "@/lib/auth-client";
+import { useModalFocus } from "@/lib/modal";
 import { useStored, writeStored } from "@/lib/stored";
 import { Chart, Chat, Close, Download, FileText, Home, Library, Panel, Repo, Search, Settings, Sparkle } from "@/components/ui/icons";
 
@@ -77,7 +78,8 @@ export function AppShell({ children, viewer, remaining, limit, entries, turnstil
   const slide = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { x: 24, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { x: 24, opacity: 0 } };
 
   return (
-    <div className="flex min-h-dvh">
+    <>
+      <div inert={palette || undefined} className="flex min-h-dvh">
       <aside aria-label="App" className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-divider bg-surface md:flex ${collapsed ? "w-16" : "w-60"}`}>
         <div className="flex h-14 items-center gap-2 px-3">
           <Link href="/" className="flex items-center gap-2 rounded-md px-1" aria-label="Onboard home">
@@ -144,8 +146,9 @@ export function AppShell({ children, viewer, remaining, limit, entries, turnstil
           </motion.aside>
         ) : null}
       </AnimatePresence>
+      </div>
       {palette ? <CommandPalette entries={all} onClose={() => setPalette(false)} /> : null}
-    </div>
+    </>
   );
 }
 
@@ -154,12 +157,14 @@ function CommandPalette({ entries, onClose }: { entries: readonly PaletteEntry[]
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (q ? entries.filter((e) => e.label.toLowerCase().includes(q)) : entries).slice(0, 12);
   }, [entries, query]);
 
   useEffect(() => input.current?.focus(), []);
+  useModalFocus(true, dialog, onClose);
 
   const go = useCallback(
     (entry: PaletteEntry | undefined) => {
@@ -172,7 +177,7 @@ function CommandPalette({ entries, onClose }: { entries: readonly PaletteEntry[]
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[12vh]" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Command palette" className="w-full max-w-lg overflow-hidden rounded-lg border border-divider bg-raised shadow-xl" onMouseDown={(e) => e.stopPropagation()}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label="Command palette" className="w-full max-w-lg overflow-hidden rounded-lg border border-divider bg-raised shadow-xl" onMouseDown={(e) => e.stopPropagation()}>
         <input
           ref={input}
           value={query}

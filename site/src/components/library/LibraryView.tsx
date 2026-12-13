@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { canMoveFolder } from "@/lib/library";
+import { useModalFocus } from "@/lib/modal";
 import { useStored, writeStored } from "@/lib/stored";
 import { createFolder, deleteFolder, move, rename, setDeleted, setStar, type ActionResult } from "@/server/library/actions";
 import { Button } from "@/components/ui/Button";
@@ -50,6 +51,9 @@ export function LibraryView({ initialItems, initialFolders, folderId, readOnly, 
   const [toast, setToast] = useState<Toast | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const moveDialogRef = useRef<HTMLDivElement>(null);
+  const closeMove = useCallback(() => setMoving(null), []);
+  useModalFocus(Boolean(moving), moveDialogRef, closeMove);
 
   useEffect(() => {
     if (!toast) return;
@@ -167,6 +171,8 @@ export function LibraryView({ initialItems, initialFolders, folderId, readOnly, 
 
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
     if (renaming || entries.length === 0) return;
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (!target?.hasAttribute("data-entry")) return;
     const columns = view === "grid" ? Math.max(1, Math.round((gridRef.current?.clientWidth ?? 800) / 240)) : 1;
     const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns };
     const entry = entries[selected];
@@ -176,15 +182,19 @@ export function LibraryView({ initialItems, initialFolders, folderId, readOnly, 
       setSelected(next);
       gridRef.current?.querySelectorAll<HTMLElement>("[data-entry]")[next]?.focus();
     } else if (event.key === "Enter" && entry) {
+      event.preventDefault();
       router.push(entry.type === "folder" ? `/app/library/${entry.folder.id}` : entry.item.href);
     } else if (!readOnly && entry && event.key === "F2") {
       event.preventDefault();
       setRenaming(keyOf(entry));
     } else if (!readOnly && entry && event.key === "Delete") {
+      event.preventDefault();
       remove(entry);
     } else if (!readOnly && entry?.type === "item" && event.key.toLowerCase() === "s") {
+      event.preventDefault();
       toggleStar(entry.item);
     } else if (!readOnly && entry && event.key.toLowerCase() === "m") {
+      event.preventDefault();
       setMoving(entry);
     }
   }
@@ -200,7 +210,8 @@ export function LibraryView({ initialItems, initialFolders, folderId, readOnly, 
   const parent = folderId ? (folders.find((f) => f.id === folderId)?.parentId ?? null) : undefined;
 
   return (
-    <div>
+    <>
+      <div inert={Boolean(moving) || undefined}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {!readOnly ? <Button type="button" icon={<Plus />} onClick={newFolder}>New folder</Button> : null}
         <button type="button" aria-pressed={starredOnly} onClick={() => setStarredOnly((v) => !v)} className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm ${starredOnly ? "border-accent" : "border-divider text-muted"}`}><Star /> Starred</button>
@@ -287,16 +298,17 @@ export function LibraryView({ initialItems, initialFolders, folderId, readOnly, 
           })}
         </div>
       )}
+      </div>
       {moving ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onMouseDown={() => setMoving(null)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="move-title" className="w-full max-w-sm rounded-lg border border-divider bg-raised p-4" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && setMoving(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onMouseDown={closeMove}>
+          <div ref={moveDialogRef} role="dialog" aria-modal="true" aria-labelledby="move-title" className="w-full max-w-sm rounded-lg border border-divider bg-raised p-4" onMouseDown={(e) => e.stopPropagation()}>
             <h2 id="move-title" className="font-display text-lg font-semibold">Move {nameOf(moving)}</h2>
             <ul className="mt-3 max-h-72 overflow-y-auto">
               {[{ id: null, name: "Library" }, ...folders.filter((f) => moving.type === "item" || canMoveFolder(folders, moving.folder.id, f.id))].map((f, i) => (
                 <li key={f.id ?? "root"}><button type="button" autoFocus={i === 0} onClick={() => moveTo(moving, f.id)} className="flex min-h-10 w-full items-center gap-2 rounded px-2 text-left text-sm hover:bg-surface"><Folder /> {f.name}</button></li>
               ))}
             </ul>
-            <div className="mt-3 flex justify-end"><Button type="button" onClick={() => setMoving(null)}>Cancel</Button></div>
+            <div className="mt-3 flex justify-end"><Button type="button" onClick={closeMove}>Cancel</Button></div>
           </div>
         </div>
       ) : null}
@@ -308,6 +320,6 @@ export function LibraryView({ initialItems, initialFolders, folderId, readOnly, 
           </div>
         ) : null}
       </div>
-    </div>
+    </>
   );
 }

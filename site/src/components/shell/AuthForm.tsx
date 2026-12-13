@@ -92,9 +92,6 @@ export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; pro
         ) : (
           <>New here? <Link className="text-accent underline underline-offset-4" href="/sign-up">Create an account</Link></>
         )}
-        {mode === "sign-in" && providers.email ? (
-          <> · <Link className="text-accent underline underline-offset-4" href="/forgot-password">Forgot password</Link></>
-        ) : null}
       </p>
     </div>
   );

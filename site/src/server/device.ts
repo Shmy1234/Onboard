@@ -31,13 +31,23 @@ export async function approveDevice(input: string, userId: string): Promise<bool
 
 export async function redeemDevice(deviceCode: string): Promise<{ status: string; token?: string }> {
   const database = db();
-  const [row] = await database.select().from(schema.deviceCodes).where(eq(schema.deviceCodes.deviceHash, hash(deviceCode))).limit(1);
-  if (!row || row.expiresAt < new Date()) return { status: "expired" };
-  if (row.status !== "approved" || !row.userId) return { status: row.status };
-  const token = randomBytes(32).toString("base64url");
-  await database.insert(schema.deviceTokens).values({ tokenHash: hash(token), userId: row.userId });
-  await database.update(schema.deviceCodes).set({ status: "redeemed" }).where(eq(schema.deviceCodes.deviceHash, row.deviceHash));
-  return { status: "approved", token };
+  const deviceHash = hash(deviceCode);
+  const now = new Date();
+  return database.transaction(async (tx) => {
+    const [claimed] = await tx
+      .update(schema.deviceCodes)
+      .set({ status: "redeemed" })
+      .where(and(eq(schema.deviceCodes.deviceHash, deviceHash), eq(schema.deviceCodes.status, "approved"), gt(schema.deviceCodes.expiresAt, now)))
+      .returning({ userId: schema.deviceCodes.userId });
+    if (claimed?.userId) {
+      const token = randomBytes(32).toString("base64url");
+      await tx.insert(schema.deviceTokens).values({ tokenHash: hash(token), userId: claimed.userId });
+      return { status: "approved", token };
+    }
+    const [row] = await tx.select().from(schema.deviceCodes).where(eq(schema.deviceCodes.deviceHash, deviceHash)).limit(1);
+    if (!row || row.expiresAt <= now) return { status: "expired" };
+    return { status: row.status };
+  });
 }
 
 export async function userForToken(header: string | null): Promise<string | null> {
