@@ -3,7 +3,7 @@ import { citationsFor, stubAnswer, systemPrompt } from "@/lib/answer";
 import { normalizeUserCode, userCodeFrom } from "@/lib/device";
 import { breadcrumbs, canMoveFolder, cleanName } from "@/lib/library";
 import { parseLocalAnswer } from "@/lib/local-run";
-import { manifest, pct, runSummary } from "@/lib/manifest";
+import { fixtureMetrics, manifest, pct, runSummary } from "@/lib/manifest";
 import { dayKey, guestLimit, remaining, usageKey } from "@/lib/quota";
 import type { Evidence, Statement } from "@/lib/types";
 
@@ -81,6 +81,23 @@ describe("local runs", () => {
 });
 
 describe("manifest", () => {
+  it("averages fixture metrics separately for each retrieval mode", () => {
+    expect(fixtureMetrics("intent")).toEqual({ recall: "79%", abstention: "100%" });
+    expect(fixtureMetrics("lexical")).toEqual({ recall: "29%", abstention: "100%" });
+    const runs = ["sample_repo", "notes_repo"].map((name, index) => ({
+      ...runSummary(`eval-${name}-intent`),
+      metrics: { recall: index * 0.8, abstention_accuracy: index },
+    }));
+    expect(fixtureMetrics("intent", runs)).toEqual({ recall: "40%", abstention: "50%" });
+  });
+
+  it("reports unavailable aggregates for empty or incomplete results", () => {
+    const run = runSummary("eval-sample_repo-intent");
+    expect(fixtureMetrics("intent", [])).toEqual({ recall: "n/a", abstention: "n/a" });
+    expect(fixtureMetrics("intent", [run, { ...run, metrics: { recall: NaN } }]))
+      .toEqual({ recall: "n/a", abstention: "n/a" });
+  });
+
   it("matches the published evaluation numbers", () => {
     expect(pct(runSummary("eval-sample_repo-intent").metrics.recall)).toBe("79%");
     expect(manifest.runs.length).toBe(42);

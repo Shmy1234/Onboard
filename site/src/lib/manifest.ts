@@ -19,10 +19,17 @@ export function ratio(value: number | boolean | undefined): string {
   return typeof value === "number" ? value.toFixed(2) : "n/a";
 }
 
-export function fixtureMetrics(mode: "intent" | "lexical") {
-  const runs = manifest.runs.filter((r) => r.kind === "evaluation" && r.settings.mode === mode);
+export function fixtureMetrics(mode: "intent" | "lexical", source = manifest.runs) {
+  const runs = source.filter((r) => r.kind === "evaluation" && r.settings.mode === mode);
   function average(key: "recall" | "abstention_accuracy") {
-    return pct(runs.reduce((sum, run) => sum + Number(run.metrics[key]), 0) / runs.length);
+    if (!runs.length) return "n/a";
+    let total = 0;
+    for (const run of runs) {
+      const value = run.metrics[key];
+      if (typeof value !== "number" || !Number.isFinite(value)) return "n/a";
+      total += value;
+    }
+    return pct(total / runs.length);
   }
   return { recall: average("recall"), abstention: average("abstention_accuracy") };
 }
