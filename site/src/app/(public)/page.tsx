@@ -1,0 +1,31 @@
+import { GuestButton } from "@/components/shell/GuestButton";
+import { Mountains } from "@/components/scenery/Mountains";
+import { UseCases } from "@/components/scenery/UseCases";
+import { manifest, pct } from "@/lib/manifest";
+import { buildUseCases } from "@/lib/use-cases";
+
+export default function Home() {
+  const evaluations = manifest.runs.filter((r) => r.kind === "evaluation" && r.settings.mode === "intent");
+  const recall = evaluations.map((r) => pct(r.metrics.recall)).join(" and ");
+  return (
+    <>
+      <section className="relative isolate min-h-[min(88dvh,760px)] overflow-hidden border-b border-divider">
+        <Mountains />
+        <div className="relative mx-auto max-w-6xl px-4 pb-48 pt-14 sm:px-6 sm:pt-20 lg:pb-56">
+          <p className="font-mono text-sm text-muted">Code intelligence that shows its work</p>
+          <h1 className="mt-3 max-w-2xl font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+            Ask a repository how to start. Every answer cites a file and line.
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            Onboard reads the README, CONTRIBUTING file and source tree, then answers setup and contribution questions with ranked evidence, or abstains. On its two fixture repositories it cites {recall} of the gold lines.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <GuestButton />
+            <p className="text-sm text-muted">Opens a shared guest workspace with saved runs. No sign-up needed.</p>
+          </div>
+        </div>
+      </section>
+      <UseCases cases={buildUseCases()} />
+    </>
+  );
+}

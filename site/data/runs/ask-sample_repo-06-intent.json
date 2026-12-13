@@ -1,0 +1,90 @@
+{
+ "id": "ask-sample_repo-06-intent",
+ "kind": "answer",
+ "title": "Where is the source code?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "intent",
+  "question_index": 6
+ },
+ "metrics": {
+  "citations": 3,
+  "abstained": false,
+  "precision": 0.3333333333333333,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Where is the source code?",
+  "statements": [
+   {
+    "section": "architecture",
+    "text": "docs/ (for example docs/guide.md)",
+    "evidence_ids": [
+     "de1e9654ae426542"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "src/ (for example src/calc.py)",
+    "evidence_ids": [
+     "038a3b73413f7d65"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "tests/ (for example tests/test_calc.py)",
+    "evidence_ids": [
+     "3050c4caec8ca3b6"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "de1e9654ae426542",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "docs/guide.md",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "docs",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "038a3b73413f7d65",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "src/calc.py",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "src",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "3050c4caec8ca3b6",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "tests/test_calc.py",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "tests",
+    "authority": "source_tree",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "docs/guide.md:1",
+   "src/calc.py:1",
+   "tests/test_calc.py:1"
+  ],
+  "expected": [
+   "src/calc.py:1"
+  ]
+ }
+}

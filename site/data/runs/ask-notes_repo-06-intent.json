@@ -1,0 +1,51 @@
+{
+ "id": "ask-notes_repo-06-intent",
+ "kind": "answer",
+ "title": "What are good first issues?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "intent",
+  "question_index": 6
+ },
+ "metrics": {
+  "citations": 1,
+  "abstained": false,
+  "precision": 0.0,
+  "recall": 0.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "What are good first issues?",
+  "statements": [
+   {
+    "section": "rules",
+    "text": "Comment on the issue you want to take so nobody duplicates work",
+    "evidence_ids": [
+     "93d6985a7c7fb632"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "93d6985a7c7fb632",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "CONTRIBUTING.md",
+    "line_start": 5,
+    "line_end": 5,
+    "kind": "contribution_rule",
+    "text": "Comment on the issue you want to take so nobody duplicates work",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "CONTRIBUTING.md:5"
+  ],
+  "expected": [
+   "src/routes/notes.js:8",
+   "docs/api.md:5"
+  ]
+ }
+}

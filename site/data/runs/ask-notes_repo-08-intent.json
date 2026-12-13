@@ -1,0 +1,24 @@
+{
+ "id": "ask-notes_repo-08-intent",
+ "kind": "answer",
+ "title": "Which database does it use in production?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "intent",
+  "question_index": 8
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "correct_abstention": true
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Which database does it use in production?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": []
+ }
+}

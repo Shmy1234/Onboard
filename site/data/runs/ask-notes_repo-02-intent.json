@@ -1,0 +1,71 @@
+{
+ "id": "ask-notes_repo-02-intent",
+ "kind": "answer",
+ "title": "How do I run the linter?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "intent",
+  "question_index": 2
+ },
+ "metrics": {
+  "citations": 2,
+  "abstained": false,
+  "precision": 0.5,
+  "recall": 0.5
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "How do I run the linter?",
+  "statements": [
+   {
+    "section": "setup",
+    "text": "npm run lint",
+    "evidence_ids": [
+     "d162ad06a7a1b0dd"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "npm run dev",
+    "evidence_ids": [
+     "3b0d51cd64311ba7"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "d162ad06a7a1b0dd",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 21,
+    "line_end": 21,
+    "kind": "setup_command",
+    "text": "npm run lint",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "3b0d51cd64311ba7",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 10,
+    "line_end": 10,
+    "kind": "setup_command",
+    "text": "npm run dev",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "README.md:21",
+   "README.md:10"
+  ],
+  "expected": [
+   "README.md:21",
+   "CONTRIBUTING.md:17"
+  ]
+ }
+}

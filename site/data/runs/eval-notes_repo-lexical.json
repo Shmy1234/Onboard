@@ -1,0 +1,21 @@
+{
+ "id": "eval-notes_repo-lexical",
+ "kind": "evaluation",
+ "title": "notes_repo evaluation, lexical-only",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "lexical"
+ },
+ "metrics": {
+  "answerable": 7,
+  "unanswerable": 2,
+  "precision": 0.2857142857142857,
+  "recall": 0.2857142857142857,
+  "abstention_accuracy": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "brief": null
+ }
+}

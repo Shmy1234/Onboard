@@ -1,0 +1,51 @@
+{
+ "id": "ask-sample_repo-01-intent",
+ "kind": "answer",
+ "title": "How do I install this project?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "intent",
+  "question_index": 1
+ },
+ "metrics": {
+  "citations": 1,
+  "abstained": false,
+  "precision": 1.0,
+  "recall": 0.5
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "How do I install this project?",
+  "statements": [
+   {
+    "section": "setup",
+    "text": "pip install -e .",
+    "evidence_ids": [
+     "5026daf38df808d5"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "5026daf38df808d5",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "README.md",
+    "line_start": 9,
+    "line_end": 9,
+    "kind": "setup_command",
+    "text": "pip install -e .",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "README.md:9"
+  ],
+  "expected": [
+   "README.md:8",
+   "README.md:9"
+  ]
+ }
+}

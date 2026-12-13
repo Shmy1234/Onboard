@@ -1,0 +1,24 @@
+{
+ "id": "ask-sample_repo-08-lexical",
+ "kind": "answer",
+ "title": "How is the project deployed to production?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 8
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "correct_abstention": true
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "How is the project deployed to production?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": []
+ }
+}

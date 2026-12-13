@@ -1,0 +1,27 @@
+{
+ "id": "ask-sample_repo-07-lexical",
+ "kind": "answer",
+ "title": "Where can I find a good first task?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 7
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "precision": 0.0,
+  "recall": 0.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Where can I find a good first task?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": [
+   "docs/guide.md:5"
+  ]
+ }
+}

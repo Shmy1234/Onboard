@@ -1,0 +1,27 @@
+{
+ "id": "ask-notes_repo-07-lexical",
+ "kind": "answer",
+ "title": "Where are the tests?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 7
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "precision": 0.0,
+  "recall": 0.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Where are the tests?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": [
+   "test/notes.test.js:1"
+  ]
+ }
+}
