@@ -14,9 +14,9 @@
     "package": "node scripts/package.mjs"
   },
   "devDependencies": {
-    "electron": "^39.0.0"
+    "electron": "^45.7.0"
   },
   "allowScripts": {
-    "electron@39.8.10": true
+    "electron@45.7.0": true
   }
 }
