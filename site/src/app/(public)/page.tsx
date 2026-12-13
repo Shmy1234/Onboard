@@ -1,12 +1,11 @@
 import { GuestButton } from "@/components/shell/GuestButton";
 import { Mountains } from "@/components/scenery/Mountains";
 import { UseCases } from "@/components/scenery/UseCases";
-import { manifest, pct } from "@/lib/manifest";
+import { fixtureMetrics } from "@/lib/manifest";
 import { buildUseCases } from "@/lib/use-cases";
 
 export default function Home() {
-  const evaluations = manifest.runs.filter((r) => r.kind === "evaluation" && r.settings.mode === "intent");
-  const recall = evaluations.map((r) => pct(r.metrics.recall)).join(" and ");
+  const intent = fixtureMetrics("intent");
   return (
     <>
       <section className="relative isolate min-h-[min(88dvh,760px)] overflow-hidden border-b border-divider">
@@ -17,7 +16,7 @@ export default function Home() {
             Ask a repository how to start. Every answer cites a file and line.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Onboard reads the README, CONTRIBUTING file and source tree, then answers setup and contribution questions with ranked evidence, or abstains. On its two fixture repositories it cites {recall} of the gold lines.
+            Onboard reads the README, CONTRIBUTING file and source tree, then answers setup and contribution questions with ranked evidence, or abstains. Across two fixtures, intent-aware search averaged {intent.recall} citation recall versus {fixtureMetrics("lexical").recall} for keyword search. It correctly declined {intent.abstention} of unanswerable questions.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <GuestButton />

@@ -18,3 +18,11 @@ export function pct(value: number | boolean | undefined): string {
 export function ratio(value: number | boolean | undefined): string {
   return typeof value === "number" ? value.toFixed(2) : "n/a";
 }
+
+export function fixtureMetrics(mode: "intent" | "lexical") {
+  const runs = manifest.runs.filter((r) => r.kind === "evaluation" && r.settings.mode === mode);
+  function average(key: "recall" | "abstention_accuracy") {
+    return pct(runs.reduce((sum, run) => sum + Number(run.metrics[key]), 0) / runs.length);
+  }
+  return { recall: average("recall"), abstention: average("abstention_accuracy") };
+}

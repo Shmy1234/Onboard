@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card, DataLabel, Metric, PageHeader } from "@/components/ui/Page";
 import { Chart, FileText, Repo, Star } from "@/components/ui/icons";
-import { manifest, pct, runSummary } from "@/lib/manifest";
+import { fixtureMetrics, manifest } from "@/lib/manifest";
 import { requireViewer } from "@/server/auth/session";
 import { allItems, itemHref, recentItems, workspaceFor } from "@/server/library";
 
@@ -18,8 +18,8 @@ export default async function Dashboard() {
   const items = await allItems((await workspaceFor(viewer)).id);
   const recent = recentItems(items, 5);
   const starred = items.filter((i) => i.starred).slice(0, 5);
-  const intent = runSummary("eval-sample_repo-intent").metrics;
-  const lexical = runSummary("eval-sample_repo-lexical").metrics;
+  const intent = fixtureMetrics("intent");
+  const lexical = fixtureMetrics("lexical");
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title={viewer.isGuest ? "Welcome to the demo" : `Welcome back, ${viewer.name}`} description="Pick up a saved run, or ask a fixture repository something new." />
@@ -33,9 +33,9 @@ export default async function Dashboard() {
         ))}
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <Metric label="Recall, intent-aware, sample_repo" value={pct(intent.recall)} />
-        <Metric label="Recall, lexical-only, sample_repo" value={pct(lexical.recall)} />
-        <Metric label="Abstention accuracy, intent-aware" value={pct(intent.abstention_accuracy)} />
+        <Metric label="Recall, intent-aware, two-fixture average" value={intent.recall} />
+        <Metric label="Recall, lexical-only, two-fixture average" value={lexical.recall} />
+        <Metric label="Abstention accuracy, intent-aware" value={intent.abstention} />
       </div>
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Card>

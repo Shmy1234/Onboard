@@ -11,6 +11,8 @@ For your own repository, [import a folder in the browser](docs/web-import.md) or
 
 ## Headline Performance & Verification Metrics
 
+Intent-aware search raised citation recall from **29% to 79%** on each fixture and correctly declined **4 of 4** unanswerable questions.
+
 Measured on **two small hand-written fixture repositories**, with **14 answerable and 4 unanswerable questions**. Retrieval weights and thresholds were tuned on these same questions: these are optimistic fixture results, not a held-out benchmark.
 
 | Retrieval / output | Citation recall | Citation precision | Unanswerable abstention | Provenance |
