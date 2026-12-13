@@ -58,10 +58,7 @@ if (process.platform !== "win32") {
   process.exit(2);
 }
 const zip = await pythonZip();
-const electronDist = path.join(
-  path.dirname(createRequire(import.meta.url).resolve("electron")),
-  "dist",
-);
+const electronDist = path.dirname(createRequire(import.meta.url)("electron"));
 const appDir = path.join(out, "Onboard-win32-x64");
 rmSync(appDir, { recursive: true, force: true });
 cpSync(electronDist, appDir, { recursive: true });
