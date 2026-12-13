@@ -1,0 +1,24 @@
+{
+ "id": "ask-sample_repo-09-lexical",
+ "kind": "answer",
+ "title": "Who maintains this project?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 9
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "correct_abstention": true
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Who maintains this project?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": []
+ }
+}

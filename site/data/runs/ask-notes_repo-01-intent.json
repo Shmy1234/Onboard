@@ -1,0 +1,132 @@
+{
+ "id": "ask-notes_repo-01-intent",
+ "kind": "answer",
+ "title": "How do I get started locally?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "intent",
+  "question_index": 1
+ },
+ "metrics": {
+  "citations": 5,
+  "abstained": false,
+  "precision": 0.6,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "How do I get started locally?",
+  "statements": [
+   {
+    "section": "setup",
+    "text": "npm install",
+    "evidence_ids": [
+     "f3be8a2f68fe174d"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "cp .env.example .env",
+    "evidence_ids": [
+     "bba6d12335528e63"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "npm run dev",
+    "evidence_ids": [
+     "3b0d51cd64311ba7"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "npm test",
+    "evidence_ids": [
+     "4289d34907fa84b0"
+    ]
+   },
+   {
+    "section": "setup",
+    "text": "npm run lint",
+    "evidence_ids": [
+     "d162ad06a7a1b0dd"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "f3be8a2f68fe174d",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 8,
+    "line_end": 8,
+    "kind": "setup_command",
+    "text": "npm install",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "bba6d12335528e63",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 9,
+    "line_end": 9,
+    "kind": "setup_command",
+    "text": "cp .env.example .env",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "3b0d51cd64311ba7",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 10,
+    "line_end": 10,
+    "kind": "setup_command",
+    "text": "npm run dev",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "4289d34907fa84b0",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 20,
+    "line_end": 20,
+    "kind": "setup_command",
+    "text": "npm test",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "d162ad06a7a1b0dd",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 21,
+    "line_end": 21,
+    "kind": "setup_command",
+    "text": "npm run lint",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "README.md:8",
+   "README.md:9",
+   "README.md:10",
+   "README.md:20",
+   "README.md:21"
+  ],
+  "expected": [
+   "README.md:8",
+   "README.md:9",
+   "README.md:10"
+  ]
+ }
+}

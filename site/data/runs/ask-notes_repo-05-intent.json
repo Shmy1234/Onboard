@@ -1,0 +1,50 @@
+{
+ "id": "ask-notes_repo-05-intent",
+ "kind": "answer",
+ "title": "Where are the HTTP routes defined?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "intent",
+  "question_index": 5
+ },
+ "metrics": {
+  "citations": 1,
+  "abstained": false,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Where are the HTTP routes defined?",
+  "statements": [
+   {
+    "section": "architecture",
+    "text": "src/ (for example src/routes/notes.js)",
+    "evidence_ids": [
+     "62bde4fbbfc4fab6"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "62bde4fbbfc4fab6",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "src/routes/notes.js",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "src",
+    "authority": "source_tree",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "src/routes/notes.js:1"
+  ],
+  "expected": [
+   "src/routes/notes.js:1"
+  ]
+ }
+}

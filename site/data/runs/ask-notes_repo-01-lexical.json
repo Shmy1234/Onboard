@@ -1,0 +1,29 @@
+{
+ "id": "ask-notes_repo-01-lexical",
+ "kind": "answer",
+ "title": "How do I get started locally?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 1
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "precision": 0.0,
+  "recall": 0.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "How do I get started locally?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": [
+   "README.md:8",
+   "README.md:9",
+   "README.md:10"
+  ]
+ }
+}

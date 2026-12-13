@@ -1,0 +1,50 @@
+{
+ "id": "ask-notes_repo-04-intent",
+ "kind": "answer",
+ "title": "What indentation style is used?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "intent",
+  "question_index": 4
+ },
+ "metrics": {
+  "citations": 1,
+  "abstained": false,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "What indentation style is used?",
+  "statements": [
+   {
+    "section": "rules",
+    "text": "Use two spaces for indentation",
+    "evidence_ids": [
+     "49da81dbc10d45f8"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "49da81dbc10d45f8",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "CONTRIBUTING.md",
+    "line_start": 16,
+    "line_end": 16,
+    "kind": "contribution_rule",
+    "text": "Use two spaces for indentation",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "CONTRIBUTING.md:16"
+  ],
+  "expected": [
+   "CONTRIBUTING.md:16"
+  ]
+ }
+}

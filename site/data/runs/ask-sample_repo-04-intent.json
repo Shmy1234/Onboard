@@ -1,0 +1,50 @@
+{
+ "id": "ask-sample_repo-04-intent",
+ "kind": "answer",
+ "title": "Do I need to open an issue before starting work?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "intent",
+  "question_index": 4
+ },
+ "metrics": {
+  "citations": 1,
+  "abstained": false,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Do I need to open an issue before starting work?",
+  "statements": [
+   {
+    "section": "rules",
+    "text": "Open an issue before starting work",
+    "evidence_ids": [
+     "49747497d6fef56b"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "49747497d6fef56b",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "CONTRIBUTING.md",
+    "line_start": 5,
+    "line_end": 5,
+    "kind": "contribution_rule",
+    "text": "Open an issue before starting work",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "CONTRIBUTING.md:5"
+  ],
+  "expected": [
+   "CONTRIBUTING.md:5"
+  ]
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "id": "ask-notes_repo-02-lexical",
+ "kind": "answer",
+ "title": "How do I run the linter?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 2
+ },
+ "metrics": {
+  "citations": 2,
+  "abstained": false,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "How do I run the linter?",
+  "statements": [
+   {
+    "section": "setup",
+    "text": "npm run lint",
+    "evidence_ids": [
+     "d162ad06a7a1b0dd"
+    ]
+   },
+   {
+    "section": "rules",
+    "text": "Run npm run lint before pushing",
+    "evidence_ids": [
+     "7e1dec45c0f2433c"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "d162ad06a7a1b0dd",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 21,
+    "line_end": 21,
+    "kind": "setup_command",
+    "text": "npm run lint",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "7e1dec45c0f2433c",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "CONTRIBUTING.md",
+    "line_start": 17,
+    "line_end": 17,
+    "kind": "contribution_rule",
+    "text": "Run npm run lint before pushing",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "README.md:21",
+   "CONTRIBUTING.md:17"
+  ],
+  "expected": [
+   "README.md:21",
+   "CONTRIBUTING.md:17"
+  ]
+ }
+}

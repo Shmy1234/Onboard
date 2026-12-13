@@ -1,0 +1,50 @@
+{
+ "id": "ask-sample_repo-05-intent",
+ "kind": "answer",
+ "title": "Do changes need tests?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "intent",
+  "question_index": 5
+ },
+ "metrics": {
+  "citations": 1,
+  "abstained": false,
+  "precision": 0.0,
+  "recall": 0.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Do changes need tests?",
+  "statements": [
+   {
+    "section": "setup",
+    "text": "pytest -q",
+    "evidence_ids": [
+     "bcedd49e913bd7ea"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "bcedd49e913bd7ea",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "README.md",
+    "line_start": 21,
+    "line_end": 21,
+    "kind": "setup_command",
+    "text": "pytest -q",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "README.md:21"
+  ],
+  "expected": [
+   "CONTRIBUTING.md:10"
+  ]
+ }
+}

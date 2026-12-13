@@ -1,0 +1,50 @@
+{
+ "id": "ask-sample_repo-05-lexical",
+ "kind": "answer",
+ "title": "Do changes need tests?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 5
+ },
+ "metrics": {
+  "citations": 1,
+  "abstained": false,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Do changes need tests?",
+  "statements": [
+   {
+    "section": "rules",
+    "text": "Add a test for every behaviour change",
+    "evidence_ids": [
+     "dbd5374de78ed8e2"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "dbd5374de78ed8e2",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "CONTRIBUTING.md",
+    "line_start": 10,
+    "line_end": 10,
+    "kind": "contribution_rule",
+    "text": "Add a test for every behaviour change",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "CONTRIBUTING.md:10"
+  ],
+  "expected": [
+   "CONTRIBUTING.md:10"
+  ]
+ }
+}

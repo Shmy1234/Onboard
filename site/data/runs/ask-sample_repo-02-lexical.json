@@ -1,0 +1,27 @@
+{
+ "id": "ask-sample_repo-02-lexical",
+ "kind": "answer",
+ "title": "How do I run the tests?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 2
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "precision": 0.0,
+  "recall": 0.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "How do I run the tests?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": [
+   "README.md:21"
+  ]
+ }
+}

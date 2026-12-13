@@ -1,0 +1,830 @@
+{
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "retrieval": {
+  "stopwords": [
+   "a",
+   "an",
+   "and",
+   "are",
+   "as",
+   "at",
+   "be",
+   "before",
+   "by",
+   "can",
+   "do",
+   "does",
+   "for",
+   "from",
+   "how",
+   "i",
+   "if",
+   "in",
+   "is",
+   "it",
+   "me",
+   "my",
+   "need",
+   "of",
+   "on",
+   "or",
+   "should",
+   "so",
+   "that",
+   "the",
+   "this",
+   "to",
+   "what",
+   "when",
+   "which",
+   "who",
+   "why",
+   "will",
+   "with",
+   "you",
+   "your"
+  ],
+  "intents": {
+   "setup_command": [
+    "build",
+    "command",
+    "dependency",
+    "environment",
+    "install",
+    "lint",
+    "linter",
+    "local",
+    "locally",
+    "run",
+    "set",
+    "setup",
+    "start",
+    "started",
+    "test"
+   ],
+   "contribution_rule": [
+    "commit",
+    "contribute",
+    "contributing",
+    "contribution",
+    "convention",
+    "format",
+    "formatter",
+    "guideline",
+    "issue",
+    "pr",
+    "pull",
+    "request",
+    "review",
+    "rule",
+    "sign",
+    "style"
+   ],
+   "directory": [
+    "architecture",
+    "code",
+    "defined",
+    "directory",
+    "folder",
+    "layout",
+    "live",
+    "module",
+    "organised",
+    "organized",
+    "source",
+    "structure",
+    "where"
+   ],
+   "todo_marker": [
+    "beginner",
+    "first",
+    "good",
+    "help",
+    "missing",
+    "task",
+    "todo",
+    "unfinished"
+   ]
+  },
+  "intent_weight": 2,
+  "substring_min": 4,
+  "plural_min": 4,
+  "keep_ratio": 0.75,
+  "min_score": 2,
+  "limit": 5
+ },
+ "runs": [
+  {
+   "id": "repo-sample_repo",
+   "kind": "repository",
+   "title": "sample_repo",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "commit_kind": "content digest of the fixture folder"
+   },
+   "metrics": {
+    "evidence": 11,
+    "statements": 11,
+    "files": 5,
+    "questions": 9,
+    "kind_contribution_rule": 4,
+    "kind_directory": 3,
+    "kind_setup_command": 3,
+    "kind_todo_marker": 1
+   }
+  },
+  {
+   "id": "ask-sample_repo-01-intent",
+   "kind": "answer",
+   "title": "How do I install this project?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 1
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 0.5
+   }
+  },
+  {
+   "id": "ask-sample_repo-01-lexical",
+   "kind": "answer",
+   "title": "How do I install this project?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 1
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-02-intent",
+   "kind": "answer",
+   "title": "How do I run the tests?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 2
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-02-lexical",
+   "kind": "answer",
+   "title": "How do I run the tests?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 2
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-03-intent",
+   "kind": "answer",
+   "title": "What are the contribution rules?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 3
+   },
+   "metrics": {
+    "citations": 4,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-03-lexical",
+   "kind": "answer",
+   "title": "What are the contribution rules?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 3
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-04-intent",
+   "kind": "answer",
+   "title": "Do I need to open an issue before starting work?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 4
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-04-lexical",
+   "kind": "answer",
+   "title": "Do I need to open an issue before starting work?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 4
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-05-intent",
+   "kind": "answer",
+   "title": "Do changes need tests?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 5
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-05-lexical",
+   "kind": "answer",
+   "title": "Do changes need tests?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 5
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-06-intent",
+   "kind": "answer",
+   "title": "Where is the source code?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 6
+   },
+   "metrics": {
+    "citations": 3,
+    "abstained": false,
+    "precision": 0.3333333333333333,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-06-lexical",
+   "kind": "answer",
+   "title": "Where is the source code?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 6
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-07-intent",
+   "kind": "answer",
+   "title": "Where can I find a good first task?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 7
+   },
+   "metrics": {
+    "citations": 4,
+    "abstained": false,
+    "precision": 0.25,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-07-lexical",
+   "kind": "answer",
+   "title": "Where can I find a good first task?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 7
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-sample_repo-08-intent",
+   "kind": "answer",
+   "title": "How is the project deployed to production?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 8
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "correct_abstention": true
+   }
+  },
+  {
+   "id": "ask-sample_repo-08-lexical",
+   "kind": "answer",
+   "title": "How is the project deployed to production?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 8
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "correct_abstention": true
+   }
+  },
+  {
+   "id": "ask-sample_repo-09-intent",
+   "kind": "answer",
+   "title": "Who maintains this project?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent",
+    "question_index": 9
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "correct_abstention": true
+   }
+  },
+  {
+   "id": "ask-sample_repo-09-lexical",
+   "kind": "answer",
+   "title": "Who maintains this project?",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 9
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "correct_abstention": true
+   }
+  },
+  {
+   "id": "eval-sample_repo-intent",
+   "kind": "evaluation",
+   "title": "sample_repo evaluation, intent-aware",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "intent"
+   },
+   "metrics": {
+    "answerable": 7,
+    "unanswerable": 2,
+    "precision": 0.6547619047619048,
+    "recall": 0.7857142857142857,
+    "abstention_accuracy": 1.0
+   }
+  },
+  {
+   "id": "eval-sample_repo-lexical",
+   "kind": "evaluation",
+   "title": "sample_repo evaluation, lexical-only",
+   "repository": "sample_repo",
+   "commit": "86377e56ab1d",
+   "settings": {
+    "mode": "lexical"
+   },
+   "metrics": {
+    "answerable": 7,
+    "unanswerable": 2,
+    "precision": 0.2857142857142857,
+    "recall": 0.2857142857142857,
+    "abstention_accuracy": 1.0
+   }
+  },
+  {
+   "id": "repo-notes_repo",
+   "kind": "repository",
+   "title": "notes_repo",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "commit_kind": "content digest of the fixture folder"
+   },
+   "metrics": {
+    "evidence": 16,
+    "statements": 16,
+    "files": 5,
+    "questions": 9,
+    "kind_contribution_rule": 7,
+    "kind_directory": 3,
+    "kind_setup_command": 5,
+    "kind_todo_marker": 1
+   }
+  },
+  {
+   "id": "ask-notes_repo-01-intent",
+   "kind": "answer",
+   "title": "How do I get started locally?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 1
+   },
+   "metrics": {
+    "citations": 5,
+    "abstained": false,
+    "precision": 0.6,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-01-lexical",
+   "kind": "answer",
+   "title": "How do I get started locally?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 1
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-02-intent",
+   "kind": "answer",
+   "title": "How do I run the linter?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 2
+   },
+   "metrics": {
+    "citations": 2,
+    "abstained": false,
+    "precision": 0.5,
+    "recall": 0.5
+   }
+  },
+  {
+   "id": "ask-notes_repo-02-lexical",
+   "kind": "answer",
+   "title": "How do I run the linter?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 2
+   },
+   "metrics": {
+    "citations": 2,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-03-intent",
+   "kind": "answer",
+   "title": "Do I need to sign off my commits?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 3
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-03-lexical",
+   "kind": "answer",
+   "title": "Do I need to sign off my commits?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 3
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-04-intent",
+   "kind": "answer",
+   "title": "What indentation style is used?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 4
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-04-lexical",
+   "kind": "answer",
+   "title": "What indentation style is used?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 4
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-05-intent",
+   "kind": "answer",
+   "title": "Where are the HTTP routes defined?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 5
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-05-lexical",
+   "kind": "answer",
+   "title": "Where are the HTTP routes defined?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 5
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-06-intent",
+   "kind": "answer",
+   "title": "What are good first issues?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 6
+   },
+   "metrics": {
+    "citations": 1,
+    "abstained": false,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-06-lexical",
+   "kind": "answer",
+   "title": "What are good first issues?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 6
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-07-intent",
+   "kind": "answer",
+   "title": "Where are the tests?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 7
+   },
+   "metrics": {
+    "citations": 2,
+    "abstained": false,
+    "precision": 0.5,
+    "recall": 1.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-07-lexical",
+   "kind": "answer",
+   "title": "Where are the tests?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 7
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "ask-notes_repo-08-intent",
+   "kind": "answer",
+   "title": "Which database does it use in production?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 8
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "correct_abstention": true
+   }
+  },
+  {
+   "id": "ask-notes_repo-08-lexical",
+   "kind": "answer",
+   "title": "Which database does it use in production?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 8
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "correct_abstention": true
+   }
+  },
+  {
+   "id": "ask-notes_repo-09-intent",
+   "kind": "answer",
+   "title": "What is the release schedule?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent",
+    "question_index": 9
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "correct_abstention": true
+   }
+  },
+  {
+   "id": "ask-notes_repo-09-lexical",
+   "kind": "answer",
+   "title": "What is the release schedule?",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical",
+    "question_index": 9
+   },
+   "metrics": {
+    "citations": 0,
+    "abstained": true,
+    "correct_abstention": true
+   }
+  },
+  {
+   "id": "eval-notes_repo-intent",
+   "kind": "evaluation",
+   "title": "notes_repo evaluation, intent-aware",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "intent"
+   },
+   "metrics": {
+    "answerable": 7,
+    "unanswerable": 2,
+    "precision": 0.6571428571428571,
+    "recall": 0.7857142857142857,
+    "abstention_accuracy": 1.0
+   }
+  },
+  {
+   "id": "eval-notes_repo-lexical",
+   "kind": "evaluation",
+   "title": "notes_repo evaluation, lexical-only",
+   "repository": "notes_repo",
+   "commit": "e03161b78c55",
+   "settings": {
+    "mode": "lexical"
+   },
+   "metrics": {
+    "answerable": 7,
+    "unanswerable": 2,
+    "precision": 0.2857142857142857,
+    "recall": 0.2857142857142857,
+    "abstention_accuracy": 1.0
+   }
+  }
+ ]
+}

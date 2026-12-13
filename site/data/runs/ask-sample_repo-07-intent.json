@@ -1,0 +1,110 @@
+{
+ "id": "ask-sample_repo-07-intent",
+ "kind": "answer",
+ "title": "Where can I find a good first task?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "intent",
+  "question_index": 7
+ },
+ "metrics": {
+  "citations": 4,
+  "abstained": false,
+  "precision": 0.25,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Where can I find a good first task?",
+  "statements": [
+   {
+    "section": "architecture",
+    "text": "docs/ (for example docs/guide.md)",
+    "evidence_ids": [
+     "de1e9654ae426542"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "src/ (for example src/calc.py)",
+    "evidence_ids": [
+     "038a3b73413f7d65"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "tests/ (for example tests/test_calc.py)",
+    "evidence_ids": [
+     "3050c4caec8ca3b6"
+    ]
+   },
+   {
+    "section": "first_areas",
+    "text": "docs/guide.md:5 TODO: document the divide function",
+    "evidence_ids": [
+     "e7623fbd19925bc9"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "de1e9654ae426542",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "docs/guide.md",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "docs",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "038a3b73413f7d65",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "src/calc.py",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "src",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "3050c4caec8ca3b6",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "tests/test_calc.py",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "tests",
+    "authority": "source_tree",
+    "confidence": 1.0
+   },
+   {
+    "id": "e7623fbd19925bc9",
+    "repository": "sample_repo",
+    "commit": "86377e56ab1d",
+    "path": "docs/guide.md",
+    "line_start": 5,
+    "line_end": 5,
+    "kind": "todo_marker",
+    "text": "TODO: document the divide function",
+    "authority": "source_tree",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "docs/guide.md:1",
+   "src/calc.py:1",
+   "tests/test_calc.py:1",
+   "docs/guide.md:5"
+  ],
+  "expected": [
+   "docs/guide.md:5"
+  ]
+ }
+}

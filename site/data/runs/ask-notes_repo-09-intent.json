@@ -1,0 +1,24 @@
+{
+ "id": "ask-notes_repo-09-intent",
+ "kind": "answer",
+ "title": "What is the release schedule?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "intent",
+  "question_index": 9
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "correct_abstention": true
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "What is the release schedule?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": []
+ }
+}

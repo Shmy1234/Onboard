@@ -4,26 +4,22 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'"
+      content="default-src 'none'; style-src 'self'"
     />
     <title>Onboard</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main>
-      <h1>Onboard</h1>
+      <h1>Onboard cannot reach the site</h1>
       <p>
-        Pick a local git repository. Answers cite files at the current commit.
+        The desktop app shows the Onboard website, so it needs a connection.
+        Check your network, then reopen the app.
       </p>
-      <button id="pick" type="button">Choose repository folder</button>
-      <p id="folder" aria-live="polite">No folder chosen.</p>
-      <form id="ask">
-        <label for="question">Question</label>
-        <input id="question" maxlength="500" required />
-        <button type="submit" id="submit" disabled>Ask</button>
-      </form>
-      <section id="result" aria-live="polite"></section>
+      <p>
+        To point the app at a different address, set ONBOARD_SITE_URL before
+        starting it.
+      </p>
     </main>
-    <script src="renderer.js"></script>
   </body>
 </html>

@@ -1,0 +1,70 @@
+{
+ "id": "ask-notes_repo-07-intent",
+ "kind": "answer",
+ "title": "Where are the tests?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "intent",
+  "question_index": 7
+ },
+ "metrics": {
+  "citations": 2,
+  "abstained": false,
+  "precision": 0.5,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Where are the tests?",
+  "statements": [
+   {
+    "section": "setup",
+    "text": "npm test",
+    "evidence_ids": [
+     "4289d34907fa84b0"
+    ]
+   },
+   {
+    "section": "architecture",
+    "text": "test/ (for example test/notes.test.js)",
+    "evidence_ids": [
+     "f6ea8541e32ff486"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "4289d34907fa84b0",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "README.md",
+    "line_start": 20,
+    "line_end": 20,
+    "kind": "setup_command",
+    "text": "npm test",
+    "authority": "documentation",
+    "confidence": 1.0
+   },
+   {
+    "id": "f6ea8541e32ff486",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "test/notes.test.js",
+    "line_start": 1,
+    "line_end": 1,
+    "kind": "directory",
+    "text": "test",
+    "authority": "source_tree",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "README.md:20",
+   "test/notes.test.js:1"
+  ],
+  "expected": [
+   "test/notes.test.js:1"
+  ]
+ }
+}

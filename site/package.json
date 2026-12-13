@@ -1,0 +1,51 @@
+{
+  "name": "onboard-site",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src scripts tests",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "runs": "python scripts/build-runs.py",
+    "db:push": "drizzle-kit push --force",
+    "seed": "tsx --env-file-if-exists=.env scripts/seed-runs.ts",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "latest",
+    "@fontsource-variable/inter": "latest",
+    "@fontsource-variable/jetbrains-mono": "latest",
+    "@neondatabase/serverless": "latest",
+    "better-auth": "latest",
+    "drizzle-orm": "latest",
+    "motion": "latest",
+    "next": "16",
+    "openai": "latest",
+    "postgres": "latest",
+    "react": "19",
+    "react-dom": "19"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "latest",
+    "@playwright/test": "latest",
+    "@tailwindcss/postcss": "4",
+    "@types/node": "22",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "drizzle-kit": "latest",
+    "eslint": "9",
+    "eslint-config-next": "16",
+    "lighthouse": "latest",
+    "tailwindcss": "4",
+    "tsx": "latest",
+    "typescript": "5",
+    "vitest": "latest"
+  }
+}

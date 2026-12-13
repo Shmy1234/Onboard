@@ -1,0 +1,50 @@
+{
+ "id": "ask-notes_repo-03-lexical",
+ "kind": "answer",
+ "title": "Do I need to sign off my commits?",
+ "repository": "notes_repo",
+ "commit": "e03161b78c55",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 3
+ },
+ "metrics": {
+  "citations": 1,
+  "abstained": false,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "Do I need to sign off my commits?",
+  "statements": [
+   {
+    "section": "rules",
+    "text": "Sign off every commit with the Developer Certificate of Origin",
+    "evidence_ids": [
+     "0ee8afb529619e80"
+    ]
+   }
+  ],
+  "cited": [
+   {
+    "id": "0ee8afb529619e80",
+    "repository": "notes_repo",
+    "commit": "e03161b78c55",
+    "path": "CONTRIBUTING.md",
+    "line_start": 6,
+    "line_end": 6,
+    "kind": "contribution_rule",
+    "text": "Sign off every commit with the Developer Certificate of Origin",
+    "authority": "documentation",
+    "confidence": 1.0
+   }
+  ],
+  "predicted": [
+   "CONTRIBUTING.md:6"
+  ],
+  "expected": [
+   "CONTRIBUTING.md:6"
+  ]
+ }
+}

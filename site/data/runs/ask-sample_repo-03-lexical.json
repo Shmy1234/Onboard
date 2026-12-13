@@ -1,0 +1,30 @@
+{
+ "id": "ask-sample_repo-03-lexical",
+ "kind": "answer",
+ "title": "What are the contribution rules?",
+ "repository": "sample_repo",
+ "commit": "86377e56ab1d",
+ "settings": {
+  "mode": "lexical",
+  "question_index": 3
+ },
+ "metrics": {
+  "citations": 0,
+  "abstained": true,
+  "precision": 0.0,
+  "recall": 0.0
+ },
+ "label": "measured on 2 hand-written fixture repositories; retrieval settings were tuned on these same questions",
+ "payload": {
+  "question": "What are the contribution rules?",
+  "statements": [],
+  "cited": [],
+  "predicted": [],
+  "expected": [
+   "CONTRIBUTING.md:5",
+   "CONTRIBUTING.md:6",
+   "CONTRIBUTING.md:10",
+   "CONTRIBUTING.md:11"
+  ]
+ }
+}
