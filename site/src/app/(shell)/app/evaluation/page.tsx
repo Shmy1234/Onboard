@@ -21,7 +21,7 @@ export default async function Evaluation() {
           <tbody className="divide-y divide-divider">
             {runs.map((run) => (
               <tr key={run.id}>
-                <th scope="row" className="px-4 py-3 font-mono font-normal"><Link className="text-accent underline underline-offset-4" href={`/app/evaluation/${run.id}`}>{run.repository}</Link></th>
+                <th scope="row" className="px-4 py-3 font-mono font-normal"><Link className="text-accent underline underline-offset-4" href={`/app/evaluation/${run.id}`}>{run.repository}<span className="sr-only">, {MODE_TITLES[run.settings.mode as Mode]}</span></Link></th>
                 <td className="px-4 py-3">{MODE_TITLES[run.settings.mode as Mode]}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{pct(run.metrics.precision)}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{pct(run.metrics.recall)}</td>
@@ -32,6 +32,11 @@ export default async function Evaluation() {
           </tbody>
         </table>
       </div>
+      <section className="mt-6 space-y-2 text-sm text-muted">
+        <h2 className="font-display text-lg font-semibold text-foreground">How to compare runs</h2>
+        <p>Compare the two rows for the same repository. Recall measures how much of the expected evidence the answer found. Precision measures how much of the cited evidence matched the expected lines.</p>
+        <p>Abstention accuracy counts questions without an answer where the engine correctly stayed silent. Open a repository link to inspect the run.</p>
+      </section>
       <DataLabel text={manifest.label} />
     </div>
   );
