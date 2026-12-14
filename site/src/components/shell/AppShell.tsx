@@ -70,7 +70,7 @@ export function AppShell({ children, viewer, remaining, limit, entries, turnstil
     router.refresh();
   };
 
-  const active = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
+  const active = (href: string) => pathname === href || (href !== "/app" && pathname.startsWith(`${href}/`));
   const all = useMemo<PaletteEntry[]>(
     () => [...NAV.map((n) => ({ label: n.label, href: n.href, hint: "Go to" })), { label: "Settings", href: "/app/settings", hint: "Go to" }, ...entries],
     [entries],

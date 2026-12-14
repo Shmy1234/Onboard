@@ -58,6 +58,9 @@ for (const [path, heading] of FEATURE_PAGES) {
     await enterAsGuest(page);
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(heading);
+    if (path.startsWith("/app/ask-the-repo")) {
+      await expect(page.locator('a[href="/app/ask"][aria-current="page"]')).toHaveCount(0);
+    }
     await expectAccessible(page);
   });
 }
