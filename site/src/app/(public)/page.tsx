@@ -11,6 +11,7 @@ export default function Home() {
     <>
       <section className="relative isolate min-h-[min(88dvh,760px)] overflow-hidden border-b border-divider">
         <Mountains />
+        <div aria-hidden="true" className="hero-veil pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4 pb-48 pt-14 sm:px-6 sm:pt-20 lg:pb-56">
           <p className="rise font-mono text-sm text-muted">Code intelligence that shows its work</p>
           <h1 style={{ "--i": 1 } as CSSProperties} className="rise mt-3 max-w-2xl font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
