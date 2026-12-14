@@ -20,7 +20,7 @@ export function CitedAnswer({ statements, evidence, excerpts, grouped = false, e
   const sections = grouped ? (Object.keys(SECTION_TITLES) as Section[]) : [null];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-6">
         {statements.length === 0 ? <p className="rounded-lg border border-divider bg-surface p-4">{empty ?? "No statement met the evidence threshold, so the engine abstained."}</p> : null}
         {sections.map((section) => {
