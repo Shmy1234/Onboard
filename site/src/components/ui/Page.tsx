@@ -1,3 +1,4 @@
+import { Reading } from "./Reading";
 import type { ReactNode } from "react";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
@@ -14,9 +15,9 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 export function Metric({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
   return (
-    <div className="rounded-lg border border-divider bg-surface p-4">
+    <div className="reading rounded-lg border border-divider bg-surface p-4">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{typeof value === "string" ? <Reading value={value} /> : value}</p>
       {note ? <p className="mt-1 text-xs text-muted">{note}</p> : null}
     </div>
   );

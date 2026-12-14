@@ -24,7 +24,7 @@ export function UseCases({ cases }: { cases: readonly UseCase[] }) {
     element.scrollBy({ left: direction * element.clientWidth * 0.8, behavior: reduced ? "auto" : "smooth" });
   };
   return (
-    <section aria-labelledby="use-cases" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+    <section aria-labelledby="use-cases" className="reveal mx-auto max-w-6xl px-4 py-16 sm:px-6">
       <div className="mb-6 flex items-end justify-between gap-4">
         <h2 id="use-cases" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Four questions from the run library</h2>
         <div className="flex gap-1">
@@ -34,7 +34,7 @@ export function UseCases({ cases }: { cases: readonly UseCase[] }) {
       </div>
       <ul ref={track} className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:thin]" aria-label="Scenarios">
         {cases.map((c) => (
-          <li key={c.id} className="flex w-[86%] shrink-0 snap-start flex-col border-t-2 border-accent bg-raised p-5 sm:w-[46%] lg:w-[31%]">
+          <li key={c.id} className="depth flex w-[86%] shrink-0 snap-start flex-col border-t-2 border-accent bg-raised p-5 sm:w-[46%] lg:w-[31%]">
             <h3 className="font-display text-lg font-semibold">{c.title}</h3>
             <p className="mt-1 text-sm text-muted">{c.outcome}</p>
             <figure className="mt-4 flex-1 border-l border-divider pl-3 font-mono text-[0.8rem] leading-relaxed">
