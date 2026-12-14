@@ -35,7 +35,7 @@ export function Mountains({ still = false, camps = true, className = "" }: { sti
   }, [still]);
 
   return (
-    <div ref={root} className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
+    <div ref={root} className={`landscape pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice" className="h-full w-full">
         <rect width={WIDTH} height={HEIGHT} fill="var(--sky)" />
         {LAYERS.map((layer, i) => (
@@ -47,10 +47,11 @@ export function Mountains({ still = false, camps = true, className = "" }: { sti
         {camps ? (
           <g data-depth={0.3}>
                 <path d={TRAIL} fill="none" stroke="var(--accent)" strokeWidth={2.2} strokeDasharray="2 9" strokeLinecap="round" />
+                {!still && <path className="trail-signal" d={TRAIL} pathLength="100" fill="none" stroke="var(--on-accent)" strokeWidth="5" strokeLinecap="round" />}
                 {CAMPS.map((camp, n) => (
                   <g key={camp.label} transform={`translate(${camp.x} ${camp.y})`}>
                     <circle r={n === CAMPS.length - 1 ? 7 : 5} fill="var(--bg)" stroke="var(--accent)" strokeWidth={2.4} />
-                    <text x={12} y={-10} fontSize={15} fontFamily="var(--font-jetbrains), monospace" fill="var(--text)">
+                    <text stroke="var(--bg)" strokeWidth="5" paintOrder="stroke" strokeLinejoin="round" x={12} y={-10} fontSize={15} fontFamily="var(--font-jetbrains), monospace" fill="var(--text)">
                       {camp.label}
                     </text>
                   </g>

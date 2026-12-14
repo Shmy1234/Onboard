@@ -125,7 +125,7 @@ export function AppShell({ children, viewer, remaining, limit, entries, turnstil
         {viewer.isGuest ? (
           <p className="border-b border-divider bg-surface px-5 py-2 text-sm text-muted">You are exploring the shared guest workspace. It is read-only and resets every night.</p>
         ) : null}
-        <main id="main" className="flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-8">{children}</main>
+        <main key={pathname} id="main" className="flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-8">{children}</main>
         <nav aria-label="App sections" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-divider bg-surface py-1 md:hidden">
           {NAV.filter((n) => n.href !== "/download").map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={`flex min-h-11 min-w-11 flex-col items-center justify-center rounded-md px-1 text-[11px] ${active(href) ? "text-accent" : "text-muted"}`}>

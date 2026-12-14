@@ -25,7 +25,7 @@ export default async function Dashboard() {
       <PageHeader title={viewer.isGuest ? "Welcome to the demo" : `Welcome back, ${viewer.name}`} description="Pick up a saved run, or ask a fixture repository something new." />
       <div className="grid gap-4 sm:grid-cols-3">
         {FEATURES.map(({ href, title, body, icon: Icon }) => (
-          <Link key={href} href={href} className="group rounded-lg border border-divider bg-surface p-4 transition-transform duration-150 hover:-translate-y-0.5 hover:border-accent motion-reduce:transform-none">
+          <Link key={href} href={href} className="depth group rounded-lg border border-divider bg-surface p-4">
             <span className="text-accent"><Icon /></span>
             <h2 className="mt-2 font-display text-lg font-semibold">{title}</h2>
             <p className="mt-1 text-sm text-muted">{body}</p>
