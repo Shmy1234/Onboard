@@ -97,6 +97,27 @@ Playback stops offscreen; reduced motion uses static frames. The checklist is sa
 |---|---|
 | ![Light Ask view](docs/images/ask-light.png) | ![Mobile Ask view](docs/images/ask-mobile.png) |
 
+## Hosted Site
+
+The `site/` folder is a Next.js app with sign-in, a run library, cited answers and an AI copilot. **Try the demo** opens a shared, read-only guest workspace that resets every night.
+
+| Home | Dashboard |
+|---|---|
+| ![Site home with the mountain trail hero](docs/images/site-home-light.png) | ![Site dashboard in dark mode](docs/images/site-dashboard-dark.png) |
+
+**Look and motion.** The hero is a layered mountain range in which the onboarding path (setup, contribution rules, architecture, good first areas) is a trail with a light pulse travelling along it. The ridges move with parallax on scroll, and the mist and paper grain are subtle. The hero copy rises in sequence. Headline metrics count up from the run library and their bars draw in. Cards lift with an accent glow on hover, sections fade in as they scroll into view, and app pages fade between routes. All motion stops under `prefers-reduced-motion`.
+
+```powershell
+cd site
+npm ci
+copy .env.example .env.local
+npm run db:push
+npm run seed
+npm run dev
+```
+
+`DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required. `OPENAI_API_KEY` enables the copilot; GitHub, Google, Resend and Turnstile keys are optional. Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+
 ## Verification & Reproducibility
 
 Run the root checks, then the nested web checks explicitly (`verify` does not invoke them):
