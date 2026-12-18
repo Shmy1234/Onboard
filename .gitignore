@@ -20,3 +20,5 @@ dist/
 
 /context/
 desktop/out/
+/site/AGENTS.md
+/site/phase.config.ts
