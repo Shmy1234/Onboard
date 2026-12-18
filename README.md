@@ -9,6 +9,12 @@
 
 For your own repository, [import a folder in the browser](docs/web-import.md) or [build the portable Windows app](docs/desktop.md). The browser compares files to the Git index and cannot detect staged differences from HEAD. Use the desktop app for strict clean-tree checks.
 
+## In short
+
+*Developer onboarding assistant.* I built Onboard to help developers understand unfamiliar codebases. It answers repository questions with citations that link directly to the relevant source and declines questions when it can't find enough evidence. On two example repositories used for tuning, it increased the share of relevant source lines found from twenty-nine to seventy-nine percent and declined all four unsupported questions.
+
+**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+
 ## Headline Performance & Verification Metrics
 
 Intent-aware search raised citation recall from **29% to 79%** on each fixture and correctly declined **4 of 4** unanswerable questions.
