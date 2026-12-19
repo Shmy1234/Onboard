@@ -13,7 +13,7 @@ For your own repository, [import a folder in the browser](docs/web-import.md) or
 
 *Developer onboarding assistant.* I built Onboard to help developers understand unfamiliar codebases. It answers repository questions with citations that link directly to the relevant source and declines questions when it can't find enough evidence. On two example repositories used for tuning, it increased the share of relevant source lines found from twenty-nine to seventy-nine percent and declined all four unsupported questions.
 
-**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+**Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
 ## Headline Performance & Verification Metrics
 
