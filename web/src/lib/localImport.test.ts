@@ -1,15 +1,23 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { buildBrief, type TextFile } from "./extract";
 import { importRepository, type PickedFile } from "./localImport";
 import type { RepositoryData } from "./types";
 
 const fixtures = path.resolve(__dirname, "../../../tests/fixtures");
 const exported = path.resolve(__dirname, "../../public/data");
-const roots: string[] = [];
 
 function walk(root: string, relative = ""): string[] {
   return readdirSync(path.join(root, relative)).flatMap((entry) => {
@@ -28,30 +36,19 @@ function pick(root: string): PickedFile[] {
 }
 
 function git(root: string, ...args: string[]): string {
-  return execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
-    encoding: "utf8",
-  }).trim();
+  const config = ["user.name=t", "user.email=t@t", "maintenance.auto=false", "core.autocrlf=false"];
+  const options = config.flatMap((value) => ["-c", value]);
+  return execFileSync("git", ["-C", root, ...options, ...args], { encoding: "utf8" }).trim();
 }
 
-function repo(): string {
-  const root = path.join(mkdtempSync(path.join(tmpdir(), "onboard-")), "demo");
-  roots.push(path.dirname(root));
-  execFileSync("git", ["init", "-q", root]);
-  git(root, "config", "core.autocrlf", "false");
+function initializeTemplate(root: string): void {
+  git(root, "init", "-q");
   writeFileSync(path.join(root, "README.md"), "## Install\n\n```sh\nnpm ci\n```\n");
-  execFileSync("node", [
-    "-e",
-    `require("fs").mkdirSync(${JSON.stringify(path.join(root, "src"))})`,
-  ]);
+  mkdirSync(path.join(root, "src"));
   writeFileSync(path.join(root, "src", "app.ts"), "export const a = 1;\n// TODO: tests\n");
   git(root, "add", "-A");
   git(root, "commit", "-qm", "init");
-  return root;
 }
-
-afterEach(() => {
-  for (const r of roots.splice(0)) rmSync(r, { recursive: true, force: true });
-});
 
 describe("parity with the Python extractor", () => {
   for (const name of ["sample_repo", "notes_repo"]) {
@@ -71,7 +68,38 @@ describe("parity with the Python extractor", () => {
   }
 });
 
+function useRepositories(): () => string {
+  let template: string;
+  const roots: string[] = [];
+
+  beforeAll(() => {
+    template = mkdtempSync(path.join(tmpdir(), "onboard-template-"));
+    initializeTemplate(template);
+  });
+
+  afterAll(() => rmSync(template, { recursive: true, force: true }));
+
+  function repo(): string {
+    const root = path.join(mkdtempSync(path.join(tmpdir(), "onboard-")), "demo");
+    roots.push(path.dirname(root));
+    cpSync(template, root, { recursive: true });
+    return root;
+  }
+
+  afterEach(() => {
+    for (const r of roots.splice(0)) rmSync(r, { recursive: true, force: true });
+  });
+
+  return repo;
+}
+
 describe("importRepository", () => {
+  const repo = useRepositories();
+
+  it("disables automatic maintenance for fixture Git commands", () => {
+    expect(git(repo(), "config", "--bool", "--default", "true", "maintenance.auto")).toBe("false");
+  });
+
   it("imports a clean repository at HEAD", async () => {
     const root = repo();
     const result = await importRepository(pick(root));
