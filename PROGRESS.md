@@ -1,13 +1,12 @@
 # Onboard progress
 
-## Current state, 13 December 2026
+## Issue 16, 21 December 2026
 
-- Branch `redesign/site` adds the Next.js 16 site in `site/` (Better Auth, Drizzle/Postgres, guest demo, workspace library, cited-answer copilot, AI chat, mountain scenery, and seeded engine runs in `site/data/runs/`).
-- The Electron 45 desktop app in `desktop/` now loads the site UI, runs the local Python engine over an allowlisted folder, signs in via device code, and pushes runs to the library.
-- Existing Python engine, tests, and `./verify --fast` remain green.
-- Older session notes were removed to keep this file short. Read them with `git log -p -- PROGRESS.md`.
+- Branch `issue-16-heldout` adds an optional CPU benchmark. The site, desktop application, Python engine, base dependencies and existing gates are unchanged.
+- Questions, model pins and scoring froze at `0791a2c`. The runner froze at `27e5d27`. Two cached runs and a fresh download replay matched. See [results and commands](docs/heldout.md).
+- Lexical and intent each found 18/20 annotated lines. Lexical refused 13/20 unsupported prompts and intent refused 10/20. FLAN's none option never won. A valid citation alone did not ensure relevant evidence.
+- The nine benchmark tests pass locally. Run Git Bash `./verify --fast` before commits and `./verify --full` before a PR. The web suite was outside this evaluation.
 
 ## Next
 
-- Owner review of the draft redesign PR (hero copy, screenshots, and `protected-change` label for `site/package-lock.json` and `.github/workflows/site.yml`).
-- Provision Neon `DATABASE_URL`, `BETTER_AUTH_SECRET`, and optional `OPENAI_API_KEY` / OAuth / Resend / Turnstile secrets at deploy time.
+Review the frozen evidence and the negative cases. Further tuning requires a separate evaluation set. This benchmark does not establish general repository or free-form answer quality.

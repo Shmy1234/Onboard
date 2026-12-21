@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from benchmark.metrics import Case, Choice, assess, filter_choice, summarize, validate
@@ -47,3 +50,29 @@ def test_paired_gate_and_refusals() -> None:
         "unsupported": 0.5,
     }
     assert summarize(["miss", "refusal"], 1)["unsupported"] is None
+
+
+def test_frozen_proof_matches_manifest_and_totals() -> None:
+    root = Path(__file__).resolve().parents[1]
+    cases = json.loads((root / "benchmark/cases.json").read_text(encoding="utf8"))
+    proof = json.loads((root / "docs/results/heldout.json").read_text(encoding="utf8"))
+    repos = proof["repositories"]
+    assert len(cases) == len(repos) >= 20
+    assert {row["repo"] for row in cases} == set(repos)
+    for method, report in proof["summary"].items():
+        outcomes: list[str] = []
+        for row in cases:
+            positive, negative = row["cases"]
+            assert positive[1] == positive[2]
+            assert positive[3]
+            assert negative[1:] == [None, None, ""]
+            pair = repos[row["repo"]]["responses"][method]
+            assert len(pair) == 2
+            assert (pair[0][1] == "hit") == (pair[0][0] == positive[1])
+            assert (pair[1][1] == "refusal") == (pair[1][0] is None)
+            outcomes.extend(result for _, result in pair)
+        assert sum(report["counts"].values()) == len(outcomes)
+        for key, value in report["counts"].items():
+            assert outcomes.count(key) == value
+        for metric in ("accuracy", "coverage", "abstention", "recall"):
+            assert report["macro"][metric] == [summarize(outcomes, len(cases))[metric], len(cases)]
