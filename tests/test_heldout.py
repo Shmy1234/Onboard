@@ -76,3 +76,13 @@ def test_frozen_proof_matches_manifest_and_totals() -> None:
             assert outcomes.count(key) == value
         for metric in ("accuracy", "coverage", "abstention", "recall"):
             assert report["macro"][metric] == [summarize(outcomes, len(cases))[metric], len(cases)]
+
+
+@pytest.mark.parametrize(("start", "end"), [(True, 1), (1, True), (1.0, 1), (1, 1.0)])
+def test_strict_line_numbers(start: int, end: int) -> None:
+    with pytest.raises(ValueError, match="interval"):
+        validate(Case("why", start, end, "Rules"), LINES)
+    choice = Choice(RIGHT.path, start, end, "Rules")
+    assert assess(GOLD, choice, LINES) == "invalid_line"
+    assert filter_choice(choice, LINES, True) is None
+    assert assess(GOLD, Choice("README", start, end, "Rules"), LINES) == "invalid_path"
