@@ -1,0 +1,542 @@
+[
+  {
+    "repo": "axios/axios",
+    "commit": "c044b62edc4eca49a19928a12cd480d706054e9f",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "6eb598d8105699d28f12b8660257d0d6223349385ccbbaa93a7b39e2d4d0b6be"
+    ],
+    "terms": [
+      "LICENSE",
+      "82761059eaedacb3356803aea8a170d8298609f91b14fc32ee1bfb40d690183c"
+    ],
+    "cases": [
+      [
+        "Which command runs just the Node unit tests?",
+        33,
+        33,
+        "npm run test:vitest:unit"
+      ],
+      [
+        "Which browser test failures qualify for a cash bounty?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "52ae00d49dfed4435783c44792503f85e5b84f6a",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "f78352d3ea047a9be17118ff9329108b16c849c4ab9872095ff1cfa803ca7b6f"
+    ],
+    "terms": [
+      "LICENSE",
+      "692057af3d664cbb79ac38293eb50aa3c4987f8182e2a440136e59e08f1b4a54"
+    ],
+    "cases": [
+      [
+        "How can I automatically rebuild Vite as I edit its code?",
+        15,
+        15,
+        "pnpm run dev"
+      ],
+      [
+        "How many minutes of cloud build time does each contributor get?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "prettier/prettier",
+    "commit": "0bf0ad5287d8a3af4cb03f9d87b3419f05924fbd",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "82da047c2723676b96ed49986620085bac95d96e343d0e45ca7726d6b729599d"
+    ],
+    "terms": [
+      "LICENSE",
+      "b0f2417199889f1c0d28ec4e0244eacf1a15de5819d61f641dd7d8f45153ac9c"
+    ],
+    "cases": [
+      [
+        "Which library powers the debug benchmark for duration measurements?",
+        110,
+        110,
+        "tinybench"
+      ],
+      [
+        "What benchmark score guarantees a same-day review?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "a604a259ba756ea59ea8115fb588557b29dd40a2",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "2190d31901a706b6f046f7ceffdeb94f7c3baff15aa36ec74c6eaecd9dc2582d"
+    ],
+    "terms": [
+      "LICENSE.txt",
+      "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+    ],
+    "cases": [
+      [
+        "How long after closure does an issue get automatically locked?",
+        88,
+        88,
+        "45 days"
+      ],
+      [
+        "What fee reopens a locked issue?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "eslint/eslint",
+    "commit": "5fb4d4699113c06cd1e8b352afba3c89690fdea2",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "088a85058806dc88766dcf860123f1bbbc2739576e63c09b49b11165bb705630"
+    ],
+    "terms": [
+      "LICENSE",
+      "3b6be04f862a077a4b97929dbf247299360824d9365f8603c263769303ace18c"
+    ],
+    "cases": [
+      [
+        "Where is the guide for proposing a change to an existing rule?",
+        19,
+        19,
+        "propose-rule-change"
+      ],
+      [
+        "Which rule proposals receive a travel grant?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "babel/babel",
+    "commit": "3b0ad9e9b72dee3a787a06e994d31f990bdcf8cb",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "517a19b146c57949c17e89e41ca1c09b3d34b0fa3f0dcf95d956e76dbaa88ff3"
+    ],
+    "terms": [
+      "LICENSE",
+      "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+    ],
+    "cases": [
+      [
+        "Where do I implement generator support for converting AST to source code?",
+        427,
+        427,
+        "packages/babel-generator/src/generators"
+      ],
+      [
+        "Which compiler team reimburses development laptops?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "webpack/webpack",
+    "commit": "224427909579bf4864e5610be7cf0f9efc8f3eca",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "0f2cf584549ff1b73bba852264f2fbc70ba34d1f0a88ee86f4cf36acd83994eb"
+    ],
+    "terms": [
+      "LICENSE",
+      "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    ],
+    "cases": [
+      [
+        "Which issue category describes a suggested new feature or improvement?",
+        30,
+        30,
+        "enhancement"
+      ],
+      [
+        "What is the quarterly limit on feature proposals per contributor?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "golang/go",
+    "commit": "9a06e14b898d0ec6ff04b4fa83d1dcc01b8e8f98",
+    "license": "BSD-3-Clause",
+    "source": [
+      "CONTRIBUTING.md",
+      "1244fcb5fbb7f0629bc134e99a90c18e63097a66d034acee0f18eabdd4fb32d9"
+    ],
+    "terms": [
+      "LICENSE",
+      "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    ],
+    "cases": [
+      [
+        "How do I identify the Go release to include in a bug report?",
+        21,
+        21,
+        "go version"
+      ],
+      [
+        "Which processor architecture earns priority support on weekends?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "docker/cli",
+    "commit": "f48774a628a65f8694836d17831a51b97b740f74",
+    "license": "Apache-2.0",
+    "source": [
+      "CONTRIBUTING.md",
+      "8c9b478979652cf3cd1c4baf2303f5293de97dfe88307a5b98f3afcb407e2665"
+    ],
+    "terms": [
+      "LICENSE",
+      "2d81ea060825006fc8f3fe28aa5dc0ffeb80faf325b612c955229157b8c10dc0"
+    ],
+    "cases": [
+      [
+        "How long should a variable name be relative to its context?",
+        376,
+        376,
+        "proportional to its context"
+      ],
+      [
+        "What is the mandatory minimum number of comments per function?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "grpc/grpc",
+    "commit": "0a687e78b40880ef9b14b11fd17cec38b824dba3",
+    "license": "Apache-2.0",
+    "source": [
+      "CONTRIBUTING.md",
+      "171d18ce4cb16f4b1a52fb616d33f106d610a683c8a9aee02cf796a25bca3e40"
+    ],
+    "terms": [
+      "LICENSE",
+      "58c86a3f2b5cca0ebdf9ed3e7f4e6dc38e3b38796d8c3dc92064c62a4e39d0dd"
+    ],
+    "cases": [
+      [
+        "What should I consider before making speculative changes?",
+        94,
+        94,
+        "opening an issue and discussing it first"
+      ],
+      [
+        "Which test runner gives contributors free GPU credits?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "home-assistant/core",
+    "commit": "eac7632562415066afc5eafb463f26ed852de8f0",
+    "license": "Apache-2.0",
+    "source": [
+      "CONTRIBUTING.md",
+      "83972119569e0704d4af93a09af0db4803f3dfc1e669abe34a8aae30eb843175"
+    ],
+    "terms": [
+      "LICENSE.md",
+      "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    ],
+    "cases": [
+      [
+        "Which branch should my pull request target?",
+        11,
+        11,
+        "dev"
+      ],
+      [
+        "How much will I be reimbursed for a new sensor?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "storybookjs/storybook",
+    "commit": "f28921bc8ea2f416ca3c709331981dac3c91a2b8",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "2052f5190972a90396235d833862bfa93a5264dba7870d60895ccfcc3ecfc23f"
+    ],
+    "terms": [
+      "LICENSE",
+      "bc90586179d44dcb313a9a289d687a2f26226303b2066bd21dbefd2378e894e5"
+    ],
+    "cases": [
+      [
+        "What should I create to request a feature?",
+        9,
+        9,
+        "RFC"
+      ],
+      [
+        "Which framework integration gets a guaranteed release date?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "fastify/fastify",
+    "commit": "780cf49b660e916baa11987846d081b24f49f24f",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "4defbe4c7747549072c3dc02de024a2a956a452f149de5f786ccf411827cc76f"
+    ],
+    "terms": [
+      "LICENSE",
+      "23c91863859171455a536380991b4160fee4e19e2d8dc353ecf7143cc4e53ca2"
+    ],
+    "cases": [
+      [
+        "Can I force push to main?",
+        24,
+        24,
+        "No `--force` pushes"
+      ],
+      [
+        "What is the monthly stipend for collaborators?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "tokio-rs/tokio",
+    "commit": "5fb19a83dcd29e63fbd1c185c3a478607b67bd67",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "47afe90213d8f8ee0a4824329016900eb8c3fb05c2f5eedeee43df29a8dd2ac6"
+    ],
+    "terms": [
+      "LICENSE",
+      "253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552"
+    ],
+    "cases": [
+      [
+        "On which releases will the MSRV be increased?",
+        41,
+        41,
+        "1.x releases"
+      ],
+      [
+        "Which Rust installation mirror must contributors in Canada use?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "pnpm/pnpm",
+    "commit": "fde1efe557c25fa18aed50bc69a6072f01cc6402",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "29b36932050ff72dc2cbcd7ce2295007d5848c3cccd5226f4f7b9642e511a10c"
+    ],
+    "terms": [
+      "LICENSE",
+      "4b8e2a57502758b2d034ece9cabf19dd098c5609003ed8dbdafd085274f25bd9"
+    ],
+    "cases": [
+      [
+        "Which commit type describes a performance improvement?",
+        396,
+        396,
+        "perf"
+      ],
+      [
+        "How many milliseconds must a performance change save to be accepted?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "prometheus/prometheus",
+    "commit": "032e10b20723050d460ef9c273c4321e5af207b5",
+    "license": "Apache-2.0",
+    "source": [
+      "CONTRIBUTING.md",
+      "4eb7585a8d37f9070d34d5aa003a694bc74a168255cd4d5df596bfa1499f6bd3"
+    ],
+    "terms": [
+      "LICENSE",
+      "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    ],
+    "cases": [
+      [
+        "What can I do directly for a trivial fix or improvement?",
+        9,
+        9,
+        "create a pull request"
+      ],
+      [
+        "What is the maximum review time guaranteed for a trivial fix?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "go-gitea/gitea",
+    "commit": "06f1311943a2b7f72c05062495280bb6785aa21a",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "322c97a82a96fa89ff156a8d4e3e01fdd221c7c1559b2a20b6c0d2c4d58fce91"
+    ],
+    "terms": [
+      "LICENSE",
+      "ed2f10a9d78b8c6c9ef33f1420d0eb266981891caf2f15d630553f02dc60d3ae"
+    ],
+    "cases": [
+      [
+        "How should I answer reviewer questions without speculation?",
+        271,
+        271,
+        "real-world cases or examples"
+      ],
+      [
+        "Which reviewers are on call at midnight on Sundays?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "gin-gonic/gin",
+    "commit": "fb80bbdcf8d22f4e2fdc49adaae49ea2b58509f7",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "7abd5ffd4f53974eeb5e2b6463265ad948bd3cd1bb0e19b159c6fb24c09878bd"
+    ],
+    "terms": [
+      "LICENSE",
+      "b104efb2c7700691650f27034e8541c5ae0ed9af54d884287f19a7467ca2fe7f"
+    ],
+    "cases": [
+      [
+        "What language should I use for all communications?",
+        10,
+        10,
+        "English"
+      ],
+      [
+        "How many support tickets must I resolve before contributing?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "huggingface/transformers",
+    "commit": "0012fdd57534259b2415c32ae0b7430bdf6bc4ea",
+    "license": "Apache-2.0",
+    "source": [
+      "CONTRIBUTING.md",
+      "3363900520b6163dc85ce93c5f0b99c831435e2d8ab62d1f3eb95c8f8446f2ee"
+    ],
+    "terms": [
+      "LICENSE",
+      "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049"
+    ],
+    "cases": [
+      [
+        "How do I install make in the MSYS2 shell?",
+        153,
+        153,
+        "pacman -S make"
+      ],
+      [
+        "What Windows laptop model is supplied for development?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "cypress-io/cypress",
+    "commit": "0bda3cd2805b548dc01e6128dbf4a633d865b3bb",
+    "license": "MIT",
+    "source": [
+      "CONTRIBUTING.md",
+      "c86504ffe2835ed8d631b6917524290f35b6e4819a589e6cb22bdcf3e51f670b"
+    ],
+    "terms": [
+      "LICENSE",
+      "c7af31883a4e19702ff66261f32113865368dd1bea7e7aa3ab19655fba9adba3"
+    ],
+    "cases": [
+      [
+        "Who should I contact before giving a talk to get swag?",
+        10,
+        10,
+        "support@cypress.io"
+      ],
+      [
+        "What is the maximum airfare reimbursement for giving a talk?",
+        null,
+        null,
+        ""
+      ]
+    ]
+  }
+]
