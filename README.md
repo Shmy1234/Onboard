@@ -3,7 +3,7 @@
 **Getting started in an unfamiliar repository is easy to get wrong when setup rules and code structure live in different files.**
 **Onboard turns local source into deterministic, commit-scoped evidence: every answer cites a file and line, or abstains.**
 
-`Python 3.11+` / `SQLite` / `React + TypeScript` / `Node.js 22+` / `84 Python + 44 web tests` / `Local retrieval; no model calls`
+`Python 3.11+` / `SQLite` / `React + TypeScript` / `Node.js 22+` / `93 Python + 44 web tests` / `Local retrieval; no model calls`
 
 ![Onboard Ask view: cited answer with the exact source excerpt and commit open](docs/images/ask-dark.png)
 
@@ -15,7 +15,11 @@ For your own repository, [import a folder in the browser](docs/web-import.md) or
 
 **Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
-## Headline Performance & Verification Metrics
+## Held-out contributor questions
+
+On 20 pinned open-source contributor guides, lexical and intent retrieval each found the annotated line for **18 of 20** answerable questions. Lexical declined **13 of 20** unsupported requests and intent declined **10 of 20**. Every returned line existed, including the 11 unsupported intent answers. See the [measured CPU baselines, paired refusal controls and offline replay](docs/heldout.md).
+
+## Fixture results and verification
 
 Intent-aware search raised citation recall from **29% to 79%** on each fixture and correctly declined **4 of 4** unanswerable questions.
 
@@ -144,7 +148,7 @@ npm test
 npm run build
 ```
 
-The verified slice has **84 Python tests and 44 Vitest tests**. Evaluation/export reproducibility and Python-to-TypeScript answer parity are covered by tests. To regenerate the committed evaluation without launching the app:
+The verified slice has **93 Python tests and 44 Vitest tests**. Evaluation/export reproducibility and Python-to-TypeScript answer parity are covered by tests. To regenerate the committed evaluation without launching the app:
 
 ```sh
 python -m onboard evaluate-qa --fixtures tests/fixtures --gold tests/fixtures/qa_gold.json --brief-gold sample_repo=tests/fixtures/gold.json --out docs/results/qa-eval.json
@@ -160,4 +164,4 @@ onboard brief tests/fixtures/sample_repo --repository sample --commit abc123 --d
 
 ## Scope & Limitations
 
-This is the **v0.1 local-fixture slice**. Two fixtures and a tuning-set evaluation cannot establish general repository performance; the planned eight-repository benchmark is absent. Unknown paraphrases can be missed. Public GitHub fetching, model summaries, Electron and mobile clients remain unimplemented. The demo commit id is a fixture-folder content digest, not a Git commit. See [PROGRESS.md](PROGRESS.md) for the verified release boundary.
+This is the **v0.1 local-fixture slice**. The held-out evaluation covers individual contributor guide list items. General repository performance remains unmeasured. Unknown paraphrases can be missed. Public GitHub fetching, model summaries, Electron and mobile clients remain unimplemented. The demo commit id is a fixture-folder content digest, not a Git commit. See [PROGRESS.md](PROGRESS.md) for the verified release boundary.
