@@ -1,12 +1,12 @@
 # Onboard progress
 
-## Issue 16, 21 December 2026
+## Issue 18, 21 December 2026
 
-- Branch `issue-16-heldout` adds an optional CPU benchmark. The site, desktop application, Python engine, base dependencies and existing gates are unchanged.
-- Questions, model pins and scoring froze at `0791a2c`. The runner froze at `27e5d27`. Two cached runs and a fresh download replay matched. See [results and commands](docs/heldout.md).
-- Lexical and intent each found 18/20 annotated lines. Lexical refused 13/20 unsupported prompts and intent refused 10/20. FLAN's none option never won. A valid citation alone did not ensure relevant evidence.
-- The nine benchmark tests pass locally. Run Git Bash `./verify --fast` before commits and `./verify --full` before a PR. The web suite was outside this evaluation.
+- Git Trace2 showed the fixture commit starting detached automatic maintenance. Its lock could disappear while the test enumerated Git metadata.
+- Every temporary Git command now sets maintenance.auto=false for that process. Each import test copies a clean committed template, including the entire Git directory and working tree. The walker still reports filesystem errors.
+- The regression checks Git's effective setting. Existing checks still exercise HEAD, packed refs, unsupported indexes, missing metadata, modified and deleted files, untracked files and CRLF checkouts.
+- Repeated web runs passed all 45 tests. All 11 desktop tests and the Electron smoke test passed against a clean local clone. The production importer and benchmark are unchanged.
 
 ## Next
 
-Review the frozen evidence and the negative cases. Further tuning requires a separate evaluation set. This benchmark does not establish general repository or free-form answer quality.
+Review the fixture fix for #18. The previous benchmark results and limitations remain in [the held-out report](docs/heldout.md).
