@@ -21,9 +21,17 @@ class Choice:
 
 
 def validate(case: Case, lines: Sequence[str]) -> None:
-    if case.start is None and case.end is None and not case.support:
+    if not isinstance(case.question, str) or not case.question.strip():
+        raise ValueError("Invalid question")
+    if not isinstance(case.support, str):
+        raise ValueError("Invalid support")
+    if case.start is None and case.end is None and case.support == "":
         return
-    if case.start is None or case.end is None or not 1 <= case.start <= case.end <= len(lines):
+    if (
+        type(case.start) is not int
+        or type(case.end) is not int
+        or not 1 <= case.start <= case.end <= len(lines)
+    ):
         raise ValueError("Invalid annotation interval")
     if not case.support.strip() or case.support not in "\n".join(lines[case.start - 1 : case.end]):
         raise ValueError("Missing answer support")
@@ -32,7 +40,11 @@ def validate(case: Case, lines: Sequence[str]) -> None:
 def invalid(choice: Choice, lines: Sequence[str]) -> str | None:
     if choice.path != GUIDE:
         return "invalid_path"
-    if not 1 <= choice.start <= choice.end <= len(lines):
+    if (
+        type(choice.start) is not int
+        or type(choice.end) is not int
+        or not 1 <= choice.start <= choice.end <= len(lines)
+    ):
         return "invalid_line"
     return None
 

@@ -1,12 +1,11 @@
 # Onboard progress
 
-## Issue 18, 21 December 2026
+## Issue 20, 21 December 2026
 
-- Git Trace2 showed the fixture commit starting detached automatic maintenance. Its lock could disappear while the test enumerated Git metadata.
-- Every temporary Git command now sets maintenance.auto=false for that process. Each import test copies a clean committed template, including the entire Git directory and working tree. The walker still reports filesystem errors.
-- The regression checks Git's effective setting. Existing checks still exercise HEAD, packed refs, unsupported indexes, missing metadata, modified and deleted files, untracked files and CRLF checkouts.
-- Repeated web runs passed all 45 tests. All 11 desktop tests and the Electron smoke test passed against a clean local clone. The production importer and benchmark are unchanged.
+- Reproduced recall 2.0 with two supported cases and a stub predictor. Boolean bounds also scored a hit.
+- The runner now validates every pair and its source before constructing the models. Duplicate repository keys and malformed cases fail with context. Invalid predicted bounds count as line errors after path checks.
+- All 28 focused tests passed. A malformed last repository stopped the runner before trial construction. With network connections blocked, the cached replay matched the complete [frozen report](docs/results/heldout.json) for 20 repositories and seven methods. No frozen inputs or scores changed.
 
 ## Next
 
-Review the fixture fix for #18. The previous benchmark results and limitations remain in [the held-out report](docs/heldout.md).
+Review the validation changes for #20. See [the protocol](docs/heldout.md) for replay steps and limitations.

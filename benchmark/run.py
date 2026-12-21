@@ -5,37 +5,11 @@ from typing import Any
 import numpy as np
 
 from benchmark.inputs import manifest, read
-from benchmark.metrics import GUIDE, Case, Choice, assess, filter_choice, summarize, validate
+from benchmark.metrics import Choice, assess, filter_choice, summarize
 from benchmark.networks import Embeddings, Reader
-from onboard.domain import Authority, Evidence, EvidenceKind
-from onboard.markdown import BlockKind, parse_markdown
+from benchmark.preflight import Project, prepare
+from onboard.domain import Evidence
 from onboard.qa import answer_question, score, tokens
-
-
-def candidates(row: dict[str, Any]) -> tuple[list[str], list[Evidence]]:
-    read(row["terms"][1])
-    path, digest = row["source"]
-    if path != GUIDE:
-        raise ValueError(path)
-    text = read(digest).decode("utf8")
-    evidence = [
-        Evidence(
-            row["repo"],
-            row["commit"],
-            path,
-            b.line,
-            b.line,
-            EvidenceKind.CONTRIBUTION_RULE,
-            b.text,
-            Authority.DOCUMENTATION,
-            1.0,
-        )
-        for b in parse_markdown(text)
-        if b.kind == BlockKind.ITEM
-    ]
-    if not evidence:
-        raise ValueError("No candidates")
-    return text.splitlines(), evidence
 
 
 def cite(item: Evidence) -> Choice:
@@ -73,13 +47,11 @@ class Trial:
             "flan_gated": filter_choice(selected, lines, confident),
         }
 
-    def evaluate(self, row: dict[str, Any]) -> dict[str, Any]:
-        lines, evidence = candidates(row)
-        cases = [Case(*raw) for raw in row["cases"]]
+    def evaluate(self, project: Project) -> dict[str, Any]:
+        lines, evidence = project.lines, project.evidence
         vectors = np.stack([self.embed.vector(e.text) for e in evidence])
         results: dict[str, list[list[Any]]] = {}
-        for case in cases:
-            validate(case, lines)
+        for case in project.cases:
             predictions = self.predict(case.question, evidence, vectors, lines)
             for method, choice in predictions.items():
                 outcome = assess(case, choice, lines)
@@ -105,8 +77,9 @@ def aggregate(rows: list[dict[str, Any]], method: str) -> dict[str, Any]:
 
 
 def main() -> None:
+    projects = prepare(manifest("cases.json"), read)
     trial = Trial()
-    repos = {r["repo"]: trial.evaluate(r) for r in manifest("cases.json")}
+    repos = {repo: trial.evaluate(project) for repo, project in projects.items()}
     methods = next(iter(repos.values()))["responses"]
     summary = {method: aggregate(list(repos.values()), method) for method in methods}
     print(json.dumps({"summary": summary, "repositories": repos}, sort_keys=True))

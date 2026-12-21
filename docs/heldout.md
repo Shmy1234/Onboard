@@ -36,6 +36,8 @@ python -c "import json; assert json.load(open('artifacts/replay.json')) == json.
 
 In Git Bash on Windows activate with `. artifacts/bench-env/Scripts/activate`. Only installation and cache preparation need networking. Preserve the environment and the ignored `artifacts/heldout` directory for offline use. Rerun the last three commands with networking disabled. A missing or changed blob fails closed. Compare parsed JSON since line endings may differ. Quantized kernels can vary by platform.
 
+Before loading either model, the runner checks every repository key for uniqueness, reads the pinned terms and guide, and prepares the candidates. Each pair must contain one supported question and one unsupported question in either order. Unsupported questions require two null bounds and an empty string. Supported questions require a nonblank literal fragment within the annotated lines. Both annotations and predicted citations require integer line numbers, excluding booleans. Invalid annotations stop the run. Invalid predictions retain the existing path and line error categories.
+
 ## Selection and freeze
 
 [Annotations](../benchmark/cases.json) and [model manifest](../benchmark/models.json) were committed with the [scorer](../benchmark/metrics.py) in `0791a2c`. Each source and terms pair gives the root path and SHA-256 of its exact bytes. Each case gives the question, inclusive one-based start and end, and the literal answer fragment required inside the cited extract. Null bounds mark an unsupported request relative to this guide. One positive and one deliberately unsupported request per project give equal weight to both decisions. No repository here was used for threshold selection. The existing fixture evaluation remains a tuning-set measurement.
