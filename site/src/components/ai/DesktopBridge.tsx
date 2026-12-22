@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CitedAnswer } from "@/components/ai/CitedAnswer";
 import { Button } from "@/components/ui/Button";
 import { ArrowRight, Folder, Laptop } from "@/components/ui/icons";
@@ -36,6 +36,8 @@ export function DesktopBridge({ guest }: { guest: boolean }) {
   const [answer, setAnswer] = useState<LocalAnswer | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [code, setCode] = useState<string | null>(null);
+  const selection = useRef(0);
+  const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -74,12 +76,20 @@ export function DesktopBridge({ guest }: { guest: boolean }) {
   }
 
   async function chooseFolder() {
-    if (!api || busy) return;
-    const selected = await api.pickFolder();
-    if (!selected) return;
-    setAnswer(null);
-    setMessage(null);
-    setFolder(selected);
+    if (!api || busy || picking) return;
+    setPicking(true);
+    try {
+      const selected = await api.pickFolder();
+      if (!selected) return;
+      selection.current += 1;
+      setAnswer(null);
+      setMessage(null);
+      setFolder(selected);
+    } catch {
+      setMessage("Could not open the folder picker. Try again.");
+    } finally {
+      setPicking(false);
+    }
   }
 
   async function ask(event: FormEvent<HTMLFormElement>) {
@@ -90,10 +100,17 @@ export function DesktopBridge({ guest }: { guest: boolean }) {
     setAnswer(null);
     setBusy(true);
     setMessage(null);
-    const result = await api.ask(folder, question);
-    setBusy(false);
-    if (result.ok && result.answer) setAnswer(result.answer);
-    else setMessage(ERRORS[result.error ?? ""] ?? result.detail ?? "The engine could not answer.");
+    const requested = selection.current;
+    try {
+      const result = await api.ask(folder, question);
+      if (requested !== selection.current) return;
+      if (result.ok && result.answer) setAnswer(result.answer);
+      else setMessage(ERRORS[result.error ?? ""] ?? result.detail ?? "The engine could not answer.");
+    } catch {
+      if (requested === selection.current) setMessage("The engine could not answer.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function push() {
@@ -111,7 +128,7 @@ export function DesktopBridge({ guest }: { guest: boolean }) {
       <h2 id="local" className="flex items-center gap-2 font-display text-lg font-semibold"><Laptop /> Run locally</h2>
       <p className="mt-1 text-sm text-muted">The desktop app runs the Python engine on a folder you pick. Nothing leaves your machine until you press Push to Library.</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button type="button" icon={<Folder />} disabled={busy} onClick={chooseFolder}>{folder ? "Change folder" : "Choose a repository"}</Button>
+        <Button type="button" icon={<Folder />} disabled={busy || picking} onClick={chooseFolder}>{folder ? "Change folder" : "Choose a repository"}</Button>
         <span className="truncate font-mono text-xs text-muted">{folder ?? "No folder chosen"}</span>
       </div>
       {folder ? (

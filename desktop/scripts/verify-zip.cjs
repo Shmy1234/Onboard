@@ -115,6 +115,8 @@ async function check(page, folder, expected) {
     "[1] " + expected.path + ":" + expected.line_start + " · setup command",
   );
   assert.equal(await source.locator("p").last().innerText(), expected.text);
+  assert.equal(await page.getByRole("button", { name: /to push/i }).count(), 1);
+  assert.equal(await page.getByRole("status").count(), 0);
   console.log("Wheel and visible citation match", expected);
 }
 
@@ -122,6 +124,115 @@ async function refuse(page, message) {
   await ask(page);
   await page.getByRole("status").filter({ hasText: message }).waitFor();
   await cleared(page);
+}
+
+async function delayPicker(app, page) {
+  await app.evaluate(({ dialog }) => {
+    const pending = Promise.withResolvers();
+    const opened = Promise.withResolvers();
+    dialog.showOpenDialog = () => {
+      opened.resolve();
+      return pending.promise;
+    };
+    Object.assign(dialog, { pending, opened });
+  });
+  await page.getByRole("button", { name: "Change folder" }).click();
+  await app.evaluate(({ dialog }) => dialog.opened.promise);
+}
+
+async function holdAnswer(app, page, folder) {
+  await app.evaluate(({ ipcMain }) => {
+    const channel = "onboard:ask";
+    const ask = ipcMain._invokeHandlers.get(channel);
+    const ready = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    Object.assign(ipcMain, { ready, release });
+    ipcMain.removeHandler(channel);
+    ipcMain.handle(channel, async (...args) => {
+      ipcMain.removeHandler(channel);
+      ipcMain.handle(channel, ask);
+      const result = await ask(...args);
+      ready.resolve([args[1], result]);
+      await release.promise;
+      return result;
+    });
+  });
+  await page.locator("#local-q").fill(question);
+  await page.getByRole("button", { name: "Run locally" }).click();
+  const [asked, result] = await app.evaluate(
+    ({ ipcMain }) => ipcMain.ready.promise,
+  );
+  assert.equal(asked, folder);
+  return result;
+}
+
+async function releaseAnswer(app, page) {
+  await app.evaluate(({ ipcMain }) => ipcMain.release.resolve());
+  await page.getByRole("button", { name: "Run locally" }).waitFor();
+}
+
+async function finishPicker(app, page, folder) {
+  await app.evaluate(({ dialog }, folder) => {
+    dialog.pending.resolve({ canceled: false, filePaths: [folder] });
+  }, folder);
+  await page.getByText(folder, { exact: true }).waitFor();
+  await cleared(page);
+}
+
+async function keepFolder(app, page, repo, first) {
+  for (const reject of [false, true]) {
+    await delayPicker(app, page);
+    await app.evaluate(({ dialog }, reject) => {
+      if (reject) dialog.pending.reject(new Error("picker failed"));
+      else dialog.pending.resolve({ canceled: true, filePaths: [] });
+    }, reject);
+    await page
+      .locator("button:enabled")
+      .filter({ hasText: "Change folder" })
+      .waitFor();
+    if (reject)
+      await page
+        .getByRole("status")
+        .filter({ hasText: /folder picker/ })
+        .waitFor();
+    else assert.equal(await page.getByRole("status").count(), 0);
+    await page.getByText(repo.folder, { exact: true }).waitFor();
+    await page.getByText(first.commit, { exact: true }).waitFor();
+    await check(page, repo.folder, first);
+  }
+}
+
+async function switchDuringAsk(app, page, repo, first, other, second) {
+  for (const dirty of [false, true]) {
+    if (dirty) repo.edit("npm update");
+    await delayPicker(app, page);
+    const result = await holdAnswer(app, page, repo.folder);
+    if (dirty) assert.equal(result.error, "stale_evidence");
+    else assert.equal(result.answer.commit, first.commit);
+    await finishPicker(app, page, other.folder);
+    await releaseAnswer(app, page);
+    await cleared(page);
+    assert.equal(await page.getByRole("status").count(), 0);
+    if (dirty) repo.git("restore", "README.md");
+    await check(page, other.folder, second);
+    await pick(app, page, repo.folder);
+  }
+  await delayPicker(app, page);
+  await holdAnswer(app, page, repo.folder);
+  await releaseAnswer(app, page);
+  await page.getByText(first.commit, { exact: true }).waitFor();
+  await finishPicker(app, page, other.folder);
+  await check(page, other.folder, second);
+  await pick(app, page, repo.folder);
+  await holdAnswer(app, page, repo.folder);
+  assert(
+    await page.getByRole("button", { name: "Change folder" }).isDisabled(),
+  );
+  await releaseAnswer(app, page);
+  await page.getByText(first.commit, { exact: true }).waitFor();
+  console.log(
+    "Delayed picker, late success and refusal, cancellation and rejection passed",
+  );
 }
 
 async function journey(app, page, dir) {
@@ -137,6 +248,11 @@ async function journey(app, page, dir) {
   );
   assert.equal(denied.error, "rejected");
   await pick(app, page, repo.folder);
+  await check(page, repo.folder, first);
+  const other = fixture(dir, "another folder");
+  const second = other.commit("npm run setup");
+  await keepFolder(app, page, repo, first);
+  await switchDuringAsk(app, page, repo, first, other, second);
   await check(page, repo.folder, first);
   repo.edit("npm update");
   await refuse(page, /Files changed/);
@@ -155,8 +271,6 @@ async function journey(app, page, dir) {
   assert.doesNotMatch(await page.locator("main").innerText(), /npm ci/);
   await check(page, repo.folder, first);
   await refresh(app, page, repo, first);
-  const other = fixture(dir, "another folder");
-  const second = other.commit("npm run setup");
   await pick(app, page, other.folder);
   await check(page, other.folder, second);
 }

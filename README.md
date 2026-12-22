@@ -11,7 +11,7 @@ For your own repository, [import a folder in the browser](docs/web-import.md) or
 
 ## In short
 
-*Developer onboarding assistant.* I built Onboard to help developers understand unfamiliar codebases. It answers repository questions with citations that link directly to the relevant source and declines questions when it can't find enough evidence. On 20 contributor guides, the default ranker found 18 of 20 annotated lines but answered half of the unsupported questions.
+*Developer onboarding assistant.* I built Onboard to help developers understand unfamiliar codebases. It answers repository questions with citations that link directly to the relevant source and declines questions when no evidence clears the relevance threshold. On 20 contributor guides, the default ranker found 18 of 20 annotated lines but answered half of the unsupported questions.
 
 **Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
@@ -54,7 +54,7 @@ python -m onboard evaluate-qa --fixtures tests/fixtures --gold tests/fixtures/qa
 
 ## Key Engineering Highlights & Tradeoffs
 
-- **Cite or abstain.** Answers are ranked evidence lines, each tied to a path, line range and commit. A minimum relevance score prevents unsupported answers; the brief builder rejects statements without stored evidence ids.
+- **Cite or abstain.** Answers are ranked evidence lines, each tied to a path, line range and commit. A minimum score filters weak matches. In the [held-out evaluation](docs/heldout.md), 11 of the intent ranker's 29 answers lacked support despite clearing that threshold. The brief builder rejects statements without stored evidence ids.
 - **Reproducible extraction.** Setup commands, contribution rules, directories and TODO markers become ordered evidence with authority and confidence. SQLite keys evidence by repository and commit, so identical input produces identical evidence.
 - **Parity across runtimes.** Python exports reference answers and retrieval settings. The browser's TypeScript retriever must reproduce those answers; Python tests also compare committed demo data with a fresh export.
 - **Small, inspectable retrieval.** Token overlap plus intent weights improves citation recall over the lexical ablation on these fixtures. The tradeoff is limited synonym and paraphrase coverage; no semantic model fills the gaps.

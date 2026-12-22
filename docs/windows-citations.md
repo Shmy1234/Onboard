@@ -12,10 +12,10 @@ npm --prefix web ci
 npm --prefix desktop ci
 npm --prefix web run build
 npm --prefix desktop run package
-.venv/Scripts/python.exe -m pip wheel . --no-deps -w artifacts/issue22
+.venv/Scripts/python.exe -m pip wheel . --no-deps -w artifacts/issue24
 $clean = Join-Path $env:TEMP ("Onboard wheel " + [guid]::NewGuid())
 .venv/Scripts/python.exe -m venv $clean
-& "$clean\Scripts\python.exe" -m pip install --no-index --no-deps (Get-Item artifacts/issue22/onboard-*.whl).FullName
+& "$clean\Scripts\python.exe" -m pip install --no-index --no-deps (Get-Item artifacts/issue24/onboard-*.whl).FullName
 & "$clean\Scripts\python.exe" -I -c "import onboard; print(onboard.__file__)"
 node desktop/scripts/verify-zip.cjs "$clean\Scripts\onboard.exe"
 $env:NODE_PATH = (Resolve-Path site/node_modules).Path
@@ -36,12 +36,20 @@ The [fixture](../scripts/citation-fixture.cjs) fixes the commit identity, timest
 
 The [ZIP check](../desktop/scripts/verify-zip.cjs) asks "How do I install and set up the project?" and opens source 1. It compares the statement, source path, inclusive range, text and full revision with the object and the installed CLI. Before the fix, the dirty refusal left three elements in the DOM, the answer section, source button and excerpt. The regression requires zero and checks that the commit and push control disappear. It covers restoring and asking again, "Which planets support penguins?" (abstention), advancing HEAD, staging a change, removing Git from the app process PATH and selecting another repository. All changes happen in one window.
 
+### Delayed folder selection
+
+With the picker pending on the first folder, the adapter let the renderer submit a question. The harness held the real reply in Electron's main process until the second folder appeared. Before the fix, the second folder showed the first commit, `npm ci`, its source and the sign-in control for Library. The assertion counted three stale evidence elements instead of zero.
+
+The regression delays both a successful reply and a dirty-tree refusal. After switching, neither may leave evidence, a status message or a Library action. Asking again must show `npm run setup` with the second commit and restore the sign-in control. The check also releases the reply before switching, tests cancellation and dialog rejection, and verifies that starting a request first disables the picker. The adapter uses Electron's internal IPC handler map to delay delivery without replacing the engine. This ordering has not been demonstrated with the owner-modal Windows dialog.
+
+### Browser
+
 The [browser check](../scripts/import-ui.cjs) repeats the first revision in Edge using the directory chooser, a rejected edit and a restored reimport. It inspects the highlighted line, location and full revision. A rejected import retains the previous snapshot. The browser compares working files to the index and cannot detect staged differences from HEAD. See [import limits](web-import.md).
 
 SHA-256 for this run with Node 26.13.1 and Python 3.11.9 follows. Archive timestamps can change on rebuild.
 
-- Onboard-win32-x64.zip `ebe9f4edc67a135e713f5d61c7f7685afa6d4ba7ca7a915215c19404cfcc837e`
-- onboard-0.1.0-py3-none-any.whl `3be7bb41b4db2b4f1d293eca220addee47d8eb442b30e7ff78ae9ed9c2eedbe9`
+- Onboard-win32-x64.zip `849a6df80676be6ce9f06fc3c094d00dc55186b1b31768ef5f0b20fc1b5f05ed`
+- onboard-0.1.0-py3-none-any.whl `7329e562d61322e82c636cd8ea106b520f5efbc66483dda1e43b9f28556d0a7f`
 
 ## Boundaries
 
@@ -50,7 +58,7 @@ The ZIP contains the main process, preload and Python. The site supplies the ren
 ## Five interview questions
 
 1. **Why check Git objects independently?** Both clients can agree on the same wrong line. [The fixture](../scripts/citation-fixture.cjs) reads the committed blob and computes the line before invoking either client.
-2. **When should evidence disappear?** [DesktopBridge](../site/src/components/ai/DesktopBridge.tsx) clears on submission and successful selection. A cancelled picker keeps the current folder. The busy state prevents a pending answer from crossing a folder change.
+2. **When should evidence disappear?** [DesktopBridge](../site/src/components/ai/DesktopBridge.tsx) clears on submission and successful selection. A cancelled picker keeps the current folder. Each successful selection advances a counter. The renderer ignores replies and errors from earlier selections, even if the user chooses the same path.
 3. **What keeps the dialog adapter from authorizing arbitrary folders?** [The main process](../desktop/src/main.js) still checks the sender origin and grants only the dialog result. [FolderAllowlist](../desktop/src/cli-bridge.js) rejects an unselected path before Python starts.
 4. **Why can staged changes pass browser import?** [Local import](../web/src/lib/localImport.ts) compares files with the index. [The CLI](../src/onboard/cli.py) also checks repository status against HEAD.
 5. **What does a correct citation prove?** [The scorer](../benchmark/metrics.py) separates location from support. In the [held-out evaluation](heldout.md) every intent citation pointed to a real line, yet 11 of 29 responses lacked support.
