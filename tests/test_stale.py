@@ -193,10 +193,18 @@ def test_only_regular_blobs_contribute_paths_and_lines(repo: Path) -> None:
     git(repo, "update-index", "--add", "--cacheinfo", f"120000,{oid},link.md")
     head = git(repo, "rev-parse", "HEAD")
     git(repo, "update-index", "--add", "--cacheinfo", f"160000,{head},nested")
-    git(repo, "checkout-index", "link.md")
+    git(repo, "checkout-index", "--force", "link.md", name)
     (repo / "nested").mkdir()
     (repo / "nested" / "private.py").write_text("TODO: private\n", encoding="utf-8")
     git(repo, "commit", "-qm", "mixed modes")
+    tree = git(repo, "ls-tree", "-r", "--format=%(objectmode) %(path)", "HEAD")
+    assert tree.splitlines() == [
+        "100644 README.md",
+        "120000 link.md",
+        "160000 nested",
+        f"100755 {name}",
+    ]
+    assert git(repo, "status", "--porcelain") == ""
     code, data = call(["brief", str(repo)])
     assert code == 0
     rows = data["evidence"]

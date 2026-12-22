@@ -1,5 +1,11 @@
 # Onboard progress
 
+## Issue 34, 22 December 2026
+
+On WSL Linux under /tmp with Git 2.43 and core.filemode enabled, the mixed-mode test failed at line 201. Git reported a 100755 to 100644 change for pkg/a file.py and brief exited 3. Checking out the executable from the index alongside the link restored a clean working tree and brief exited 0. The test now checks all four committed modes and clean status before the existing evidence and LF line assertions.
+
+The Windows Git Bash baseline passed. WSL lacked pytest, so the Linux check ran the fixture and test function directly with the production CLI.
+
 ## Issue 32, 21 December 2026
 
 Git-backed brief, evaluate and ask now check status, resolve HEAD once and read regular blobs from that tree. Desktop uses the same ask command. Git-backed answers rebuild evidence and replace old SQLite rows. Explicit fixture labels, browser index snapshots and frozen research remain separate.
