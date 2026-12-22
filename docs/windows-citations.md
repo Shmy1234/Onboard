@@ -44,7 +44,7 @@ The regression delays both a successful reply and a dirty-tree refusal. After sw
 
 ### Browser
 
-The [browser check](../scripts/import-ui.cjs) repeats the first revision in Edge using the directory chooser, a rejected edit and a restored reimport. It inspects the highlighted line, location and full revision. A rejected import retains the previous snapshot. The browser compares working files to the index and cannot detect staged differences from HEAD. See [import limits](web-import.md).
+The [browser check](../scripts/import-ui.cjs) uses the Edge directory chooser to inspect clean, staged and committed setup instructions. It verifies the highlighted line, location, copied excerpt and full local index snapshot ID. A rejected edit retains the previous snapshot. See [import limits](web-import.md).
 
 SHA-256 for this run with Node 26.13.1 and Python 3.11.9 follows. Archive timestamps can change on rebuild.
 
@@ -60,5 +60,5 @@ The ZIP contains the main process, preload and Python. The site supplies the ren
 1. **Why check Git objects independently?** Both clients can agree on the same wrong line. [The fixture](../scripts/citation-fixture.cjs) reads the committed blob and computes the line before invoking either client.
 2. **When should evidence disappear?** [DesktopBridge](../site/src/components/ai/DesktopBridge.tsx) clears on submission and successful selection. A cancelled picker keeps the current folder. Each successful selection advances a counter. The renderer ignores replies and errors from earlier selections, even if the user chooses the same path.
 3. **What keeps the dialog adapter from authorizing arbitrary folders?** [The main process](../desktop/src/main.js) still checks the sender origin and grants only the dialog result. [FolderAllowlist](../desktop/src/cli-bridge.js) rejects an unselected path before Python starts.
-4. **Why can staged changes pass browser import?** [Local import](../web/src/lib/localImport.ts) compares files with the index. [The CLI](../src/onboard/cli.py) also checks repository status against HEAD.
+4. **Why can staged changes pass browser import?** [Local import](../web/src/lib/localImport.ts) compares files with the index and identifies that snapshot independently of HEAD. [The CLI](../src/onboard/cli.py) also checks repository status against HEAD.
 5. **What does a correct citation prove?** [The scorer](../benchmark/metrics.py) separates location from support. In the [held-out evaluation](heldout.md) every intent citation pointed to a real line, yet 11 of 29 responses lacked support.

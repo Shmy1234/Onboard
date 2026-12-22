@@ -1,10 +1,17 @@
 export type Section = "setup" | "rules" | "architecture" | "first_areas";
 export type Kind = "setup_command" | "contribution_rule" | "directory" | "todo_marker";
 
-export interface Evidence {
+export type Source =
+  | { readonly commit: string; readonly snapshot?: never }
+  | { readonly snapshot: string; readonly commit?: never };
+
+export function sourceId(source: Source): string {
+  return source.snapshot ?? source.commit;
+}
+
+export type Evidence = Source & {
   readonly id: string;
   readonly repository: string;
-  readonly commit: string;
   readonly path: string;
   readonly line_start: number;
   readonly line_end: number;
@@ -12,7 +19,7 @@ export interface Evidence {
   readonly text: string;
   readonly authority: string;
   readonly confidence: number;
-}
+};
 
 export interface Statement {
   readonly section: Section;
@@ -26,12 +33,11 @@ export interface Excerpt {
   readonly lines: readonly string[];
 }
 
-export interface Brief {
+export type Brief = Source & {
   readonly repository: string;
-  readonly commit: string;
   readonly statements: readonly Statement[];
   readonly evidence: readonly Evidence[];
-}
+};
 
 export interface ReferenceAnswer {
   readonly question: string;
@@ -39,7 +45,7 @@ export interface ReferenceAnswer {
 }
 
 export interface RepositoryData {
-  readonly commit_kind: string;
+  readonly commit_kind?: string;
   readonly brief: Brief;
   readonly excerpts: Readonly<Record<string, Excerpt>>;
   readonly reference_answers: readonly ReferenceAnswer[];
@@ -80,12 +86,11 @@ export interface Evaluation {
   readonly repositories: Readonly<Record<string, RepositoryEvaluation>>;
 }
 
-export interface RepositorySummary {
+export type RepositorySummary = Source & {
   readonly name: string;
-  readonly commit: string;
   readonly evidence: number;
   readonly questions: readonly string[];
-}
+};
 
 export interface Index {
   readonly repositories: readonly RepositorySummary[];

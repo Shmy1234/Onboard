@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { KIND_TITLES, type Evidence, type Excerpt } from "../lib/types";
+import { sourceId, KIND_TITLES, type Evidence, type Excerpt } from "../lib/types";
 import { CopyButton } from "./CopyButton";
 import { location } from "./shared";
 
@@ -63,8 +63,8 @@ function EvidenceFacts(props: { readonly evidence: Evidence }) {
       <dd>{evidence.authority.replace("_", " ")}</dd>
       <dt>Confidence</dt>
       <dd className="mono">{evidence.confidence.toFixed(2)}</dd>
-      <dt>Commit</dt>
-      <dd className="mono">{evidence.commit}</dd>
+      <dt>{evidence.snapshot ? "Local index snapshot" : "Fixture digest"}</dt>
+      <dd className="mono">{sourceId(evidence)}</dd>
       <dt>Evidence id</dt>
       <dd className="mono">{evidence.id}</dd>
     </dl>
@@ -124,7 +124,15 @@ function ExcerptHeading(props: {
     <div className="excerpt-heading">
       <h3>Source excerpt</h3>
       {excerpt ? (
-        <CopyButton key={evidence.id} text={excerpt.lines.join("\n")} label="Copy excerpt" />
+        <CopyButton
+          key={evidence.id}
+          text={
+            (evidence.snapshot
+              ? `${location(evidence)} (Local index snapshot ${evidence.snapshot})\n`
+              : "") + excerpt.lines.join("\n")
+          }
+          label="Copy excerpt"
+        />
       ) : null}
     </div>
   );

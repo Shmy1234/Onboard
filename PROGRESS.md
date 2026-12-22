@@ -1,13 +1,13 @@
 # Onboard progress
 
-## Issues 22 and 24, 21 December 2026
+## Issue 25, 21 December 2026
 
-A delayed folder dialog exposed a second way to show stale citations. After selecting the second repository, a late reply restored the first commit, command, citation and Library sign-in control. The packaged regression counted three stale evidence elements before the fix.
+The failing real Git regression showed npm update in the browser under a HEAD that contained npm ci. Local imports now identify the indexed paths and blobs with a local snapshot ID. The browser validates refs and compares visible files with the index. It cannot prove HEAD, even after a commit.
 
-DesktopBridge now ignores both answers and errors from earlier selections. Cancelling or failing to open the picker keeps the previous selection. The [Windows check](docs/windows-citations.md) covers both completion orders and same-window retries alongside the existing dirty, staged, HEAD and missing Git checks. It controls dialog and reply timing in the extracted app. Native owner-modal behavior remains unconfirmed.
+The [Edge check](scripts/import-ui.cjs) matched clean and staged citations to independent Git blob IDs, retained the previous snapshot on a dirty retry and recovered after commit and packing refs. Copy excerpt includes the snapshot and location. Tab links are session navigation. The [import guide](docs/web-import.md) covers limits and interview questions.
 
-The README now reports the [held-out](docs/heldout.md) intent ranker's 11 unsupported answers out of 29. Research inputs, results, the browser's index-only scope and the approved Windows workflow are unchanged by #24.
+The first web suite run exceeded the unchanged five-second limit for staged modification and packed refs. The staged case timed out again on retry. It now reads the commit and README together with Git cat-file --batch. The previous handoff also recorded a packed-ref timeout. Desktop, fixture exports, protected paths and frozen research inputs remain unchanged.
 
 ## Next
 
-Review the renderer and packaged regression on PR #23. No deployment or release.
+Review the browser provenance change for #25. No deployment or release.

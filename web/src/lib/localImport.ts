@@ -1,5 +1,12 @@
 import { buildBrief, visiblePath, type TextFile } from "./extract";
-import { GitReadError, blobId, parseIndex, resolveHead, withoutCarriageReturns } from "./gitIndex";
+import {
+  GitReadError,
+  blobId,
+  indexSnapshot,
+  parseIndex,
+  resolveHead,
+  withoutCarriageReturns,
+} from "./gitIndex";
 import type { RepositoryData } from "./types";
 
 export interface PickedFile {
@@ -15,8 +22,6 @@ export type ImportResult =
 const MAX_FILES = 20000;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const SHOWN = 5;
-export const LOCAL_COMMIT_KIND =
-  "git HEAD; tracked files verified against the git index in this browser, staged changes not checked";
 
 function rejected(reason: string, detail: string): ImportResult {
   return { status: "rejected", reason, detail };
@@ -82,18 +87,20 @@ async function verifiedImport(
   git: Map<string, string>,
   indexFile: PickedFile,
 ): Promise<ImportResult> {
-  const commit = resolveHead((p) => git.get(p));
+  resolveHead((p) => git.get(p));
   const tracked = parseIndex(await indexFile.read());
   const present = new Set(files.map((f) => f.path));
   const { texts, changed } = await verified(files, tracked);
   const missing = [...tracked.keys()].filter((p) => visiblePath(p) && !present.has(p));
   const stale = [...changed, ...missing.map((p) => `${p} (deleted)`)];
   if (stale.length > 0) return rejected("stale_evidence", staleDetail(stale));
-  const { brief, excerpts } = await buildBrief(texts, name, commit);
+  const { brief, excerpts } = await buildBrief(texts, name, {
+    snapshot: await indexSnapshot(tracked),
+  });
   return {
     status: "ready",
     name,
-    data: { commit_kind: LOCAL_COMMIT_KIND, brief, excerpts, reference_answers: [] },
+    data: { brief, excerpts, reference_answers: [] },
   };
 }
 

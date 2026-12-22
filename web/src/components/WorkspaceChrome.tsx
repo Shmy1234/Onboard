@@ -1,7 +1,8 @@
 import { useRef, type KeyboardEvent } from "react";
 import { adjacentTab, TABS, type Tab, type useRoute } from "../lib/hooks";
 import type { Index, RepositorySummary } from "../lib/types";
-import { shortCommit } from "./shared";
+import { sourceId } from "../lib/types";
+import { shortSource } from "./shared";
 
 type Navigate = ReturnType<typeof useRoute>[1];
 
@@ -61,8 +62,9 @@ export function Header(props: {
             summary={summary}
             onPick={(repo) => navigate({ repo, tab, question: "" })}
           />
-          <span className="revision" title={summary.commit}>
-            <span className="eyebrow">Revision</span> {shortCommit(summary.commit)}
+          <span className="revision" title={sourceId(summary)}>
+            {summary.snapshot ? null : <span className="eyebrow">Revision</span>}{" "}
+            {shortSource(summary)}
           </span>
         </div>
       ) : null}
