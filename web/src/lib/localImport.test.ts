@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -11,7 +13,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildBrief, type TextFile } from "./extract";
 import { importRepository, type PickedFile } from "./localImport";
 import type { RepositoryData } from "./types";
@@ -35,6 +37,15 @@ function pick(root: string): PickedFile[] {
   }));
 }
 
+function fixtureGit(): string {
+  if (process.platform !== "win32" || process.env.GIT_EXEC_PATH) return "git";
+  const helpers = execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim();
+  const binary = path.resolve(helpers, "../../bin/git.exe");
+  return path.isAbsolute(helpers) && existsSync(binary) ? binary : "git";
+}
+
+let executable: string;
+
 function git(root: string, ...args: string[]): string {
   return runGit(root, args, "");
 }
@@ -42,7 +53,10 @@ function git(root: string, ...args: string[]): string {
 function runGit(root: string, args: string[], input: string): string {
   const config = ["user.name=t", "user.email=t@t", "maintenance.auto=false", "core.autocrlf=false"];
   const options = config.flatMap((value) => ["-c", value]);
-  return execFileSync("git", ["-C", root, ...options, ...args], { encoding: "utf8", input }).trim();
+  return execFileSync(executable, ["-C", root, ...options, ...args], {
+    encoding: "utf8",
+    input,
+  }).trim();
 }
 
 function initializeTemplate(root: string): void {
@@ -78,6 +92,10 @@ function fixtureRepositories(): () => string {
   const roots: string[] = [];
 
   beforeAll(() => {
+    executable = fixtureGit();
+  });
+
+  beforeAll(() => {
     template = mkdtempSync(path.join(tmpdir(), "onboard-template-"));
     initializeTemplate(template);
   });
@@ -100,24 +118,43 @@ function fixtureRepositories(): () => string {
 
 const repo = fixtureRepositories();
 
+function expectedSnapshot(root: string, paths: string[]): string {
+  const manifest = [...paths].sort().map((name) => {
+    const bytes = readFileSync(path.join(root, name));
+    const blob = createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+    return [name, blob];
+  });
+  return "local-index:" + createHash("sha256").update(JSON.stringify(manifest)).digest("hex");
+}
+
+const tracked = ["README.md", "src/app.ts"];
+
 describe("importRepository", () => {
   it("disables automatic maintenance for fixture Git commands", () => {
     expect(git(repo(), "config", "--bool", "--default", "true", "maintenance.auto")).toBe("false");
   });
 
-  it("does not attribute staged setup instructions to HEAD", async () => {
-    const root = repo();
-    const file = path.join(root, "README.md");
-    writeFileSync(file, readFileSync(file, "utf8").replace("npm ci", "npm update"));
-    git(root, "add", "README.md");
-    const objects = runGit(root, ["cat-file", "--batch"], "HEAD\nHEAD:README.md\n");
-    expect(objects).toMatch(/^[a-f0-9]{40} commit /);
-    expect(objects).toContain("npm ci");
-    const head = objects.slice(0, 40);
-    const result = await importRepository(pick(root));
-    if (result.status !== "ready") throw new Error(result.detail);
-    expect(result.data.brief.evidence[0]?.text).toBe("npm update");
-    expect(JSON.stringify(result.data)).not.toContain(head);
+  describe("staged README", () => {
+    let root: string;
+
+    beforeEach(() => {
+      root = repo();
+      const file = path.join(root, "README.md");
+      writeFileSync(file, readFileSync(file, "utf8").replace("npm ci", "npm update"));
+      git(root, "add", "README.md");
+    });
+
+    it("does not attribute staged setup instructions to HEAD", async () => {
+      const objects = runGit(root, ["cat-file", "--batch"], "HEAD\nHEAD:README.md\n");
+      expect(objects).toMatch(/^[a-f0-9]{40} commit /);
+      expect(objects).toContain("npm ci");
+      const head = objects.slice(0, 40);
+      const result = await importRepository(pick(root));
+      if (result.status !== "ready") throw new Error(result.detail);
+      expect(result.data.brief.snapshot).toBe(expectedSnapshot(root, tracked));
+      expect(result.data.brief.evidence[0]?.text).toBe("npm update");
+      expect(JSON.stringify(result.data)).not.toContain(head);
+    });
   });
 
   it("imports a clean repository as a local index snapshot", async () => {
@@ -127,6 +164,7 @@ describe("importRepository", () => {
     if (result.status !== "ready") return;
     const head = git(root, "rev-parse", "HEAD");
     const { snapshot } = result.data.brief;
+    expect(snapshot).toBe(expectedSnapshot(root, tracked));
     expect(snapshot).toMatch(/^local-index:[a-f0-9]{64}$/);
     expect(JSON.stringify(result.data)).not.toContain(head);
     expect(result.data.brief.evidence.map((e) => [e.kind, e.snapshot])).toEqual([
@@ -157,6 +195,7 @@ describe("staging", () => {
     git(root, "add", "notes.md");
     const after = await snapshot(root);
     expect(after.snapshot).not.toBe(before.snapshot);
+    expect(after.snapshot).toBe(expectedSnapshot(root, [...tracked, "notes.md"]));
     expect(after.evidence.map((e) => e.path)).toContain("notes.md");
     expect(after.evidence[0]?.id).not.toBe(before.evidence[0]?.id);
   });
@@ -167,18 +206,27 @@ describe("staging", () => {
     git(root, "rm", "README.md");
     const after = await snapshot(root);
     expect(after.snapshot).not.toBe(before.snapshot);
+    expect(after.snapshot).toBe(expectedSnapshot(root, ["src/app.ts"]));
     expect(after.evidence.map((e) => e.path)).not.toContain("README.md");
   });
 
-  it("keeps the staged snapshot after committing identical content", async () => {
-    const root = repo();
-    const before = await snapshot(root);
-    writeFileSync(path.join(root, "notes.md"), "TODO: staged");
-    git(root, "add", "notes.md");
-    const staged = await snapshot(root);
-    expect(staged.snapshot).not.toBe(before.snapshot);
-    git(root, "commit", "-qm", "notes");
-    expect(await snapshot(root)).toEqual(staged);
+  describe("commit recovery", () => {
+    let root: string;
+    let before: Awaited<ReturnType<typeof snapshot>>;
+    beforeEach(async () => {
+      root = repo();
+      before = await snapshot(root);
+      writeFileSync(path.join(root, "notes.md"), "TODO: staged");
+      git(root, "add", "notes.md");
+    });
+
+    it("keeps the staged snapshot after committing identical content", async () => {
+      const staged = await snapshot(root);
+      expect(staged.snapshot).toBe(expectedSnapshot(root, [...tracked, "notes.md"]));
+      expect(staged.snapshot).not.toBe(before.snapshot);
+      git(root, "commit", "-qm", "notes");
+      expect(await snapshot(root)).toEqual(staged);
+    });
   });
 });
 describe("supported layouts and working files", () => {
@@ -217,14 +265,21 @@ describe("supported layouts and working files", () => {
     expect((await importRepository(pick(root))).status).toBe("ready");
   });
 
-  it("resolves packed refs", async () => {
-    const root = repo();
-    git(root, "pack-refs", "--all");
-    const result = await importRepository(pick(root));
-    expect(result.status === "ready" && result.data.brief.snapshot).toMatch(/^local-index:/);
-    expect(JSON.stringify(result)).not.toContain(git(root, "rev-parse", "HEAD"));
-    rmSync(path.join(root, ".git", "packed-refs"));
-    expect(await importRepository(pick(root))).toMatchObject({ reason: "unreadable_git" });
+  describe("packed references", () => {
+    let root: string;
+
+    beforeEach(() => {
+      root = repo();
+      git(root, "pack-refs", "--all");
+    });
+
+    it("resolves packed refs", async () => {
+      const result = await importRepository(pick(root));
+      expect(result.status === "ready" && result.data.brief.snapshot).toMatch(/^local-index:/);
+      expect(JSON.stringify(result)).not.toContain(git(root, "rev-parse", "HEAD"));
+      rmSync(path.join(root, ".git", "packed-refs"));
+      expect(await importRepository(pick(root))).toMatchObject({ reason: "unreadable_git" });
+    });
   });
 
   it("rejects folders without git metadata and unsupported index versions", async () => {
