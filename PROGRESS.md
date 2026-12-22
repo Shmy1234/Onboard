@@ -1,5 +1,16 @@
 # Onboard progress
 
+## Issue 31, 21 December 2026
+
+The README and browser guide now explain how to check a desktop excerpt against the reported Git blob. Desktop labels working-tree text with the HEAD it observed. Files can change after the status check. No engine behavior changed.
+
+Before editing, a fresh wheel and the Python runtime extracted from the Windows ZIP both reported README.md line 4 with empty Git status in two disposable repositories.
+
+- At 1534585 the citation said npm update. The commit tree contained only .gitignore.
+- At 121b7d2 the citation said npm test. Git showed npm update at line 4 of the tracked README marked assume-unchanged.
+
+Both engines returned stale_evidence (exit 3) for ordinary unstaged and staged edits. Restoring the file and index recovered npm ci at 10323b3. Committing the edit yielded npm update at 4b83561. Both matched git show. The Edge import check again preserved the staged snapshot ID after commit.
+
 ## Issue 28, 21 December 2026
 
 The README opening and highlights now distinguish browser index snapshots, desktop HEAD attribution and demo fixture digests. The staged example explains which command each interface can cite and how to retry.
