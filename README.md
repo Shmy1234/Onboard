@@ -1,17 +1,21 @@
 # Onboard | Code intelligence that shows its work
 
-**Getting started in an unfamiliar repository is easy to get wrong when setup rules and code structure live in different files.**
-**Onboard turns local source into deterministic, commit-scoped evidence: every answer cites a file and line, or abstains.**
+**Onboard answers setup and contribution questions with source lines or declines to answer.** [Browser imports](docs/web-import.md) cite a local Git index snapshot. The [Windows desktop app](docs/desktop.md) reads working-tree files and labels citations with the HEAD commit it observed. The label alone cannot prove the commit contains the excerpt.
 
 `Python 3.11+` / `SQLite` / `React + TypeScript` / `Node.js 22+` / `Local retrieval; no model calls`
 
-![Onboard Ask view: cited answer with the exact source excerpt and commit open](docs/images/ask-dark.png)
+![Onboard Ask view: cited answer with the exact source excerpt and fixture ID open](docs/images/ask-dark.png)
 
-For your own repository, [import a folder in the browser](docs/web-import.md) or [build the portable Windows app](docs/desktop.md). Browser citations identify a local index snapshot, which can include staged edits. The browser cannot verify HEAD. Use the desktop app for strict clean-tree checks.
+## Which version does a citation describe?
 
-## In short
+Suppose line 4 of `README.md` says `npm ci` in HEAD. You change it to `npm update` and stage the edit.
 
-*Developer onboarding assistant.* I built Onboard to help developers understand unfamiliar codebases. It answers repository questions with citations that link directly to the relevant source and declines questions when no evidence clears the relevance threshold. On 20 contributor guides, the default ranker found 18 of 20 annotated lines but answered half of the unsupported questions.
+- **Browser.** Import the folder and the citation shows `README.md:4`, `npm update` and a `local-index:` ID in the source panel. Committing those same bytes leaves the snapshot ID unchanged. The browser resolves HEAD but never checks its tree.
+- **Desktop.** Ask refuses this staged edit with `stale_evidence`. Commit it and retry to see `npm update` with the new HEAD, or set both the staged and working-tree changes aside and retry to see `npm ci` with the original HEAD.
+
+Desktop runs `git status --porcelain --untracked-files=all` and refuses reported changes. If the output is empty, it resolves HEAD and then reads files from disk. This point-in-time check can miss an ignored, untracked README or a tracked edit hidden by `assume-unchanged`. Files can also change between the check and extraction.
+
+**To verify a desktop citation**, run `git show <commit>:<path>` in the repository, substituting the full commit ID from the answer and the repository-relative path. Compare the excerpt with the entire cited line range in that blob, counting from 1 (line 4 here). If the path is missing or the text differs, do not attribute the excerpt to that commit.
 
 **Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
@@ -26,11 +30,11 @@ Each of 20 repositories contributed one answerable question and one unsupported 
 | MiniLM | 18/20 | 0/20 | 18/40 |
 | FLAN-T5-small with citation check | 10/20 | 0/20 | 10/40 |
 
-All returned lines existed. Eleven of the default ranker's 29 answers lacked support for the question. Intent weights helped on the tuning fixtures below, but the held-out candidates all had the same evidence kind. The bonus changed which questions cleared the threshold without changing their ranking. The convenience sample favors English, list-heavy guides and has one annotator. See the [protocol and paired controls](docs/heldout.md) and [frozen results](docs/results/heldout.json).
+Every cited line existed, yet **11 of 29 answers** from the default ranker lacked support. Lexical retrieval also found 18 of 20 annotated lines and correctly refused three more unsupported requests. Intent weights helped on the tuning fixtures below, but the held-out candidates all had the same evidence kind. The bonus changed which questions cleared the threshold without changing their ranking. The convenience sample favors English, list-heavy guides and has one annotator. See the [protocol and paired controls](docs/heldout.md) and [frozen results](docs/results/heldout.json).
 
 ### Prior art and scope
 
-Git grep finds literal matches in a revision. Onboard adds setup and contribution categories, ranking and a refusal threshold. The [MiniLM and FLAN-T5 baselines](benchmark/networks.py) test embedding similarity and model selection over the same extracts. They add model storage and inference cost. These measurements cover retrieval from contributor guides only. The [Windows and browser regression](docs/desktop.md) separately checks whether users see the right revision and lines.
+Git grep finds literal matches in a revision. Onboard adds setup and contribution categories, ranking and a refusal threshold. The [MiniLM and FLAN-T5 baselines](benchmark/networks.py) test embedding similarity and model selection over the same extracts. They add model storage and inference cost. These measurements cover retrieval from contributor guides only. Separate [Windows and browser checks](docs/windows-citations.md) compare citations with Git.
 
 ## Fixture results and verification
 
@@ -54,16 +58,16 @@ python -m onboard evaluate-qa --fixtures tests/fixtures --gold tests/fixtures/qa
 
 ## Key Engineering Highlights & Tradeoffs
 
-- **Cite or abstain.** Answers are ranked evidence lines, each tied to a path, line range and commit. A minimum score filters weak matches. In the [held-out evaluation](docs/heldout.md), 11 of the intent ranker's 29 answers lacked support despite clearing that threshold. The brief builder rejects statements without stored evidence ids.
-- **Reproducible extraction.** Setup commands, contribution rules, directories and TODO markers become ordered evidence with authority and confidence. SQLite keys evidence by repository and commit, so identical input produces identical evidence.
+- **Cite or abstain.** Each answer includes a path and line range. Browser imports identify the snapshot by hashing indexed paths and blob IDs. Desktop records the HEAD it observed before extraction. A score threshold filters weak matches, but a real line can still answer the wrong question.
+- **Reproducible extraction.** The Python engine stores ordered evidence in SQLite by repository and commit. The brief builder rejects statements without stored evidence IDs. Browser imports extract evidence locally in TypeScript.
 - **Parity across runtimes.** Python exports reference answers and retrieval settings. The browser's TypeScript retriever must reproduce those answers; Python tests also compare committed demo data with a fresh export.
-- **Small, inspectable retrieval.** Token overlap plus intent weights improves citation recall over the lexical ablation on these fixtures. The tradeoff is limited synonym and paraphrase coverage; no semantic model fills the gaps.
+- **Small, inspectable retrieval.** Intent weights improved recall over lexical retrieval on the tuning fixtures only. The tradeoff is limited synonym and paraphrase coverage; no semantic model fills the gaps.
 
 ## System Architecture
 
 ```mermaid
 flowchart LR
-    Folder[Local folder and commit] --> Extract[Deterministic extraction]
+    Folder[Python input and revision ID] --> Extract[Deterministic extraction]
     Extract --> Store[(SQLite evidence)]
     Store --> Brief[Brief with citation validation]
     Store --> QA[Ranked evidence or abstention]
@@ -72,6 +76,8 @@ flowchart LR
     QA --> Export
     Eval --> Export
     Export --> Web[React evidence workspace]
+    Index[Browser folder and Git index] --> Local[Local TypeScript extraction]
+    Local --> Web
     Web --> TS[TypeScript retrieval]
     QA -. Reference answer parity .-> TS
 ```
@@ -83,7 +89,7 @@ flowchart LR
 | Evidence to evaluation | [evaluation.py](src/onboard/evaluation.py), [export.py](src/onboard/export.py) | Gold comparisons and browser data contract |
 | Interactive inspection | [retrieval.ts](web/src/lib/retrieval.ts), [CitationPanel.tsx](web/src/components/CitationPanel.tsx), [EvidenceReplay.tsx](web/src/components/EvidenceReplay.tsx) | Retrieval parity, exact source inspection and recorded replay |
 
-The Python package uses the standard library and performs no network access. The client reads exported JSON. See [architecture](docs/architecture.md) and [scope specification](docs/spec.md).
+The Python package uses the standard library and performs no network access. The demo reads exported JSON. Local imports use [index parsing](web/src/lib/gitIndex.ts) and [file verification](web/src/lib/localImport.ts). See [architecture](docs/architecture.md) and [scope specification](docs/spec.md).
 
 ## 60-Second Interactive Demo
 
@@ -102,10 +108,10 @@ python -m venv .venv
 ```
 
 1. **0-20 seconds:** In Ask, press **Play** on Evidence replay, then **Reset** and **Step**. Follow the recorded question through excerpts into its cited answer.
-2. **20-40 seconds:** Click the `src/calc.py` citation to inspect the exact line and commit. Escape restores focus. Choose the **Abstention** example to see an unsupported production-deployment question receive no answer.
-3. **40-60 seconds:** Ask ?How do I run the tests??, inspect a citation, then open Evaluation to compare intent-aware retrieval with its lexical-only ablation. Checklist, Brief and Evidence retain the same source links.
+2. **20-40 seconds:** Click the `src/calc.py` citation to inspect the exact line and fixture ID. Escape restores focus. Choose the **Abstention** example to see an unsupported production-deployment question receive no answer.
+3. **40-60 seconds:** Ask `How do I run the tests?`, inspect a citation, then open Evaluation to compare intent-aware retrieval with its lexical-only ablation. Checklist, Brief and Evidence retain the same source links.
 
-Playback stops offscreen; reduced motion uses static frames. The checklist is saved per commit. [Video walkthrough](docs/video-notes.md).
+Playback stops offscreen; reduced motion uses static frames. The demo checklist is saved per fixture digest. [Video walkthrough](docs/video-notes.md).
 
 | Light desktop | Mobile at 375 px |
 |---|---|
@@ -168,4 +174,10 @@ onboard brief tests/fixtures/sample_repo --repository sample --commit abc123 --d
 
 ## Scope & Limitations
 
-The held-out evaluation covers individual contributor guide list items. General repository performance remains unmeasured. Unknown paraphrases can be missed. The Windows app bundles Python and needs Git on PATH. Its Ask screen comes from the configured site. The demo commit id is a fixture-folder content digest, not a Git commit. See [PROGRESS.md](PROGRESS.md) for the verified release boundary.
+The held-out evaluation covers individual contributor guide list items. General repository performance remains unmeasured. Unknown paraphrases can be missed.
+
+[Browser import](docs/web-import.md) requires readable Git metadata and a supported index. It skips untracked files and rejects unstaged changes to visible tracked files. Reimport after changes. A failed import keeps the last successful snapshot open.
+
+The Windows app bundles Python and needs Git on PATH. Its Ask screen requires a session on the configured site. A failed local request clears the previous answer.
+
+The demo identifies each fixture by a digest of its files. It has no Git commit attribution. See [PROGRESS.md](PROGRESS.md) for verification details.
