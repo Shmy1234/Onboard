@@ -24,7 +24,8 @@ declare global {
 
 const ERRORS: Record<string, string> = {
   missing_folder: "That folder does not exist or is not readable.",
-  stale_evidence: "Files changed while the engine was reading them. Commit your changes and try again.",
+  stale_evidence: "Files changed since the last commit. Commit or restore your changes and try again.",
+  git_unavailable: "Git is unavailable. Check your PATH and try again.",
   rejected: "The app refused that folder. Pick it again with the folder button.",
 };
 
@@ -72,11 +73,21 @@ export function DesktopBridge({ guest }: { guest: boolean }) {
     setCode(null);
   }
 
+  async function chooseFolder() {
+    if (!api || busy) return;
+    const selected = await api.pickFolder();
+    if (!selected) return;
+    setAnswer(null);
+    setMessage(null);
+    setFolder(selected);
+  }
+
   async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!api || !folder) return;
+    if (!api || !folder || busy) return;
     const question = String(new FormData(event.currentTarget).get("question") ?? "").trim();
     if (!question) return;
+    setAnswer(null);
     setBusy(true);
     setMessage(null);
     const result = await api.ask(folder, question);
@@ -100,7 +111,7 @@ export function DesktopBridge({ guest }: { guest: boolean }) {
       <h2 id="local" className="flex items-center gap-2 font-display text-lg font-semibold"><Laptop /> Run locally</h2>
       <p className="mt-1 text-sm text-muted">The desktop app runs the Python engine on a folder you pick. Nothing leaves your machine until you press Push to Library.</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button type="button" icon={<Folder />} onClick={async () => setFolder(await api.pickFolder())}>{folder ? "Change folder" : "Choose a repository"}</Button>
+        <Button type="button" icon={<Folder />} disabled={busy} onClick={chooseFolder}>{folder ? "Change folder" : "Choose a repository"}</Button>
         <span className="truncate font-mono text-xs text-muted">{folder ?? "No folder chosen"}</span>
       </div>
       {folder ? (

@@ -56,7 +56,13 @@ jobs:
       - run: npm run package
       - name: Verify portable ZIP in a fresh folder
         working-directory: .
-        run: node desktop/scripts/verify-zip.cjs
+        run: |
+          set -euo pipefail
+          npm --prefix site ci --ignore-scripts
+          python -m pip wheel . --no-deps -w artifacts/wheels
+          python -m venv "$RUNNER_TEMP/clean cli"
+          "$RUNNER_TEMP/clean cli/Scripts/python.exe" -m pip install --no-index --no-deps artifacts/wheels/*.whl
+          node desktop/scripts/verify-zip.cjs "$(cygpath -w "$RUNNER_TEMP/clean cli/Scripts/onboard.exe")"
       - name: Packaged app answers from a clean clone without system Python
         run: |
           set -euo pipefail
