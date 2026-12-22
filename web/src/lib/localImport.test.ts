@@ -36,9 +36,13 @@ function pick(root: string): PickedFile[] {
 }
 
 function git(root: string, ...args: string[]): string {
+  return runGit(root, args, "");
+}
+
+function runGit(root: string, args: string[], input: string): string {
   const config = ["user.name=t", "user.email=t@t", "maintenance.auto=false", "core.autocrlf=false"];
   const options = config.flatMap((value) => ["-c", value]);
-  return execFileSync("git", ["-C", root, ...options, ...args], { encoding: "utf8" }).trim();
+  return execFileSync("git", ["-C", root, ...options, ...args], { encoding: "utf8", input }).trim();
 }
 
 function initializeTemplate(root: string): void {
@@ -61,14 +65,15 @@ describe("parity with the Python extractor", () => {
         path: p,
         text: readFileSync(path.join(root, p), "utf8"),
       }));
-      const { brief, excerpts } = await buildBrief(files, name, expected.brief.commit);
+      if (!expected.brief.commit) throw new Error("missing fixture digest");
+      const { brief, excerpts } = await buildBrief(files, name, { commit: expected.brief.commit });
       expect(brief).toEqual(expected.brief);
       expect(excerpts).toEqual(expected.excerpts);
     });
   }
 });
 
-function useRepositories(): () => string {
+function fixtureRepositories(): () => string {
   let template: string;
   const roots: string[] = [];
 
@@ -93,25 +98,94 @@ function useRepositories(): () => string {
   return repo;
 }
 
-describe("importRepository", () => {
-  const repo = useRepositories();
+const repo = fixtureRepositories();
 
+describe("importRepository", () => {
   it("disables automatic maintenance for fixture Git commands", () => {
     expect(git(repo(), "config", "--bool", "--default", "true", "maintenance.auto")).toBe("false");
   });
 
-  it("imports a clean repository at HEAD", async () => {
+  it("does not attribute staged setup instructions to HEAD", async () => {
+    const root = repo();
+    const file = path.join(root, "README.md");
+    writeFileSync(file, readFileSync(file, "utf8").replace("npm ci", "npm update"));
+    git(root, "add", "README.md");
+    const objects = runGit(root, ["cat-file", "--batch"], "HEAD\nHEAD:README.md\n");
+    expect(objects).toMatch(/^[a-f0-9]{40} commit /);
+    expect(objects).toContain("npm ci");
+    const head = objects.slice(0, 40);
+    const result = await importRepository(pick(root));
+    if (result.status !== "ready") throw new Error(result.detail);
+    expect(result.data.brief.evidence[0]?.text).toBe("npm update");
+    expect(JSON.stringify(result.data)).not.toContain(head);
+  });
+
+  it("imports a clean repository as a local index snapshot", async () => {
     const root = repo();
     const result = await importRepository(pick(root));
     expect(result.status).toBe("ready");
     if (result.status !== "ready") return;
     const head = git(root, "rev-parse", "HEAD");
-    expect(result.data.brief.commit).toBe(head);
-    expect(result.data.brief.evidence.map((e) => [e.kind, e.commit])).toEqual([
-      ["setup_command", head],
-      ["directory", head],
-      ["todo_marker", head],
+    const { snapshot } = result.data.brief;
+    expect(snapshot).toMatch(/^local-index:[a-f0-9]{64}$/);
+    expect(JSON.stringify(result.data)).not.toContain(head);
+    expect(result.data.brief.evidence.map((e) => [e.kind, e.snapshot])).toEqual([
+      ["setup_command", snapshot],
+      ["directory", snapshot],
+      ["todo_marker", snapshot],
     ]);
+  });
+});
+describe("staging", () => {
+  async function snapshot(root: string) {
+    const result = await importRepository(pick(root).reverse());
+    if (result.status !== "ready") throw new Error(result.detail);
+    const brief = result.data.brief;
+    expect(brief.snapshot).toMatch(/^local-index:[a-f0-9]{64}$/);
+    expect(brief).not.toHaveProperty("commit");
+    for (const record of brief.evidence) {
+      expect(record).not.toHaveProperty("commit");
+      expect(record.snapshot).toBe(brief.snapshot);
+    }
+    return brief;
+  }
+
+  it("binds staged additions to the new index", async () => {
+    const root = repo();
+    const before = await snapshot(root);
+    writeFileSync(path.join(root, "notes.md"), "TODO: staged");
+    git(root, "add", "notes.md");
+    const after = await snapshot(root);
+    expect(after.snapshot).not.toBe(before.snapshot);
+    expect(after.evidence.map((e) => e.path)).toContain("notes.md");
+    expect(after.evidence[0]?.id).not.toBe(before.evidence[0]?.id);
+  });
+
+  it("drops staged deletions and changes identity", async () => {
+    const root = repo();
+    const before = await snapshot(root);
+    git(root, "rm", "README.md");
+    const after = await snapshot(root);
+    expect(after.snapshot).not.toBe(before.snapshot);
+    expect(after.evidence.map((e) => e.path)).not.toContain("README.md");
+  });
+
+  it("keeps the staged snapshot after committing identical content", async () => {
+    const root = repo();
+    const before = await snapshot(root);
+    writeFileSync(path.join(root, "notes.md"), "TODO: staged");
+    git(root, "add", "notes.md");
+    const staged = await snapshot(root);
+    expect(staged.snapshot).not.toBe(before.snapshot);
+    git(root, "commit", "-qm", "notes");
+    expect(await snapshot(root)).toEqual(staged);
+  });
+});
+describe("supported layouts and working files", () => {
+  it("rejects a split index", async () => {
+    const root = repo();
+    git(root, "update-index", "--split-index");
+    expect(await importRepository(pick(root))).toMatchObject({ reason: "unreadable_git" });
   });
 
   it("rejects a modified tracked file", async () => {
@@ -147,9 +221,10 @@ describe("importRepository", () => {
     const root = repo();
     git(root, "pack-refs", "--all");
     const result = await importRepository(pick(root));
-    expect(result.status === "ready" && result.data.brief.commit).toBe(
-      git(root, "rev-parse", "HEAD"),
-    );
+    expect(result.status === "ready" && result.data.brief.snapshot).toMatch(/^local-index:/);
+    expect(JSON.stringify(result)).not.toContain(git(root, "rev-parse", "HEAD"));
+    rmSync(path.join(root, ".git", "packed-refs"));
+    expect(await importRepository(pick(root))).toMatchObject({ reason: "unreadable_git" });
   });
 
   it("rejects folders without git metadata and unsupported index versions", async () => {

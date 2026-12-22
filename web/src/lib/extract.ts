@@ -1,3 +1,4 @@
+import { sourceId, type Source } from "./types";
 import type { Brief, Evidence, Excerpt, Kind, Section, Statement } from "./types";
 
 export interface TextFile {
@@ -73,12 +74,12 @@ function parseMarkdown(text: string): Block[] {
   return blocks;
 }
 
-type Draft = Omit<Evidence, "id">;
+type Draft = Omit<Evidence, "id" | keyof Source> & Source;
 
 async function evidenceId(d: Draft): Promise<string> {
   const fields = [
     d.repository,
-    d.commit,
+    sourceId(d),
     d.path,
     String(d.line_start),
     String(d.line_end),
@@ -98,10 +99,9 @@ function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-interface Scope {
+type Scope = Source & {
   readonly repository: string;
-  readonly commit: string;
-}
+};
 
 function draft(scope: Scope, at: { path: string; line: number }, kind: Kind, text: string): Draft {
   const authority =
@@ -183,10 +183,10 @@ function statementText(e: Evidence): string {
 export async function buildBrief(
   files: readonly TextFile[],
   repository: string,
-  commit: string,
+  source: Source,
 ): Promise<{ brief: Brief; excerpts: Record<string, Excerpt> }> {
   const evidence: Evidence[] = [];
-  for (const d of drafts(files, { repository, commit }))
+  for (const d of drafts(files, { repository, ...source }))
     evidence.push({ id: await evidenceId(d), ...d });
   const statements: Statement[] = evidence.map((e) => ({
     section: SECTION_OF[e.kind],
@@ -201,5 +201,5 @@ export async function buildBrief(
     const end = Math.min(lines.length, e.line_end + EXCERPT_CONTEXT);
     excerpts[e.id] = { path: e.path, start, lines: lines.slice(start - 1, end) };
   }
-  return { brief: { repository, commit, statements, evidence }, excerpts };
+  return { brief: { repository, ...source, statements, evidence }, excerpts };
 }

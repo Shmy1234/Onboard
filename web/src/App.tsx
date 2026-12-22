@@ -11,6 +11,7 @@ import { Header, Tabs } from "./components/WorkspaceChrome";
 import { ImportRepository } from "./components/ImportRepository";
 import { useIndex, useRepository, useRoute, type Tab } from "./lib/hooks";
 import { createRetriever } from "./lib/retrieval";
+import { sourceId } from "./lib/types";
 import type { Evidence, Excerpt, Index, RepositoryData, RepositorySummary } from "./lib/types";
 
 export { Header, Tabs } from "./components/WorkspaceChrome";
@@ -110,7 +111,7 @@ function Body(props: {
   }
   return (
     <Workspace
-      key={JSON.stringify([summary.name, summary.commit])}
+      key={JSON.stringify([summary.name, sourceId(summary)])}
       index={index ?? loaded.value}
       summary={summary}
       preloaded={imported[summary.name]}
@@ -147,7 +148,7 @@ function useImports() {
       ...prev.filter((r) => r.name !== name),
       {
         name,
-        commit: brief.commit,
+        snapshot: sourceId(brief),
         evidence: brief.evidence.length,
         questions: answers.map((answer) => answer.question),
       },

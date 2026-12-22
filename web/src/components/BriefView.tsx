@@ -12,7 +12,7 @@ export function BriefView(props: {
   const { brief, selected, onOpen } = props;
   const byId = useMemo(() => new Map(brief.evidence.map((e) => [e.id, e])), [brief]);
   if (brief.statements.length === 0) {
-    return <EmptyState title="Empty brief">No evidence was extracted for this commit.</EmptyState>;
+    return <EmptyState title="Empty brief">No evidence was extracted.</EmptyState>;
   }
   return (
     <section aria-labelledby="brief-title" className="stack">

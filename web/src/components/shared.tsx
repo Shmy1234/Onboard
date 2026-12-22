@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
-import type { Evidence } from "../lib/types";
+import { sourceId, type Source, type Evidence } from "../lib/types";
 
 export const shortCommit = (commit: string): string => commit.slice(0, 8);
+
+export function shortSource(source: Source): string {
+  return source.snapshot !== undefined
+    ? "Local index snapshot " + source.snapshot.slice(-12)
+    : shortCommit(source.commit);
+}
 
 export function location(evidence: Evidence): string {
   const { path, line_start, line_end } = evidence;
@@ -23,7 +29,7 @@ export function Citation(props: {
       className="cite"
       aria-pressed={active}
       aria-controls={active ? "citation-panel" : undefined}
-      title={`Commit ${evidence.commit}`}
+      title={sourceId(evidence)}
       onClick={() => {
         onOpen(evidence.id);
       }}
@@ -31,8 +37,8 @@ export function Citation(props: {
       {index === undefined ? null : <span className="cite-index">{index}</span>}
       <span className="visually-hidden">{index === undefined ? "" : ". "}Inspect citation </span>
       <span>{label}</span>
-      <span className="visually-hidden"> at commit </span>
-      <span className="cite-commit">{shortCommit(evidence.commit)}</span>
+      <span className="visually-hidden"> at </span>
+      <span className="cite-commit">{shortSource(evidence)}</span>
     </button>
   );
 }

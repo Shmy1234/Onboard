@@ -130,10 +130,7 @@ export function EvidenceBrowser(props: {
     <section aria-labelledby="ev-title" className="stack data-workspace">
       <div className="view-heading">
         <h1 id="ev-title">Evidence browser</h1>
-        <p className="muted">
-          {brief.evidence.length} records extracted deterministically; the same commit always gives
-          the same records.
-        </p>
+        <p className="muted">{brief.evidence.length} records extracted from this snapshot.</p>
       </div>
       <Filters
         searchRef={searchRef}

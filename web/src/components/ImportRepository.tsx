@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { shortSource } from "./shared";
 import { importRepository, type ImportResult, type PickedFile } from "../lib/localImport";
 
 function picked(files: FileList): PickedFile[] {
@@ -22,7 +23,7 @@ function Message(props: { readonly message: { text: string; error: boolean } | n
 function describe(result: ImportResult): { text: string; error: boolean } {
   if (result.status === "ready") {
     return {
-      text: `Imported ${result.name} at ${result.data.brief.commit.slice(0, 12)}.`,
+      text: `Imported ${result.name} from ${shortSource(result.data.brief)}.`,
       error: false,
     };
   }

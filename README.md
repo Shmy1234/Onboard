@@ -7,7 +7,7 @@
 
 ![Onboard Ask view: cited answer with the exact source excerpt and commit open](docs/images/ask-dark.png)
 
-For your own repository, [import a folder in the browser](docs/web-import.md) or [build the portable Windows app](docs/desktop.md). The browser compares files to the Git index and cannot detect staged differences from HEAD. Use the desktop app for strict clean-tree checks.
+For your own repository, [import a folder in the browser](docs/web-import.md) or [build the portable Windows app](docs/desktop.md). Browser citations identify a local index snapshot, which can include staged edits. The browser cannot verify HEAD. Use the desktop app for strict clean-tree checks.
 
 ## In short
 

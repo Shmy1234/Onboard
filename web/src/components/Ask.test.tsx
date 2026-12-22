@@ -63,6 +63,7 @@ describe("Ask view", () => {
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain("README.md:9");
+    if (!sample.brief.commit) throw new Error("missing fixture digest");
     expect(html).toContain(sample.brief.commit.slice(0, 8));
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('aria-controls="citation-panel"');

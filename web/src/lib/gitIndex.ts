@@ -9,7 +9,38 @@ function hex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+function readEntry(bytes: Uint8Array, view: DataView, offset: number) {
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+  if (offset + ENTRY_FIXED > bytes.length - HASH_BYTES)
+    throw new GitReadError("truncated git index entry");
+  const mode = view.getUint32(offset + 24);
+  if (mode !== 0o100644 && mode !== 0o100755)
+    throw new GitReadError("only regular files are supported");
+  const flags = view.getUint16(offset + 60);
+  const header = ENTRY_FIXED + (flags & EXTENDED_FLAG ? 2 : 0);
+  const nameStart = offset + header;
+  const nameEnd = bytes.indexOf(0, nameStart);
+  if (nameEnd < 0) throw new GitReadError("git index entry is truncated");
+  const path = decoder.decode(bytes.subarray(nameStart, nameEnd));
+  if (!path) throw new GitReadError("invalid or split git index");
+  if ((flags >> STAGE_SHIFT) & 3) throw new GitReadError(`${path} has unresolved conflicts`);
+  return { path, length: Math.ceil((header + nameEnd - nameStart + 1) / 8) * 8 };
+}
+
+function checkExtensions(bytes: Uint8Array, view: DataView, offset: number) {
+  const decoder = new TextDecoder();
+  const end = bytes.length - HASH_BYTES;
+  while (offset < end) {
+    if (offset + 8 > end) throw new GitReadError("truncated git extension");
+    const extension = decoder.decode(bytes.subarray(offset, offset + 4));
+    if (!/^[A-Z]/.test(extension)) throw new GitReadError("unsupported git extension " + extension);
+    offset += 8 + view.getUint32(offset + 4);
+  }
+  if (offset !== end) throw new GitReadError("invalid git index length");
+}
+
 export function parseIndex(bytes: Uint8Array): Map<string, string> {
+  if (bytes.length < 32) throw new GitReadError("truncated git index");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const signature = new TextDecoder().decode(bytes.subarray(0, 4));
   const version = view.getUint32(4);
@@ -19,20 +50,22 @@ export function parseIndex(bytes: Uint8Array): Map<string, string> {
   }
   const count = view.getUint32(8);
   const entries = new Map<string, string>();
-  const decoder = new TextDecoder();
+
   let offset = 12;
   for (let i = 0; i < count; i += 1) {
-    const flags = view.getUint16(offset + 60);
-    const header = ENTRY_FIXED + (flags & EXTENDED_FLAG ? 2 : 0);
-    const nameStart = offset + header;
-    const nameEnd = bytes.indexOf(0, nameStart);
-    if (nameEnd < 0) throw new GitReadError("git index entry is truncated");
-    const path = decoder.decode(bytes.subarray(nameStart, nameEnd));
-    if ((flags >> STAGE_SHIFT) & 3) throw new GitReadError(`${path} has unresolved conflicts`);
+    const { path, length } = readEntry(bytes, view, offset);
+    if (entries.has(path)) throw new GitReadError("duplicate git index path");
     entries.set(path, hex(bytes.subarray(offset + 40, offset + 40 + HASH_BYTES)));
-    offset += Math.ceil((header + nameEnd - nameStart + 1) / 8) * 8;
+    offset += length;
   }
+  checkExtensions(bytes, view, offset);
   return entries;
+}
+
+export async function indexSnapshot(entries: ReadonlyMap<string, string>): Promise<string> {
+  const manifest = Array.from(entries).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const bytes = new TextEncoder().encode(JSON.stringify(manifest));
+  return "local-index:" + hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
 }
 
 export async function blobId(bytes: Uint8Array): Promise<string> {

@@ -7,7 +7,8 @@ import {
   type Section,
   type Statement,
 } from "../lib/types";
-import { Citation, EmptyState } from "./shared";
+import { sourceId } from "../lib/types";
+import { Citation, EmptyState, shortSource } from "./shared";
 import { CopyButton } from "./CopyButton";
 
 const ORDER: readonly Section[] = ["setup", "rules", "architecture", "first_areas"];
@@ -53,19 +54,18 @@ function Item(props: {
 }
 
 function ProgressHeader(props: {
-  readonly commit: string;
+  readonly source: string;
   readonly done: number;
   readonly total: number;
   readonly onReset: () => void;
 }) {
-  const { commit, done, total, onReset } = props;
+  const { source, done, total, onReset } = props;
   const summary = `${String(done)} of ${String(total)} done`;
   return (
     <div className="view-heading">
       <h1 id="check-title">Onboarding checklist</h1>
       <p className="muted">
-        Built from the cited evidence. Progress is saved in this browser for{" "}
-        <code>{commit.slice(0, 8)}</code>.
+        Built from the cited evidence. Progress is saved in this browser for <code>{source}</code>.
       </p>
       <div
         className="progress"
@@ -101,7 +101,7 @@ export function Checklist(props: {
   readonly onOpen: (id: string) => void;
 }) {
   const { brief, selected, onOpen } = props;
-  const [checked, toggle, reset] = useChecked(`${brief.repository}@${brief.commit}`);
+  const [checked, toggle, reset] = useChecked(`${brief.repository}@${sourceId(brief)}`);
   const byId = useMemo(() => new Map(brief.evidence.map((e) => [e.id, e])), [brief]);
   const total = brief.statements.length;
   const done = brief.statements.filter((s) => checked.has(s.evidence_ids.join())).length;
@@ -110,7 +110,7 @@ export function Checklist(props: {
   }
   return (
     <section aria-labelledby="check-title" className="stack">
-      <ProgressHeader commit={brief.commit} done={done} total={total} onReset={reset} />
+      <ProgressHeader source={shortSource(brief)} done={done} total={total} onReset={reset} />
       {ORDER.map((section) => {
         const items = brief.statements.filter((s) => s.section === section);
         return items.length === 0 ? null : (

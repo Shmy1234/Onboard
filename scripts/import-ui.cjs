@@ -5,6 +5,16 @@ const { tmpdir } = require("node:os");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 
+function snapshot(git) {
+  const blob = git("rev-parse", ":README.md");
+  const manifest = JSON.stringify([["README.md", blob]]);
+  const digest = require("node:crypto")
+    .createHash("sha256")
+    .update(manifest)
+    .digest("hex");
+  return "local-index:" + digest;
+}
+
 async function importFixture(page, root) {
   const button = page.getByRole("button", {
     name: "Import local repository",
@@ -28,27 +38,59 @@ async function importFixture(page, root) {
   await choose(root, /not_a_repository/);
   const { folder: repo, commit, edit, git } = fixture(root);
   const expected = commit("npm ci");
-  const success = "Imported demo at " + expected.commit.slice(0, 12) + ".";
+  const initial = snapshot(git);
+  const message = (id) =>
+    "Imported demo from Local index snapshot " + id.slice(-12) + ".";
+  const success = message(initial);
   await choose(repo, success);
   edit("npm update");
   await choose(repo, /stale_evidence.*README.md/);
+  assert.equal(await page.locator(".revision").getAttribute("title"), initial);
+  await inspectCitation(page, expected, initial);
   git("restore", "README.md");
   await choose(repo, success);
-  return expected;
+  edit("npm update");
+  git("add", "README.md");
+  assert.match(git("show", "HEAD:README.md"), /npm ci/);
+  assert.match(git("show", ":README.md"), /npm update/);
+  const staged = snapshot(git);
+  assert.notEqual(staged, initial);
+  await choose(repo, message(staged));
+  await inspectCitation(page, { ...expected, text: "npm update" }, staged);
+  edit("npm test");
+  await choose(repo, /stale_evidence.*README.md/);
+  assert.equal(await page.locator(".revision").getAttribute("title"), staged);
+  assert.match(await page.locator("main").innerText(), /npm update/);
+  const committed = commit("npm update");
+  assert.notEqual(committed.commit, expected.commit);
+  assert.equal(snapshot(git), staged);
+  git("pack-refs", "--all");
+  await choose(repo, message(staged));
+  await inspectCitation(page, committed, staged);
 }
 
-async function inspectCitation(page, expected) {
+async function inspectCitation(page, expected, id) {
+  assert.equal(await page.locator(".revision").getAttribute("title"), id);
+  assert.match(
+    await page.locator(".revision").innerText(),
+    /Local index snapshot/i,
+  );
   await page.locator('a[href="#/demo/ask"]').press("Enter");
   await page
     .locator("button.example")
     .filter({ hasText: question })
     .press("Enter");
   await page.locator("#answer-title").waitFor();
-  assert.match(await page.locator("main").innerText(), /npm ci/);
+  assert.ok((await page.locator("main").innerText()).includes(expected.text));
+  const cite = page.locator("main button.cite").first();
+  assert.equal(await cite.getAttribute("title"), id);
+  assert.ok(
+    (await cite.innerText()).includes("Local index snapshot " + id.slice(-12)),
+  );
   await page.locator("main button.cite").first().press("Enter");
   await page
     .locator("#citation-panel")
-    .getByText(/npm ci/)
+    .getByText(expected.text, { exact: true })
     .first()
     .waitFor();
   const panel = page.locator("#citation-panel");
@@ -63,9 +105,28 @@ async function inspectCitation(page, expected) {
     await panel.locator(".hit .gutter").innerText(),
     String(expected.line_end),
   );
-  await panel.getByText(expected.commit, { exact: true }).waitFor();
-  console.log("Browser citation matches", expected);
+  await panel.getByText("Local index snapshot", { exact: true }).waitFor();
+  await panel.getByText(id, { exact: true }).waitFor();
+  assert.ok(!(await page.content()).includes(expected.commit.slice(0, 8)));
+  assert.equal(
+    await page.locator('a[href*="/commit/"], a[href*="/blob/"]').count(),
+    0,
+  );
+  console.log("Browser citation matches", id, expected.text);
   assert.equal(await page.locator("#citation-panel :focus").count(), 1);
+  await panel.getByRole("button", { name: "Copy excerpt" }).press("Enter");
+  const copied = await page.evaluate(() => window.copied);
+  assert.ok(
+    copied.startsWith(
+      expected.path +
+        ":" +
+        expected.line_start +
+        " (Local index snapshot " +
+        id +
+        ")",
+    ),
+  );
+  assert.ok(copied.includes(expected.text));
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("main button.cite:focus").count(), 1);
 }
@@ -100,9 +161,17 @@ async function run() {
     );
     const page = await browser.newPage();
     page.setDefaultTimeout(30000);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.copied = text;
+          },
+        },
+      });
+    });
     await page.goto(server.resolvedUrls.local[0]);
-    const expected = await importFixture(page, root);
-    await inspectCitation(page, expected);
+    await importFixture(page, root);
     await filterEvidence(page);
     console.log(
       "Keyboard import, invalid folder, stale file, recovery and cited Ask passed",
