@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 
 from onboard.domain import Authority, Evidence, EvidenceKind
@@ -18,23 +18,53 @@ KIND_ORDER = {
 
 
 def extract_evidence(root: Path, repository: str, commit: str) -> tuple[Evidence, ...]:
+    def files() -> Iterator[tuple[str, str]]:
+        for path in sorted(root.rglob("*")):
+            name = path.relative_to(root).as_posix()
+            if visible(name) and path.is_file() and path.resolve().is_relative_to(root.resolve()):
+                text = (
+                    path.read_text(encoding="utf-8", errors="replace")
+                    if path.suffix in TEXT_SUFFIXES
+                    else ""
+                )
+                yield name, text
+
+    return extract_files(files(), repository, commit)
+
+
+def visible(path: str) -> bool:
+    return not any(p.startswith(".") or p in SKIPPED_DIRECTORIES for p in path.split("/"))
+
+
+def extract_files(
+    files: Iterable[tuple[str, str]], repository: str, commit: str
+) -> tuple[Evidence, ...]:
     def make(path: str, line: int, kind: EvidenceKind, text: str, authority: Authority) -> Evidence:
         return Evidence(repository, commit, path, line, line, kind, text, authority, 1.0)
 
-    found = [
-        *_setup(root, make),
-        *_rules(root, make),
-        *_directories(root, make),
-        *_todos(root, make),
-    ]
+    found: list[Evidence] = []
+    directories: set[str] = set()
+    for path, text in files:
+        if path == "README.md":
+            found.extend(_setup(text, make))
+        if path == "CONTRIBUTING.md":
+            found.extend(_rules(text, make))
+        directory, slash, _ = path.partition("/")
+        if slash and directory not in directories:
+            directories.add(directory)
+            found.append(make(path, 1, EvidenceKind.DIRECTORY, directory, Authority.SOURCE_TREE))
+        for number, line in enumerate(text.split("\n"), start=1):
+            if TODO_MARKER in line:
+                found.append(
+                    make(
+                        path, number, EvidenceKind.TODO_MARKER, line.strip(), Authority.SOURCE_TREE
+                    )
+                )
     return tuple(sorted(found, key=lambda e: (KIND_ORDER[e.kind], e.path, e.line_start)))
 
 
-def _setup(root: Path, make: Maker) -> Iterator[Evidence]:
-    readme = root / "README.md"
-    if not _contained(readme, root):
-        return
-    for block in parse_markdown(readme.read_text(encoding="utf-8")):
+def _setup(text: str, make: Maker) -> Iterator[Evidence]:
+    for block in parse_markdown(text):
         title = block.heading.lower()
         if block.kind is BlockKind.COMMAND and any(h in title for h in SETUP_HEADINGS):
             yield make(
@@ -46,11 +76,8 @@ def _setup(root: Path, make: Maker) -> Iterator[Evidence]:
             )
 
 
-def _rules(root: Path, make: Maker) -> Iterator[Evidence]:
-    contributing = root / "CONTRIBUTING.md"
-    if not _contained(contributing, root):
-        return
-    for block in parse_markdown(contributing.read_text(encoding="utf-8")):
+def _rules(text: str, make: Maker) -> Iterator[Evidence]:
+    for block in parse_markdown(text):
         if block.kind is BlockKind.ITEM:
             yield make(
                 "CONTRIBUTING.md",
@@ -59,37 +86,3 @@ def _rules(root: Path, make: Maker) -> Iterator[Evidence]:
                 block.text,
                 Authority.DOCUMENTATION,
             )
-
-
-def _visible(path: Path, root: Path) -> bool:
-    parts = path.relative_to(root).parts
-    hidden = any(p.startswith(".") or p in SKIPPED_DIRECTORIES for p in parts)
-    return not hidden and (path.is_dir() or _contained(path, root))
-
-
-def _contained(path: Path, root: Path) -> bool:
-    return path.is_file() and path.resolve().is_relative_to(root.resolve())
-
-
-def _directories(root: Path, make: Maker) -> Iterator[Evidence]:
-    for directory in sorted(p for p in root.iterdir() if p.is_dir() and _visible(p, root)):
-        files = sorted(f for f in directory.rglob("*") if f.is_file() and _visible(f, root))
-        if files:
-            relative = files[0].relative_to(root).as_posix()
-            yield make(relative, 1, EvidenceKind.DIRECTORY, directory.name, Authority.SOURCE_TREE)
-
-
-def _todos(root: Path, make: Maker) -> Iterator[Evidence]:
-    for path in sorted(p for p in root.rglob("*") if p.is_file() and _visible(p, root)):
-        if path.suffix not in TEXT_SUFFIXES:
-            continue
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        for number, line in enumerate(lines, start=1):
-            if TODO_MARKER in line:
-                yield make(
-                    path.relative_to(root).as_posix(),
-                    number,
-                    EvidenceKind.TODO_MARKER,
-                    line.strip(),
-                    Authority.SOURCE_TREE,
-                )

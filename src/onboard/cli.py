@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -8,9 +9,11 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from onboard.brief import brief_to_dict, build_brief
+from onboard.domain import Evidence
 from onboard.evaluation import MEASURED_LABEL, evaluate_brief
 from onboard.export import qa_report, write_web_data
-from onboard.extract import extract_evidence
+from onboard.extract import extract_evidence, extract_files
+from onboard.git_tree import blob_requests, read_blobs, regular_files
 from onboard.qa import answer_question
 from onboard.store import SqliteEvidenceStore
 
@@ -28,40 +31,68 @@ class StaleEvidenceError(Exception):
         self.detail = detail
 
 
-def _git(folder: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _git(folder: Path, *args: str, requests: bytes | None = None) -> bytes:
     try:
         return subprocess.run(
-            ["git", "-C", str(folder), *args],
+            ["git", "--no-replace-objects", "-C", str(folder), *args],
             capture_output=True,
-            text=True,
-            check=False,
-        )
-    except FileNotFoundError as missing:
+            input=requests,
+            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+            check=True,
+        ).stdout
+    except OSError as missing:
         raise StaleEvidenceError(
             "git_unavailable", "git is not installed or not on PATH"
         ) from missing
-
-
-def is_git_root(folder: Path) -> bool:
-    result = _git(folder, "rev-parse", "--show-toplevel")
-    return result.returncode == 0 and Path(result.stdout.strip()).resolve() == folder.resolve()
+    except subprocess.CalledProcessError as failed:
+        raise StaleEvidenceError(
+            "git_read_failed", f"Cannot read committed evidence (git {args[0]} failed)"
+        ) from failed
 
 
 def git_head(folder: Path) -> str:
-    if not is_git_root(folder):
+    root = os.fsdecode(_git(folder, "rev-parse", "--show-toplevel").removesuffix(b"\n"))
+    if not root or Path(root).resolve() != folder.resolve():
         raise StaleEvidenceError("not_a_repository", f"{folder} is not a git repository root")
-    changes = _git(folder, "status", "--porcelain", "--untracked-files=all").stdout.strip()
+    changes = _git(folder, "status", "--porcelain", "--untracked-files=all")
     if changes:
-        raise StaleEvidenceError("stale_evidence", f"working tree differs from HEAD: {changes}")
-    return _git(folder, "rev-parse", "HEAD").stdout.strip()
+        detail = changes.decode("utf-8", errors="replace").strip()
+        raise StaleEvidenceError("stale_evidence", f"working tree differs from HEAD: {detail}")
+    return _git(folder, "rev-parse", "--verify", "HEAD^{commit}").strip().decode("ascii")
 
 
-def _commit(folder: Path, requested: str | None, resolve_commit: CommitResolver) -> str:
-    if requested is None:
-        return resolve_commit(folder)
-    if is_git_root(folder) and git_head(folder) != requested:
-        raise StaleEvidenceError("stale_evidence", f"requested {requested} is not HEAD")
-    return requested
+def _git_evidence(folder: Path, repository: str, commit: str) -> tuple[Evidence, ...]:
+    try:
+        files = dict(regular_files(_git(folder, "ls-tree", "-rz", commit)))
+        output = _git(folder, "cat-file", "--batch-command", requests=blob_requests(files))
+        return extract_files(read_blobs(files, output), repository, commit)
+    except ValueError as error:
+        raise StaleEvidenceError("git_read_failed", "Cannot read committed evidence") from error
+
+
+def _snapshot(
+    args: argparse.Namespace, repository: str, resolve_commit: CommitResolver
+) -> tuple[str, tuple[Evidence, ...]]:
+    folder: Path = args.folder
+    try:
+        (folder / ".git").lstat()
+    except FileNotFoundError:
+        if args.commit is None and resolve_commit is git_head:
+            raise StaleEvidenceError(
+                "not_a_repository", f"{folder} is not a git repository root"
+            ) from None
+        commit = args.commit or resolve_commit(folder)
+        if args.command == "ask" and args.db:
+            cached = SqliteEvidenceStore(sqlite3.connect(args.db)).load(repository, commit)
+            if cached:
+                return commit, cached
+        return commit, extract_evidence(folder, repository, commit)
+    except OSError as error:
+        raise StaleEvidenceError("stale_evidence", "Cannot inspect repository") from error
+    head = git_head(folder)
+    if args.commit is not None and args.commit != head:
+        raise StaleEvidenceError("stale_evidence", f"requested {args.commit} is not HEAD")
+    return head, _git_evidence(folder, repository, head)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -94,11 +125,9 @@ def _brief_gold(pairs: Sequence[str]) -> dict[str, Any]:
     return {name: _read_json(Path(path)) for name, path in (p.split("=", 1) for p in pairs)}
 
 
-def _ask(args: argparse.Namespace, repository: str, commit: str) -> dict[str, Any]:
-    store = SqliteEvidenceStore(sqlite3.connect(args.db or ":memory:"))
-    if not store.load(repository, commit):
-        store.save(repository, commit, extract_evidence(args.folder, repository, commit))
-    evidence = store.load(repository, commit)
+def _ask(
+    args: argparse.Namespace, repository: str, commit: str, evidence: tuple[Evidence, ...]
+) -> dict[str, Any]:
     answer = answer_question(args.question, evidence)
     cited = {i for s in answer.statements for i in s.evidence_ids}
     payload = brief_to_dict(build_brief(repository, commit, evidence))
@@ -118,18 +147,17 @@ def _ask(args: argparse.Namespace, repository: str, commit: str) -> dict[str, An
 def _folder_command(args: argparse.Namespace, resolve_commit: CommitResolver) -> dict[str, Any]:
     folder: Path = args.folder
     repository = args.repository or folder.resolve().name
-    commit = _commit(folder, args.commit, resolve_commit)
+    commit, evidence = _snapshot(args, repository, resolve_commit)
+    if args.command != "evaluate" and args.db:
+        SqliteEvidenceStore(sqlite3.connect(args.db)).save(repository, commit, evidence)
     if args.command == "ask":
-        return _ask(args, repository, commit)
-    evidence = extract_evidence(folder, repository, commit)
+        return _ask(args, repository, commit, evidence)
     brief = build_brief(repository, commit, evidence)
     if args.command == "evaluate":
         scores = evaluate_brief(brief, _read_json(args.gold))
         return {"label": MEASURED_LABEL} | {
             name: {"precision": s.precision, "recall": s.recall} for name, s in scores.items()
         }
-    if args.db:
-        SqliteEvidenceStore(sqlite3.connect(args.db)).save(repository, commit, evidence)
     return brief_to_dict(brief)
 
 

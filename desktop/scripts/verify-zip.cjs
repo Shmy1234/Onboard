@@ -50,6 +50,20 @@ function installed(folder, expected) {
     }),
   );
   assert.equal(answer.commit, expected.commit);
+  const read = (...args) =>
+    execFileSync("git", ["--no-replace-objects", ...args], { cwd: folder });
+  const paths = read("ls-tree", "-rz", "--name-only", expected.commit);
+  assert(paths.toString("utf8").split("\0").includes(expected.path));
+  const blob = read("show", expected.commit + ":" + expected.path);
+  const bytes = blob
+    .toString("latin1")
+    .split("\n")
+    .slice(expected.line_start - 1, expected.line_end)
+    .join("\n");
+  assert.deepEqual(
+    Buffer.from(answer.cited_evidence[0].text),
+    Buffer.from(bytes, "latin1"),
+  );
   assert.equal(answer.cited_evidence.length, 1);
   const [source] = answer.cited_evidence;
   for (const [key, value] of Object.entries(expected))
@@ -235,6 +249,57 @@ async function switchDuringAsk(app, page, repo, first, other, second) {
   );
 }
 
+async function hiddenChanges(app, page, dir, repo, first) {
+  repo.git("update-index", "--assume-unchanged", "README.md");
+  repo.edit("npm test");
+  assert.equal(repo.git("status", "--porcelain"), "");
+  await check(page, repo.folder, first);
+  repo.edit(first.text);
+  repo.git("update-index", "--no-assume-unchanged", "README.md");
+
+  const ignored = fixture(dir, "ignored guide");
+  fs.writeFileSync(path.join(ignored.folder, ".gitignore"), "README.md\n");
+  ignored.git("add", ".gitignore");
+  ignored.git("commit", "-qm", "ignore guide");
+  ignored.edit("npm update");
+  const commit = ignored.git("rev-parse", "HEAD");
+  assert.equal(
+    ignored.git("ls-tree", "-r", "--name-only", commit),
+    ".gitignore",
+  );
+  assert.equal(ignored.git("status", "--porcelain"), "");
+  const answer = JSON.parse(
+    execFileSync(cli, ["ask", ignored.folder, question]),
+  );
+  assert.equal(answer.commit, commit);
+  assert.equal(answer.abstained, true);
+  assert.deepEqual(answer.cited_evidence, []);
+  await pick(app, page, ignored.folder);
+  await ask(page);
+  await page.getByText(/engine abstained/).waitFor();
+  assert.equal(
+    await page.locator('button[aria-label^="Show source"]').count(),
+    0,
+  );
+  assert.doesNotMatch(await page.locator("main").innerText(), /npm update/);
+  await pick(app, page, repo.folder);
+
+  const id = repo.git("rev-parse", first.commit + ":README.md");
+  const blob = path.join(
+    repo.folder,
+    ".git",
+    "objects",
+    id.slice(0, 2),
+    id.slice(2),
+  );
+  const saved = path.join(dir, "saved object");
+  fs.renameSync(blob, saved);
+  await refuse(page, /Cannot read committed evidence/);
+  fs.renameSync(saved, blob);
+  await check(page, repo.folder, first);
+  console.log("Hidden edit, ignored guide and missing blob recovery passed");
+}
+
 async function journey(app, page, dir) {
   const repo = fixture(dir);
   const first = repo.commit("npm ci");
@@ -249,6 +314,7 @@ async function journey(app, page, dir) {
   assert.equal(denied.error, "rejected");
   await pick(app, page, repo.folder);
   await check(page, repo.folder, first);
+  await hiddenChanges(app, page, dir, repo, first);
   const other = fixture(dir, "another folder");
   const second = other.commit("npm run setup");
   await keepFolder(app, page, repo, first);

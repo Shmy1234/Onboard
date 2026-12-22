@@ -10,7 +10,7 @@ The user picks a folder with the browser's directory picker. All processing happ
 - Extraction is a TypeScript port of `extract.py`. Tests assert identical evidence, ids and excerpts against the Python export for both fixtures.
 - Limits: 20,000 files and 2 MiB per tracked file (larger tracked files are reported as not verified).
 
-Ask offers questions with supported answers from the imported snapshot. Reimport after changes. A rejected import leaves the last successful snapshot open. Desktop Ask rejects staged changes reported by Git, then reads working-tree files only if status is clear. To verify a desktop excerpt, compare its cited lines with `git show <commit>:<path>` using the reported commit ID.
+Ask offers questions with supported answers from the imported snapshot. Reimport after changes. A rejected import leaves the last successful snapshot open. Desktop Ask rejects staged changes reported by Git, then resolves HEAD once and reads regular blobs from that tree. To verify a desktop excerpt, compare its cited lines with `git --no-replace-objects show <commit>:<path>` using the reported commit ID.
 
 ## Browser regression
 From the root after building web, install Playwright with npm install --prefix artifacts/ui-tools playwright@1.66.0. Set NODE_PATH to the absolute artifacts/ui-tools/node_modules directory and run node scripts/import-ui.cjs. The test uses installed Edge on Windows or Chrome on Linux, starts a loopback Vite preview, drives the directory picker with a temporary Git checkout and closes the browser and preview. It checks keyboard focus, dirty rejection and recovery, then compares clean, staged and committed citations with IDs computed from Git. Clipboard writes are intercepted in the page. It does not exercise a screen reader.
