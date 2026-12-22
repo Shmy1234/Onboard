@@ -1,11 +1,13 @@
 # Onboard progress
 
-## Issue 20, 21 December 2026
+## Issues 22 and 24, 21 December 2026
 
-- Reproduced recall 2.0 with two supported cases and a stub predictor. Boolean bounds also scored a hit.
-- The runner now validates every pair and its source before constructing the models. Duplicate repository keys and malformed cases fail with context. Invalid predicted bounds count as line errors after path checks.
-- All 28 focused tests passed. A malformed last repository stopped the runner before trial construction. With network connections blocked, the cached replay matched the complete [frozen report](docs/results/heldout.json) for 20 repositories and seven methods. No frozen inputs or scores changed.
+A delayed folder dialog exposed a second way to show stale citations. After selecting the second repository, a late reply restored the first commit, command, citation and Library sign-in control. The packaged regression counted three stale evidence elements before the fix.
+
+DesktopBridge now ignores both answers and errors from earlier selections. Cancelling or failing to open the picker keeps the previous selection. The [Windows check](docs/windows-citations.md) covers both completion orders and same-window retries alongside the existing dirty, staged, HEAD and missing Git checks. It controls dialog and reply timing in the extracted app. Native owner-modal behavior remains unconfirmed.
+
+The README now reports the [held-out](docs/heldout.md) intent ranker's 11 unsupported answers out of 29. Research inputs, results, the browser's index-only scope and the approved Windows workflow are unchanged by #24.
 
 ## Next
 
-Review the validation changes for #20. See [the protocol](docs/heldout.md) for replay steps and limitations.
+Review the renderer and packaged regression on PR #23. No deployment or release.
