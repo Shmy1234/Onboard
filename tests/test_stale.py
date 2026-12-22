@@ -1,7 +1,9 @@
 import io
 import json
+import sqlite3
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -90,3 +92,137 @@ def test_missing_git_is_reported(repo: Path, monkeypatch: pytest.MonkeyPatch) ->
     code, data = call(["ask", str(repo), "install?"])
     assert code == STALE_EVIDENCE
     assert data["error"] == "git_unavailable"
+
+
+def test_ignored_readme_is_absent(repo: Path) -> None:
+    git(repo, "rm", "--cached", "README.md")
+    (repo / ".gitignore").write_text("README.md\n", encoding="utf-8")
+    git(repo, "add", ".gitignore")
+    git(repo, "commit", "-qm", "ignore local guide")
+    assert not git(repo, "status", "--porcelain")
+    code, data = call(["ask", str(repo), "How do I install?"])
+    assert code == 0
+    assert data["cited_evidence"] == []
+
+
+def test_hidden_edit_uses_committed_setup(repo: Path, tmp_path: Path) -> None:
+    head = git(repo, "rev-parse", "HEAD")
+    git(repo, "update-index", "--assume-unchanged", "README.md")
+    (repo / "README.md").write_text("## Install\n```\nnpm install\n```\n", encoding="utf-8")
+    assert not git(repo, "status", "--porcelain")
+    code, data = call(["brief", str(repo), "--commit", head])
+    assert code == 0
+    rows = data["evidence"]
+    assert isinstance(rows, list)
+    (source,) = rows
+    assert source["path"] == git(repo, "ls-tree", "--name-only", head)
+    assert source["line_start"] == source["line_end"] == 4
+    assert source["text"] == git(repo, "show", head + ":README.md").split("\n")[3]
+    gold = tmp_path / "gold.json"
+    gold.write_text('{"setup":["pip install x"],"rules":[]}', encoding="utf-8")
+    code, scores = call(["evaluate", str(repo), "--gold", str(gold)])
+    assert code == 0
+    assert scores["setup"] == {"precision": 1.0, "recall": 1.0}
+
+
+def test_same_commit_cache_cannot_supply_stale_lines(repo: Path, tmp_path: Path) -> None:
+    db = str(tmp_path / "old.db")
+    argv = ["ask", str(repo), "How do I install?", "--db", db]
+    code, expected = call(argv)
+    assert code == 0
+    with sqlite3.connect(db) as connection:
+        connection.execute("UPDATE evidence SET text='pip install wrong', line_start=80")
+    assert call(argv) == (0, expected)
+    with sqlite3.connect(db) as connection:
+        assert connection.execute("SELECT text FROM evidence").fetchall() == [("pip install x",)]
+
+
+def test_head_and_files_change_after_resolution(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = subprocess.run
+    first = git(repo, "rev-parse", "HEAD")
+    resolved: list[bytes] = []
+
+    def advance(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        result = original(args, **kwargs)
+        if "rev-parse" in args and any(a.startswith("HEAD") for a in args):
+            resolved.append(result.stdout)
+            if len(resolved) == 1:
+                (repo / "README.md").write_text("TODO: later\n", encoding="utf-8")
+                git(repo, "commit", "-qam", "advance")
+                (repo / "late.py").write_text("TODO: local\n", encoding="utf-8")
+        return result
+
+    monkeypatch.setattr(subprocess, "run", advance)
+    code, data = call(["brief", str(repo)])
+    assert len(resolved) == 1
+    assert code == 0
+    assert data["commit"] == first
+    rows = data["evidence"]
+    assert isinstance(rows, list)
+    assert [(r["path"], r["text"]) for r in rows] == [("README.md", "pip install x")]
+
+
+def test_missing_blob_refuses_even_with_cache_and_recovers(repo: Path, tmp_path: Path) -> None:
+    argv = ["ask", str(repo), "How do I install?", "--db", str(tmp_path / "e.db")]
+    expected = call(argv)
+    assert expected[0] == 0
+    oid = git(repo, "rev-parse", "HEAD:README.md")
+    obj = repo / ".git" / "objects" / oid[:2] / oid[2:]
+    saved = obj.rename(tmp_path / "saved")
+    assert call(argv)[0] == STALE_EVIDENCE
+    saved.rename(obj)
+    assert call(argv) == expected
+
+
+def test_broken_git_root_never_becomes_explicit_fixture(repo: Path) -> None:
+    head = git(repo, "rev-parse", "HEAD")
+    (repo / ".git" / "HEAD").write_text("broken\n", encoding="ascii")
+    assert call(["brief", str(repo), "--commit", head])[0] == STALE_EVIDENCE
+
+
+def test_only_regular_blobs_contribute_paths_and_lines(repo: Path) -> None:
+    git(repo, "config", "core.symlinks", "false")
+    (repo / "pkg").mkdir()
+    name = "pkg/a file.py"
+    (repo / name).write_bytes(b"first\xe2\x80\xa8part\nTODO: keep\n")
+    git(repo, "add", name)
+    git(repo, "update-index", "--chmod=+x", name)
+    oid = git(repo, "rev-parse", "HEAD:README.md")
+    git(repo, "update-index", "--add", "--cacheinfo", f"120000,{oid},link.md")
+    head = git(repo, "rev-parse", "HEAD")
+    git(repo, "update-index", "--add", "--cacheinfo", f"160000,{head},nested")
+    git(repo, "checkout-index", "--force", "link.md", name)
+    (repo / "nested").mkdir()
+    (repo / "nested" / "private.py").write_text("TODO: private\n", encoding="utf-8")
+    git(repo, "commit", "-qm", "mixed modes")
+    tree = git(repo, "ls-tree", "-r", "--format=%(objectmode) %(path)", "HEAD")
+    assert tree.splitlines() == [
+        "100644 README.md",
+        "120000 link.md",
+        "160000 nested",
+        f"100755 {name}",
+    ]
+    assert git(repo, "status", "--porcelain") == ""
+    code, data = call(["brief", str(repo)])
+    assert code == 0
+    rows = data["evidence"]
+    assert isinstance(rows, list)
+    assert [(r["path"], r["line_start"], r["text"]) for r in rows] == [
+        ("README.md", 4, "pip install x"),
+        (name, 1, "pkg"),
+        (name, 2, "TODO: keep"),
+    ]
+
+
+def test_failed_status_and_unborn_head_refuse(repo: Path) -> None:
+    head = git(repo, "rev-parse", "HEAD")
+    (repo / ".git" / "index").write_bytes(b"invalid")
+    assert call(["brief", str(repo), "--commit", head])[0] == STALE_EVIDENCE
+    git(repo, "read-tree", "HEAD")
+    git(repo, "update-ref", "-d", "HEAD")
+    git(repo, "read-tree", "--empty")
+    (repo / "README.md").unlink()
+    assert not git(repo, "status", "--porcelain")
+    assert call(["brief", str(repo)])[0] == STALE_EVIDENCE

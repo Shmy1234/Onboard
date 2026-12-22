@@ -24,7 +24,7 @@ def parse_markdown(text: str) -> tuple[Block, ...]:
     blocks: list[Block] = []
     heading = ""
     in_fence = False
-    for number, raw in enumerate(text.splitlines(), start=1):
+    for number, raw in enumerate(text.split("\n"), start=1):
         if raw.strip().startswith(FENCE):
             in_fence = not in_fence
         elif in_fence:

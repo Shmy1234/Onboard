@@ -36,6 +36,10 @@ The [fixture](../scripts/citation-fixture.cjs) fixes the commit identity, timest
 
 The [ZIP check](../desktop/scripts/verify-zip.cjs) asks "How do I install and set up the project?" and opens source 1. It compares the statement, source path, inclusive range, text and full revision with the object and the installed CLI. Before the fix, the dirty refusal left three elements in the DOM, the answer section, source button and excerpt. The regression requires zero and checks that the commit and push control disappear. It covers restoring and asking again, "Which planets support penguins?" (abstention), advancing HEAD, staging a change, removing Git from the app process PATH and selecting another repository. All changes happen in one window.
 
+### Commit tree checks
+
+The same window also asks after an `assume-unchanged` edit, switches to an ignored README and returns to the first folder. The hidden edit must still cite the original line. The ignored guide must produce abstention. Moving the loose README object out of the disposable repository must clear evidence and produce a refusal. Restoring the object must recover the original answer. The wheel check compares the path list and inclusive line bytes against Git independently of the desktop result.
+
 ### Delayed folder selection
 
 With the picker pending on the first folder, the adapter let the renderer submit a question. The harness held the real reply in Electron's main process until the second folder appeared. Before the fix, the second folder showed the first commit, `npm ci`, its source and the sign-in control for Library. The assertion counted three stale evidence elements instead of zero.

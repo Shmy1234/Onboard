@@ -1,6 +1,6 @@
 # Onboard | Code intelligence that shows its work
 
-**Onboard answers setup and contribution questions with source lines or declines to answer.** [Browser imports](docs/web-import.md) cite a local Git index snapshot. The [Windows desktop app](docs/desktop.md) reads working-tree files and labels citations with the HEAD commit it observed. The label alone cannot prove the commit contains the excerpt.
+**Onboard answers setup and contribution questions with source lines or declines to answer.** [Browser imports](docs/web-import.md) cite a local Git index snapshot. The [Windows desktop app](docs/desktop.md) and Git-backed CLI commands cite files from one resolved commit.
 
 `Python 3.11+` / `SQLite` / `React + TypeScript` / `Node.js 22+` / `Local retrieval; no model calls`
 
@@ -13,9 +13,9 @@ Suppose line 4 of `README.md` says `npm ci` in HEAD. You change it to `npm updat
 - **Browser.** Import the folder and the citation shows `README.md:4`, `npm update` and a `local-index:` ID in the source panel. Committing those same bytes leaves the snapshot ID unchanged. The browser resolves HEAD but never checks its tree.
 - **Desktop.** Ask refuses this staged edit with `stale_evidence`. Commit it and retry to see `npm update` with the new HEAD, or set both the staged and working-tree changes aside and retry to see `npm ci` with the original HEAD.
 
-Desktop runs `git status --porcelain --untracked-files=all` and refuses reported changes. If the output is empty, it resolves HEAD and then reads files from disk. This point-in-time check can miss an ignored, untracked README or a tracked edit hidden by `assume-unchanged`. Files can also change between the check and extraction.
+Desktop and the CLI refuse changes reported by `git status --porcelain --untracked-files=all`. After that check, they resolve HEAD once and read regular files from that commit. An ignored, untracked README supplies no setup commands. A tracked edit hidden by `assume-unchanged` still yields the committed version. HEAD can move during a request, so the answer may describe an earlier commit. Ask again to refresh.
 
-**To verify a desktop citation**, run `git show <commit>:<path>` in the repository, substituting the full commit ID from the answer and the repository-relative path. Compare the excerpt with the entire cited line range in that blob, counting from 1 (line 4 here). If the path is missing or the text differs, do not attribute the excerpt to that commit.
+**To verify a desktop citation**, run `git --no-replace-objects show <commit>:<path>` in the repository, substituting the full commit ID from the answer and the repository-relative path. Compare the excerpt with the entire cited line range in that blob, counting from 1 (line 4 here). If the path is missing or the text differs, do not attribute the excerpt to that commit.
 
 **Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
@@ -58,7 +58,7 @@ python -m onboard evaluate-qa --fixtures tests/fixtures --gold tests/fixtures/qa
 
 ## Key Engineering Highlights & Tradeoffs
 
-- **Cite or abstain.** Each answer includes a path and line range. Browser imports identify the snapshot by hashing indexed paths and blob IDs. Desktop records the HEAD it observed before extraction. A score threshold filters weak matches, but a real line can still answer the wrong question.
+- **Cite or abstain.** Each answer includes a path and line range. Browser imports identify the snapshot by hashing indexed paths and blob IDs. Desktop reads the tree and blobs of the reported commit. A score threshold filters weak matches, but a real line can still answer the wrong question.
 - **Reproducible extraction.** The Python engine stores ordered evidence in SQLite by repository and commit. The brief builder rejects statements without stored evidence IDs. Browser imports extract evidence locally in TypeScript.
 - **Parity across runtimes.** Python exports reference answers and retrieval settings. The browser's TypeScript retriever must reproduce those answers; Python tests also compare committed demo data with a fresh export.
 - **Small, inspectable retrieval.** Intent weights improved recall over lexical retrieval on the tuning fixtures only. The tradeoff is limited synonym and paraphrase coverage; no semantic model fills the gaps.
