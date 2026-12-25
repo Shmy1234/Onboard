@@ -226,3 +226,19 @@ def test_failed_status_and_unborn_head_refuse(repo: Path) -> None:
     (repo / "README.md").unlink()
     assert not git(repo, "status", "--porcelain")
     assert call(["brief", str(repo)])[0] == STALE_EVIDENCE
+
+
+def test_non_utf8_text_keeps_the_rest_of_the_repository(repo: Path) -> None:
+    (repo / "pkg").mkdir()
+    (repo / "pkg" / "legacy.py").write_bytes(b"# caf\xe9\n# TODO: r\xe9sum\xe9 parser\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "legacy encoding")
+    code, data = call(["brief", str(repo)])
+    assert code == 0
+    rows = data["evidence"]
+    assert isinstance(rows, list)
+    assert [(r["path"], r["line_start"], r["text"]) for r in rows] == [
+        ("README.md", 4, "pip install x"),
+        ("pkg/legacy.py", 1, "pkg"),
+        ("pkg/legacy.py", 2, "# TODO: r\ufffdsum\ufffd parser"),
+    ]
