@@ -1,5 +1,9 @@
 # Onboard progress
 
+## Non-UTF-8 files, 25 December 2026
+
+At 815e27f one committed Latin-1 Python file made brief exit 3 with "Cannot read committed evidence". Commit 1872890 read the same repository. Text blobs now decode with U+FFFD replacement, matching folder fixtures. Paths that are not UTF-8 still refuse. The new CLI regression failed before the change. See [desktop limits](docs/desktop.md).
+
 ## Issue 34, 22 December 2026
 
 On WSL Linux under /tmp with Git 2.43 and core.filemode enabled, the mixed-mode test failed at line 201. Git reported a 100755 to 100644 change for pkg/a file.py and brief exited 3. Checking out the executable from the index alongside the link restored a clean working tree and brief exited 0. The test now checks all four committed modes and clean status before the existing evidence and LF line assertions.

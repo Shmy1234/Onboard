@@ -36,6 +36,6 @@ def read_blobs(files: dict[str, bytes], output: bytes) -> Iterator[tuple[str, st
         data = stream.read(int(size))
         if stream.read(1) != b"\n":
             raise ValueError("incomplete blob")
-        yield path, data.decode("utf-8")
+        yield path, data.decode("utf-8", errors="replace")
     if stream.read(1):
         raise ValueError("unexpected blob data")
